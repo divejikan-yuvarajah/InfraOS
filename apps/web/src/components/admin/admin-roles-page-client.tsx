@@ -1,9 +1,11 @@
 "use client";
 
+import { DownloadIcon } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { KpiCard } from "@/components/common/kpi-card";
 import { ApiError } from "@/lib/api/client";
 import {
   fetchPermissionCatalog,
@@ -207,40 +209,23 @@ export function AdminRolesPageClient() {
     : { added: [], removed: [] };
 
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader>
-      <div className="p-4 sm:p-gutter-desktop max-w-[1600px] mx-auto w-full flex flex-col gap-space-lg">
-        {/* Top Module Header */}
-        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-primary-container text-surface-container-lowest font-mono text-[11px] font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-secondary-container" />
-                CORE-03.39 &amp; CORE-03.40 · AUTHORITY GOVERNANCE
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase">
-                <span className="material-symbols-outlined text-[14px]">gavel</span>
-                Separation of Duties (SoD) Locked
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              Authority Permission Matrix &amp; Role Grant Studio
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-              {copy.subtitle} Cryptographic access control governing the 7 predefined statutory roles across national infrastructure operations.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-space-sm">
-            <button
-              type="button"
-              onClick={handleExportMatrixCsv}
-              className="h-10 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">download</span>
-              <span>Export Matrix CSV</span>
-            </button>
-          </div>
-        </section>
-
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.subtitle}
+      wide
+      breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: copy.title }]}
+      actions={
+        <button
+          type="button"
+          onClick={handleExportMatrixCsv}
+          className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
+        >
+          <DownloadIcon className="size-4" aria-hidden="true" />
+          <span>Export matrix (CSV)</span>
+        </button>
+      }
+    >
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
         {locale !== "en" ? <p className="text-xs text-slate-600">{copy.nativeReview}</p> : null}
         {!writable ? (
           <p role="note" className="rounded border bg-slate-50 p-3 text-sm">
@@ -253,106 +238,25 @@ export function AdminRolesPageClient() {
           </p>
         ) : null}
 
-        {/* 4-Card KPI Telemetry Strip */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 shadow-2xs flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Predefined System Roles
-              </span>
-              <span className="material-symbols-outlined text-on-surface-variant text-[20px]">
-                badge
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-headline-lg text-headline-lg font-mono text-on-surface">
-                {roles.length}
-              </span>
-              <span className="font-label-sm text-label-sm text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Statutory Schema Locked
-              </span>
-            </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              SUPER_ADMIN · GOV_ADMIN · AGENCY_OFFICER · PM · CONTRACTOR · INSPECTOR · CITIZEN
-            </p>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 shadow-2xs flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Authoritative Grants
-              </span>
-              <span className="material-symbols-outlined text-on-surface-variant text-[20px]">
-                key
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-headline-lg text-headline-lg font-mono text-on-surface">
-                {allPermissions.length}
-              </span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">
-                {modulesList.length - 1} Functional Domains
-              </span>
-            </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Granular RBAC + Agency Jurisdiction Scoped
-            </p>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 shadow-2xs flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Duties Separation (SoD)
-              </span>
-              <span className="material-symbols-outlined text-secondary text-[20px]">
-                shield_locked
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-title-lg text-title-lg font-bold text-secondary">
-                Strictly Enforced
-              </span>
-              <span className="font-mono text-xs text-emerald-700 font-bold">0 Violations</span>
-            </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              SUPER_ADMIN barred from operational project/permit sign-off
-            </p>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 shadow-2xs flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Cryptographic Enclave
-              </span>
-              <span className="material-symbols-outlined text-emerald-700 text-[20px]">
-                verified_user
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-title-lg text-title-lg font-mono text-on-surface">
-                SHA-256 + HSM
-              </span>
-            </div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Every grant delta requires reason &amp; immutable audit log
-            </p>
-          </div>
-        </section>
+        <div role="group" aria-label={copy.title} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <KpiCard label="Roles" value={roles.length} />
+          <KpiCard label="Permissions" value={allPermissions.length} helperText={`${modulesList.length - 1} modules`} />
+        </div>
 
         {/* System Roles Overview Table */}
         <div className="bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-2xs overflow-hidden">
           <div className="px-4 py-3 border-b border-outline-variant/30 bg-surface-container-low/50 flex items-center justify-between">
             <span className="font-title-md text-title-md text-on-surface">
-              7 Predefined Statutory Roles
+              {`${roles.length} roles`}
             </span>
             <span className="text-xs font-mono text-on-surface-variant">
-              Click Inspect / Edit to open Role Grant Studio (CORE-03.40)
+              Click Inspect / Edit to open Role Grant Studio
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+                <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
                   <th className="py-2.5 px-4">Role</th>
                   <th className="py-2.5 px-3">Name</th>
                   <th className="py-2.5 px-3">Scope</th>
@@ -394,16 +298,13 @@ export function AdminRolesPageClient() {
           </div>
         </div>
 
-        {/* CORE-03.39 7-Role Permission Matrix Grid + CORE-03.40 Role Grant Studio */}
+        {/* section */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
-          {/* LEFT 8 COLUMNS: CORE-03.39 7-Role Permission Matrix Data Grid */}
+          {/* section */}
           <div className="xl:col-span-8 bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-2xs overflow-hidden flex flex-col">
             <div className="p-space-md border-b border-outline-variant/40 bg-surface-container-low/50 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-secondary uppercase">
-                    CORE-03.39
-                  </span>
                   <h2 className="font-title-md text-title-md text-on-surface">
                     7-Role RBAC Authority Matrix
                   </h2>
@@ -437,7 +338,7 @@ export function AdminRolesPageClient() {
 
             <div className="overflow-x-auto max-h-[520px]">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="sticky top-0 z-10 bg-primary-container text-surface-container-lowest font-mono text-[10px] uppercase tracking-wider">
+                <thead className="sticky top-0 z-10 bg-primary-container text-surface-container-lowest font-mono text-xs">
                   <tr>
                     <th className="py-2.5 px-3">Permission Key</th>
                     {roles.map((r) => (
@@ -452,7 +353,7 @@ export function AdminRolesPageClient() {
                     <tr key={perm.key} className="hover:bg-surface-container-low/50">
                       <td className="py-2 px-3 font-semibold text-on-surface">
                         <div>{perm.key}</div>
-                        <div className="text-[10px] text-on-surface-variant uppercase">
+                        <div className="text-xs text-on-surface-variant">
                           {perm.module}
                         </div>
                       </td>
@@ -469,11 +370,11 @@ export function AdminRolesPageClient() {
                         return (
                           <td key={r.id} className="py-2 px-2 text-center">
                             {isGranted ? (
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
                                 GRANTED
                               </span>
                             ) : isSodRestricted ? (
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-error-container text-on-error-container text-[10px] font-bold">
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-error-container text-on-error-container text-xs font-bold">
                                 SoD_LOCK
                               </span>
                             ) : (
@@ -489,7 +390,7 @@ export function AdminRolesPageClient() {
             </div>
           </div>
 
-          {/* RIGHT 4 COLUMNS: CORE-03.40 Role Grant Studio */}
+          {/* section */}
           <div className="xl:col-span-4 flex flex-col gap-space-md">
             {selected ? (
               <section
@@ -498,9 +399,6 @@ export function AdminRolesPageClient() {
               >
                 <div className="border-b border-outline-variant/30 pb-3">
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded bg-secondary text-on-secondary font-mono text-[10px] font-bold">
-                      CORE-03.40 · ROLE GRANT STUDIO
-                    </span>
                     <span className="font-mono text-xs text-on-surface-variant">
                       Rev #{selected.revision}
                     </span>

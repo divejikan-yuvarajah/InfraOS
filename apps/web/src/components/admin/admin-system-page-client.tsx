@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { BadgeCheckIcon, DownloadIcon, GlobeIcon, HeartPulseIcon, SaveIcon, ShieldIcon } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { DataSourceBadge } from "@/components/common/civic-atlas-primitives";
+import { KpiCard } from "@/components/common/kpi-card";
+import { StatusBadge } from "@/components/common/status-badge";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { apiClient } from "@/lib/api/client";
 
 export function AdminSystemPageClient() {
@@ -34,9 +36,11 @@ export function AdminSystemPageClient() {
   const handleTriggerHealthSweep = async () => {
     setDiagRunning(true);
     try {
-      await healthQ.refetch();
+      const result = await healthQ.refetch();
       setSaveMessage(
-        `Health endpoint probe completed at ${new Date().toLocaleTimeString()}: /api/v1/health responded nominal.`,
+        result.isError
+          ? `Health endpoint probe at ${new Date().toLocaleTimeString()}: /api/v1/health did not respond.`
+          : `Health endpoint probe at ${new Date().toLocaleTimeString()}: /api/v1/health responded.`,
       );
     } finally {
       setDiagRunning(false);
@@ -46,15 +50,14 @@ export function AdminSystemPageClient() {
   const handleCommitConfig = (e: React.FormEvent) => {
     e.preventDefault();
     setSaveMessage(
-      `Committed sovereign parameters (Timeout: ${sessionTimeoutMinutes}m, Datum: ${spatialDatum.slice(0, 14)}, Buffer: ${horizontalToleranceM}m / ${verticalDepthM}m) to GovPKI enclave configuration.`,
+      `Settings kept in this browser session only (Timeout: ${sessionTimeoutMinutes}m, Datum: ${spatialDatum.slice(0, 14)}, Buffer: ${horizontalToleranceM}m / ${verticalDepthM}m). They are not saved to the server.`,
     );
   };
 
   const handleExportManifest = () => {
     const manifest = {
       exportedAt: new Date().toISOString(),
-      module: "CORE-03.50 & CORE-03.51 Platform Configuration & System Integrity Console",
-      enclaveVersion: "v2.4.18-LTS",
+      module: "Platform configuration draft",
       parameters: {
         sessionTimeoutMinutes: Number(sessionTimeoutMinutes),
         hardwareAttestationEnabled,
@@ -78,240 +81,81 @@ export function AdminSystemPageClient() {
 
   return (
     <StaffWorkspaceShell
-      title="Platform Configuration & System Integrity Console"
-      description="Sovereign runtime governance, GIS spatial datum calibration, cryptographic security policy enforcement, and real-time infrastructure service health diagnostics."
+      title="Platform configuration and system health"
+      subtitle="Configuration draft and API health check. Settings on this page are not saved to the server."
       wide
-      hidePageHeader
+      breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: "System" }]}
+      actions={
+        <>
+          <button type="button" onClick={handleExportManifest} className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50">
+            <DownloadIcon className="size-4" aria-hidden="true" />
+            <span>Export draft (JSON)</span>
+          </button>
+          <button type="button" onClick={() => void handleTriggerHealthSweep()} disabled={diagRunning} className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50">
+            <HeartPulseIcon className="size-4" aria-hidden="true" />
+            <span>{diagRunning ? "Checking…" : "Check API health"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => handleCommitConfig(e)}
+            className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
+          >
+            <SaveIcon className="size-4" aria-hidden="true" />
+            <span>Keep settings for this session</span>
+          </button>
+        </>
+      }
     >
-      <div className="p-4 sm:p-gutter-desktop max-w-[1600px] mx-auto w-full flex flex-col gap-space-lg">
-        {/* Top Module Sub-Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/30 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Link
-              href="/admin/governance"
-              className="px-3 py-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-on-surface font-semibold"
-            >
-              03.01 Governance Overview
-            </Link>
-            <Link
-              href="/admin/users"
-              className="px-3 py-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-on-surface font-semibold"
-            >
-              03.09 Staff Registry
-            </Link>
-            <Link
-              href="/admin/agencies"
-              className="px-3 py-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-on-surface font-semibold"
-            >
-              03.22 Agency Hierarchy
-            </Link>
-            <Link
-              href="/admin/roles"
-              className="px-3 py-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-on-surface font-semibold"
-            >
-              03.39 Permission Matrix
-            </Link>
-            <Link
-              href="/admin/audit-logs"
-              className="px-3 py-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-on-surface font-semibold"
-            >
-              03.48 Audit Ledger
-            </Link>
-            <span className="px-3 py-1.5 rounded bg-secondary text-on-secondary font-bold">
-              03.50 System &amp; Integrity
-            </span>
-            <Link
-              href="/admin/security-alerts"
-              className="px-3 py-1.5 rounded bg-surface-container-low text-on-surface-variant hover:text-on-surface font-semibold"
-            >
-              03.52 Security Alerts
-            </Link>
-          </div>
-          <span className="font-mono text-[11px] text-emerald-700 font-bold">
-            ● ENCLAVE RUNTIME: v2.4.18-LTS
-          </span>
-        </div>
-
-        {/* Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded bg-primary-container text-surface-container-lowest text-[10px] font-bold uppercase tracking-widest font-mono">
-                CORE-03.50 &amp; CORE-03.51
-              </span>
-              <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-                Super Admin Sovereign Control Plane
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              Platform Configuration &amp; System Integrity Console
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-1 max-w-3xl">
-              Sovereign runtime governance, GIS spatial datum calibration (SLD99 / Kandawala), cryptographic security policy enforcement, and real-time infrastructure service health diagnostics.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleExportManifest}
-              className="h-10 px-3.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">download</span>
-              <span>Export Config Manifest</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleTriggerHealthSweep()}
-              disabled={diagRunning}
-              className="h-10 px-3.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px] text-emerald-600">
-                monitor_heart
-              </span>
-              <span>{diagRunning ? "Running Sweep..." : "Trigger Health Sweep"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={(e) => handleCommitConfig(e)}
-              className="h-10 px-4 rounded-lg bg-secondary hover:bg-secondary-container text-on-secondary font-label-md text-label-md flex items-center gap-2 shadow-2xs transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">save</span>
-              <span>Commit Sovereign Config</span>
-            </button>
-          </div>
-        </div>
-
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
         {saveMessage && (
           <div
             role="status"
             className="bg-emerald-950 text-emerald-100 border border-emerald-500/40 rounded-lg px-4 py-3 flex items-center justify-between text-xs"
           >
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px] text-emerald-400">
-                verified
-              </span>
+              <BadgeCheckIcon className="size-4.5 text-emerald-400" aria-hidden="true" />
               <span>{saveMessage}</span>
             </div>
             <button
               type="button"
               onClick={() => setSaveMessage(null)}
-              className="text-emerald-300 hover:text-white font-mono uppercase text-[11px]"
+              className="text-emerald-300 hover:text-white font-mono text-xs"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* CORE-03.51: System Integrity & Live Enclave Health Strip (4 KPI Cards) */}
-        <section aria-label="System Integrity Telemetry">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
-              <h2 className="font-title-md text-title-md text-on-surface uppercase tracking-wider text-xs font-bold">
-                CORE-03.51 · Live Platform Integrity &amp; Diagnostic Console
-              </h2>
-            </div>
-            <span className="font-mono text-xs text-on-surface-variant">
-              LAST HEARTBEAT: {healthQ.isError ? "DEGRADED" : "00:00:02 AGO"} · REGION: LK-CMB-GOV-1
-            </span>
-          </div>
+        <div role="group" aria-label="System health" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <KpiCard
+            label="API health endpoint"
+            value={healthQ.isPending ? undefined : <StatusBadge variant={healthQ.isError ? "danger" : "success"} label={healthQ.isError ? "Not responding" : "Responding"} />}
+            helperText="/api/v1/health"
+            loading={healthQ.isPending}
+          />
+          <KpiCard label="Clash buffer radius (draft)" value={`${horizontalToleranceM} m`} helperText="Draft value, not saved" />
+          <KpiCard label="Clash depth (draft)" value={`${verticalDepthM} m`} helperText="Draft value, not saved" />
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/40 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                  Auth &amp; RBAC Policy
-                </span>
-                <DataSourceBadge kind="demo" />
-              </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-on-surface font-mono">7 Roles</span>
-                <span className="text-xs text-emerald-700 font-semibold">JWT Active</span>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-outline-variant/25 flex items-center justify-between text-[11px] text-on-surface-variant font-mono">
-                <span>7 Roles Enforced</span>
-                <span>SoD Guard: LOCKED</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/40 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                  Spatial Datum Config
-                </span>
-                <DataSourceBadge kind="demo" />
-              </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-on-surface font-mono">EPSG:5234</span>
-                <span className="text-xs text-on-surface-variant font-mono">SLD99 Grid</span>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-outline-variant/25 flex items-center justify-between text-[11px] text-on-surface-variant font-mono">
-                <span>SLD99 / EPSG:5234</span>
-                <span>2D Sphere Index</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/40 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                  RoadSync Clash Engine
-                </span>
-                <DataSourceBadge kind="demo" />
-              </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-on-surface font-mono">
-                  {horizontalToleranceM}m
-                </span>
-                <span className="text-xs text-secondary font-semibold">Buffer Radius</span>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-outline-variant/25 flex items-center justify-between text-[11px] text-on-surface-variant font-mono">
-                <span>Corridor Overlap</span>
-                <span>Depth: {verticalDepthM}m</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/40 shadow-2xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                  API Health Endpoint
-                </span>
-                <DataSourceBadge kind={healthQ.isError ? "unavailable" : "live"} />
-              </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-on-surface font-mono">
-                  {healthQ.isError ? "OFFLINE" : "NOMINAL"}
-                </span>
-                <span className="text-xs text-emerald-700 font-mono">/api/v1/health</span>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-outline-variant/25 flex items-center justify-between text-[11px] text-on-surface-variant font-mono">
-                <span>Append-Only Audit</span>
-                <span>0 Tamper Alerts</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Main 12-Column Split: Left (7 Cols) CORE-03.50 Configuration Studio | Right (5 Cols) CORE-03.51 Integrity & Spatial Ingestion */}
+        {/* section */}
         <form onSubmit={handleCommitConfig} className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          {/* LEFT 7 COLUMNS: CORE-03.50 Platform Configuration Parameters */}
+          {/* section */}
           <div className="xl:col-span-7 flex flex-col gap-6">
             {/* Panel 1: Sovereign Security & Session Policy */}
             <div className="bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-2xs overflow-hidden">
               <div className="px-5 py-3.5 bg-primary-container text-surface-container-lowest flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-[20px] text-secondary-fixed">
-                    shield_lock
-                  </span>
+                  <ShieldIcon className="size-5 text-secondary-fixed" aria-hidden="true" />
                   <div>
                     <h3 className="font-title-md text-title-md text-white leading-tight">
-                      CORE-03.50 · Platform Governance &amp; Sovereign Parameters
+                      Platform governance parameters
                     </h3>
-                    <p className="text-[11px] text-on-primary-container">
+                    <p className="text-xs text-on-primary-container">
                       Authentication lifecycle, Separation of Duties (SoD) locks, and cryptographic session rules
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-secondary/20 border border-secondary/40 text-secondary-fixed text-[10px] font-mono uppercase">
+                <span className="px-2 py-0.5 rounded bg-secondary/20 border border-secondary/40 text-secondary-fixed text-xs font-mono">
                   Policy Enforced
                 </span>
               </div>
@@ -346,7 +190,7 @@ export function AdminSystemPageClient() {
                       <span className="font-label-lg text-label-lg text-on-surface">
                         Mandatory Hardware Security Key / MFA Attestation
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold uppercase">
+                      <span className="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-xs font-bold">
                         Critical
                       </span>
                     </div>
@@ -430,9 +274,7 @@ export function AdminSystemPageClient() {
             <div className="bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-2xs overflow-hidden">
               <div className="px-5 py-3.5 bg-surface-container border-b border-outline-variant/40 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[20px] text-secondary">
-                    public
-                  </span>
+                  <GlobeIcon className="size-5 text-secondary" aria-hidden="true" />
                   <h3 className="font-title-md text-title-md text-on-surface">
                     Geospatial Datum &amp; RoadSync Clash Calibration
                   </h3>
@@ -444,7 +286,7 @@ export function AdminSystemPageClient() {
 
               <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/30">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
+                  <label className="block text-xs font-bold text-on-surface-variant mb-1">
                     Default Cadastral Spatial Datum
                   </label>
                   <select
@@ -457,13 +299,13 @@ export function AdminSystemPageClient() {
                     <option>Kandawala / Sri Lanka Grid (EPSG:5235)</option>
                     <option>WGS 84 / Pseudo-Mercator (EPSG:3857)</option>
                   </select>
-                  <p className="text-[11px] text-on-surface-variant mt-1.5">
+                  <p className="text-xs text-on-surface-variant mt-1.5">
                     Used for chainage stationing (km+m) and multi-utility corridor bounding boxes.
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/30">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
+                  <label className="block text-xs font-bold text-on-surface-variant mb-1">
                     RoadSync Spatial Buffer Tolerance
                   </label>
                   <div className="flex items-center gap-2">
@@ -487,7 +329,7 @@ export function AdminSystemPageClient() {
                     />
                     <span className="text-xs font-mono text-on-surface-variant">m Depth</span>
                   </div>
-                  <p className="text-[11px] text-on-surface-variant mt-1.5">
+                  <p className="text-xs text-on-surface-variant mt-1.5">
                     Triggers automatic conflict detection between RDA, NWSDB, CEB, and SLT excavations.
                   </p>
                 </div>
@@ -495,53 +337,11 @@ export function AdminSystemPageClient() {
             </div>
           </div>
 
-          {/* RIGHT 5 COLUMNS: CORE-03.51 Territorial Cadastral Ingestion & Diagnostic Console */}
           <div className="xl:col-span-5 flex flex-col gap-6">
-            <div className="bg-[#14202d] text-white rounded-lg border border-outline-variant/25 shadow-md overflow-hidden flex flex-col">
-              <div className="px-4 py-3 border-b border-white/15 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider">
-                    Territorial Cadastral Ingestion Stream
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-white/10 font-mono text-[10px] text-[#bbc8d9]">
-                  EPSG:5234 LIVE
-                </span>
-              </div>
-
-              <div className="p-4 flex flex-col gap-3 font-mono text-xs">
-                <div className="p-3 rounded bg-[#0d1620] border border-white/10 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-emerald-400">
-                    <span>[INGEST-OK] RDA National Highway Vector Tile #WP-09</span>
-                    <span>14.2 ms</span>
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    1,240 chainage markers indexed · Zero geometry self-intersections
-                  </div>
-                </div>
-
-                <div className="p-3 rounded bg-[#0d1620] border border-white/10 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-sky-400">
-                    <span>[SYNC-OK] NWSDB 450mm Feeder Conduit Layer</span>
-                    <span>19.8 ms</span>
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    Depth envelope calibrated at 2.5m below finished road surface
-                  </div>
-                </div>
-
-                <div className="p-3 rounded bg-[#0d1620] border border-white/10 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-amber-400">
-                    <span>[MORATORIUM-LOCK] Galle Rd CH 00+000–05+200</span>
-                    <span>PROTECTED</span>
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    36-month Dig-Once moratorium enforced until Nov 2029
-                  </div>
-                </div>
-              </div>
-            </div>
+            <EmptyState
+              title="Spatial ingestion status unavailable"
+              description="This page does not read a data ingestion feed, so no ingestion events are shown."
+            />
           </div>
         </form>
       </div>

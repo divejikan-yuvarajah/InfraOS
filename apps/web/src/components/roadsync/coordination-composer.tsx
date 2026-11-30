@@ -11,7 +11,6 @@ import { getAdvisorCopy } from "@/lib/roadsync/advisor-copy";
 import { clearHandoff, type Handoff } from "@/lib/roadsync/advisor";
 import { fetchCachedAdvisor, fetchHandoff } from "@/lib/roadsync/advisor-api";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader } from "@/components/common/civic-atlas-primitives";
 import { ApiError } from "@/lib/api/client";
 import { getAuthEpoch, getMemorySession, subscribeAuth } from "@/lib/auth/state";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
@@ -273,17 +272,20 @@ export function CoordinationComposer({ conflictId, prefill }: { conflictId: stri
   if (dossier.isError || !d) return <StaffWorkspaceShell title={c.title} wide><div className="rs-state" role="alert"><p>{copy.room.notFound}</p><Link className="rs-btn" href="/roadsync/conflicts">{copy.room.back}</Link></div></StaffWorkspaceShell>;
 
   return (
-    <StaffWorkspaceShell title={c.title} description={`${d.conflictNo}`} wide hidePageHeader><div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
-      <CommandHeader
-        eyebrow={`RoadSync · ${d.conflictNo}`}
-        title={c.title}
-        sourceKind="live"
-        secondaryActions={
-          <Link className="cac-header-btn" href={`/roadsync/conflicts/${conflictId}`}>
+    <StaffWorkspaceShell
+      title={c.title}
+      subtitle={`${d.conflictNo}`}
+      wide
+      actions={
+        <>
+          <Link className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" href={`/roadsync/conflicts/${conflictId}`}>
             ← {copy.room.openConflict}
           </Link>
-        }
-      />
+
+        </>
+      }
+    >
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
       <div className="co-composer">
         {prefill ? <p className="rz-toast" role="note">{fmt(getAdvisorCopy(locale).banner, { recNo: prefill.banner.recNo })}</p> : null}
         {!prefill && step === 1 && cached.data?.available && cached.data.top ? <p className="co-quick"><button type="button" className="rs-btn" onClick={() => void applyAdvisor()}>{getAdvisorCopy(locale).entry.try}: {cached.data.top.archetype ? getAdvisorCopy(locale).archetype[cached.data.top.archetype] : ""} · {cached.data.top.riskBefore} → {cached.data.top.riskAfter}</button></p> : null}

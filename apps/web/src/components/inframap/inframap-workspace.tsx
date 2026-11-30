@@ -9,9 +9,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ActivityIcon, CommandIcon, CopyIcon, CrosshairIcon, FilterIcon, HelpCircleIcon, LayersIcon, MapPinOffIcon, MaximizeIcon, MenuIcon, MinimizeIcon, RefreshCwIcon, SearchIcon, TargetIcon, XIcon } from "lucide-react";
+import { ActivityIcon, CommandIcon, CopyIcon, CrosshairIcon, DownloadIcon, FilterIcon, HelpCircleIcon, LayersIcon, MapPinOffIcon, MaximizeIcon, MenuIcon, MinimizeIcon, RefreshCwIcon, SearchIcon, TargetIcon, XIcon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { StatusBadge } from "@/components/common/status-badge";
 import { useRoadsyncKeys } from "@/components/roadsync/resolution-tab";
 import { ApiError } from "@/lib/api/client";
 import type { CommandCtx } from "@/lib/inframap/commands";
@@ -509,43 +510,32 @@ export function InframapWorkspace() {
   };
 
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.description} wide>
-      <div className="im" data-phone={isPhone}>
-        {/* CORE-01.05: TOP GIS COMMAND HEADER RIBBON */}
-        <div className="bg-[#14202d] text-white rounded-t border border-outline-variant/30 px-4 py-2.5 mb-2 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              LIVE CADASTRAL LINK
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.description}
+      wide
+      context={
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge variant="neutral" size="sm" label={`${totalFeatures} features · ${loadedLayers.length} layers`} />
+          {readout.lat !== null && readout.lng !== null ? (
+            <span className="text-sm tabular-nums text-text-secondary">
+              {`${readout.lat.toFixed(4)}° N, ${readout.lng.toFixed(4)}° E`}
             </span>
-            <span className="text-xs font-semibold text-white">
-              National Geospatial Twin &amp; Subsurface Utility Registry
-            </span>
-            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-xs bg-white/10 text-slate-200 text-[10px] font-mono">
-              EPSG:5234 (SLD99)
-            </span>
-            <span className="hidden md:inline-flex text-[11px] font-mono text-slate-300 tabular-nums">
-              {readout.lat !== null && readout.lng !== null
-                ? `LAT ${readout.lat.toFixed(4)}° N, LON ${readout.lng.toFixed(4)}° E`
-                : "LAT 6.9271° N, LON 79.8612° E"}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-slate-300 hidden lg:inline tabular-nums">
-              {totalFeatures} active features · {loadedLayers.length} layers
-            </span>
-            <button
-              type="button"
-              onClick={exportGeoJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-secondary hover:bg-secondary-container text-white text-xs font-bold transition-colors shadow-2xs"
-            >
-              <span className="material-symbols-outlined text-[14px]">download</span>
-              <span>Export GeoJSON</span>
-            </button>
-          </div>
+          ) : null}
         </div>
-
+      }
+      actions={
+        <button
+          type="button"
+          onClick={exportGeoJson}
+          className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
+        >
+          <DownloadIcon className="size-4" aria-hidden="true" />
+          <span>Export GeoJSON</span>
+        </button>
+      }
+    >
+      <div className="im" data-phone={isPhone}>
         <p className="rs-help">{copy.demoNote}</p>
         <div className="im-top">
           {!isPhone ? (

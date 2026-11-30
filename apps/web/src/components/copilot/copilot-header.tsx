@@ -61,7 +61,7 @@ export function CopilotHeader({
 
         <div className="cop-head-actions">
           <span className="ctr-small" role="status" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-            <span aria-hidden="true" style={{ width: "0.55rem", height: "0.55rem", borderRadius: "999px", background: warming ? "var(--status-warning, #d97706)" : featureStatus === "available" ? "var(--status-success, #16a34a)" : featureStatus === "degraded" ? "var(--status-warning, #d97706)" : "var(--status-danger, #dc2626)" }} />
+            <span aria-hidden="true" style={{ width: "0.55rem", height: "0.55rem", borderRadius: "999px", background: warming ? "var(--status-warning)" : featureStatus === "available" ? "var(--status-success)" : featureStatus === "degraded" ? "var(--status-warning)" : "var(--status-danger)" }} />
             {warming ? copy.header.status.warming : featureStatus === "available" ? copy.header.status.live : featureStatus === "degraded" ? copy.header.status.limited : copy.header.status.offline}
           </span>
           <ThreadMenu

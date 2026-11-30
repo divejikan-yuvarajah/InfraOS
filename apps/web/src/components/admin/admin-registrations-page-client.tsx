@@ -190,45 +190,33 @@ export function AdminRegistrationsPageClient() {
   const isSuperAdmin = actor?.roleKey === "SUPER_ADMIN" || actor?.roleKey === "GOV_ADMIN";
 
   return (
-    <StaffWorkspaceShell title="Registration Requests" wide>
+    <StaffWorkspaceShell
+      title="Registration requests"
+      subtitle="Review and approve staff signup requests before granting platform access."
+      wide
+      breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: "Staff registry", href: "/admin/users" }, { label: "Registration requests" }]}
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={() => listQuery.refetch()}
+            disabled={listQuery.isFetching}
+            className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50"
+          >
+            <RefreshCw className={`size-4 ${listQuery.isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span>Refresh queue</span>
+          </button>
+          <Link
+            href="/admin/users"
+            className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
+          >
+            <User className="size-4" aria-hidden="true" />
+            <span>Active staff registry</span>
+          </Link>
+        </>
+      }
+    >
       <div className="mx-auto max-w-7xl space-y-6 pb-12">
-        {/* Top Header & Breadcrumbs */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <Link href="/admin/users" className="hover:text-primary transition-colors">
-                Staff Directory
-              </Link>
-              <span>/</span>
-              <span className="text-primary font-bold">Institutional Access Queue</span>
-            </div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-              Registration Requests &amp; Approvals
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Review and authenticate statutory officer signup requests prior to granting platform access.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => listQuery.refetch()}
-              disabled={listQuery.isFetching}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${listQuery.isFetching ? "animate-spin" : ""}`} />
-              <span>Refresh Queue</span>
-            </button>
-            <Link
-              href="/admin/users"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-primary/90"
-            >
-              <User className="h-3.5 w-3.5" />
-              <span>Active Staff Directory</span>
-            </Link>
-          </div>
-        </div>
-
         {/* Feedback Banner */}
         {feedback ? (
           <div
@@ -266,7 +254,7 @@ export function AdminRegistrationsPageClient() {
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-amber-600 uppercase tracking-wider dark:text-amber-400">
+              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                 Pending Approval
               </span>
               <span className="relative flex h-2.5 w-2.5">
@@ -277,7 +265,7 @@ export function AdminRegistrationsPageClient() {
             <div className="mt-2 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
               {counts.pending}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500">Requires administrator action</div>
+            <div className="mt-1 text-xs text-slate-500">Requires administrator action</div>
           </div>
 
           <div
@@ -288,13 +276,13 @@ export function AdminRegistrationsPageClient() {
                 : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
             }`}
           >
-            <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider dark:text-emerald-400">
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               Approved
             </span>
             <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
               {counts.approved}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500">Granted active access</div>
+            <div className="mt-1 text-xs text-slate-500">Granted active access</div>
           </div>
 
           <div
@@ -305,13 +293,13 @@ export function AdminRegistrationsPageClient() {
                 : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
             }`}
           >
-            <span className="text-xs font-semibold text-rose-600 uppercase tracking-wider dark:text-rose-400">
+            <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
               Declined
             </span>
             <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
               {counts.rejected}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500">Rejected applications</div>
+            <div className="mt-1 text-xs text-slate-500">Rejected applications</div>
           </div>
 
           <div
@@ -322,13 +310,13 @@ export function AdminRegistrationsPageClient() {
                 : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
             }`}
           >
-            <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider dark:text-slate-400">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               Total Logged
             </span>
             <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
               {counts.total}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500">All historical registrations</div>
+            <div className="mt-1 text-xs text-slate-500">All historical registrations</div>
           </div>
         </div>
 
@@ -392,7 +380,7 @@ export function AdminRegistrationsPageClient() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-bold text-slate-600 uppercase tracking-wider dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-bold text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                   <tr>
                     <th scope="col" className="px-4 py-3">Reference / Applicant</th>
                     <th scope="col" className="px-4 py-3">Institution &amp; Division</th>
@@ -409,13 +397,13 @@ export function AdminRegistrationsPageClient() {
                       className="transition-colors hover:bg-slate-50/75 dark:hover:bg-slate-800/50"
                     >
                       <td className="px-4 py-3">
-                        <div className="font-mono text-[10px] font-bold text-primary">
+                        <div className="font-mono text-xs font-bold text-primary">
                           {item.referenceCode}
                         </div>
                         <div className="mt-0.5 font-bold text-slate-900 dark:text-white">
                           {item.fullName}
                         </div>
-                        <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                        <div className="flex items-center gap-1 text-xs text-slate-500">
                           <Mail className="h-3 w-3 shrink-0" />
                           <span>{item.email}</span>
                         </div>
@@ -425,7 +413,7 @@ export function AdminRegistrationsPageClient() {
                         <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
                           <Building2 className="h-3.5 w-3.5 text-slate-400" />
                           <span>{item.organizationName}</span>
-                          <span className="rounded bg-slate-100 px-1.5 py-0.2 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="rounded bg-slate-100 px-1.5 py-0.2 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                             {item.organizationCode}
                           </span>
                         </div>
@@ -437,7 +425,7 @@ export function AdminRegistrationsPageClient() {
                           {item.designation}
                         </div>
                         <div className="mt-1">
-                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             {item.requestedResponsibility.replace(/_/g, " ")}
                           </span>
                         </div>
@@ -448,24 +436,24 @@ export function AdminRegistrationsPageClient() {
                           <Calendar className="h-3 w-3 text-slate-400" />
                           <span>{new Date(item.createdAt).toLocaleDateString()}</span>
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-xs text-slate-400">
                           {new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </div>
                       </td>
 
                       <td className="px-4 py-3">
                         {item.status === "PENDING" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-700 dark:text-amber-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-400">
                             <Clock className="h-3 w-3" />
                             <span>PENDING APPROVAL</span>
                           </span>
                         ) : item.status === "APPROVED" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                             <CheckCircle2 className="h-3 w-3" />
                             <span>APPROVED</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                             <X className="h-3 w-3" />
                             <span>DECLINED</span>
                           </span>
@@ -479,7 +467,7 @@ export function AdminRegistrationsPageClient() {
                               setSelectedRequest(item);
                               setTargetAgencyCode(item.organizationCode);
                             }}
-                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                           >
                             Review Dossier
                           </button>
@@ -492,7 +480,7 @@ export function AdminRegistrationsPageClient() {
                                   setTargetAgencyCode(item.organizationCode);
                                   setShowApproveModal(true);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
+                                className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
                               >
                                 <UserCheck className="h-3 w-3" />
                                 <span>Approve</span>
@@ -502,7 +490,7 @@ export function AdminRegistrationsPageClient() {
                                   setSelectedRequest(item);
                                   setShowRejectModal(true);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 border border-rose-200 transition-colors hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300"
+                                className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-rose-200 transition-colors hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300"
                               >
                                 <UserX className="h-3 w-3" />
                                 <span>Reject</span>
@@ -556,7 +544,7 @@ export function AdminRegistrationsPageClient() {
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary">
                 <Shield className="h-4 w-4" />
                 <span>Statutory Clearance Dossier</span>
               </div>
@@ -649,7 +637,7 @@ export function AdminRegistrationsPageClient() {
         {showApproveModal && selectedRequest ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Authorize Institutional Account</span>
               </div>
@@ -749,7 +737,7 @@ export function AdminRegistrationsPageClient() {
         {showRejectModal && selectedRequest ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-center gap-2 text-xs font-bold text-rose-600 uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-rose-600">
                 <ShieldAlert className="h-4 w-4" />
                 <span>Decline Registration Request</span>
               </div>

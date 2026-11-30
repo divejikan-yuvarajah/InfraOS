@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRef } from "react";
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, CrosshairIcon, ExternalLinkIcon, LockIcon, TargetIcon, UnlockIcon, XIcon } from "lucide-react";
 
-import { StatusChip } from "@/components/site-plan/site-plan";
+import { StatusBadge } from "@/components/common/status-badge";
+import type { ProjectStatus, WorkStatus } from "@infraos/shared-types";
+import { projectStatusVisual, workStatusVisual } from "@/lib/design/semantic-colors";
 import { getAssetCopy } from "@/lib/assets/messages";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
 import type { ExposureData, FeatureDetail, NearbyData, RelatedRef } from "@/lib/inframap/inframap-api";
@@ -72,11 +74,11 @@ export function FeatureDrawer(p: Props) {
   let chip: React.ReactNode = null;
   let extra: React.ReactNode = null;
   if (layer === "projects") {
-    chip = <StatusChip domain="project" status={str(props.status) ?? "DRAFT"} label={valueLabel("projects", str(props.status) ?? "", copy, locale)} />;
+    chip = <StatusBadge size="sm" variant={projectStatusVisual((str(props.status) ?? "DRAFT") as ProjectStatus)} label={valueLabel("projects", str(props.status) ?? "", copy, locale)} />;
     rows.push([f.code, str(props.projectCode)], [f.type, str(props.projectType)?.replace(/_/g, " ").toLowerCase() ?? null], [f.agency, str(props.agencyName)], [f.district, [str(props.district) ? placeName(String(props.district), locale) : null, str(props.province) ? placeName(String(props.province), locale) : null].filter(Boolean).join(", ") || null], [f.dates, range(locale, props.startDate, props.plannedEndDate)]);
   } else if (layer === "roadworks") {
     const late = props.isOverdue === true;
-    chip = <><StatusChip domain="work" status={str(props.status) ?? "DRAFT"} label={work.statuses[str(props.status) ?? ""]} />{late ? <span className="im-overdue" title={copy.roadwork.overdueNote}>{copy.roadwork.overdue}</span> : null}</>;
+    chip = <><StatusBadge size="sm" variant={workStatusVisual((str(props.status) ?? "DRAFT") as WorkStatus)} label={work.statuses[str(props.status) ?? ""]} />{late ? <span className="im-overdue" title={copy.roadwork.overdueNote}>{copy.roadwork.overdue}</span> : null}</>;
     rows.push([f.workType, work.workTypes[str(props.workType) ?? ""] ?? null], [f.project, [str(props.projectCode), str(props.projectTitle)].filter(Boolean).join(" · ") || null], [f.agency, str(props.agencyName)], [f.priority, work.priorities[str(props.priority) ?? ""] ?? null], [f.dates, range(locale, props.plannedStart, props.plannedEnd)]);
     if (late) extra = <p className="rs-help">{copy.roadwork.overdueNote}</p>;
   } else if (layer === "conflicts") {

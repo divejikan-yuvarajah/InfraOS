@@ -17,13 +17,13 @@ import "@/styles/ai-copilot.css";
 import "@/styles/contractors.css";
 
 const FEATURE_COLORS: Record<AiFeatureKey, string> = {
-  qa: "#2563eb",
-  summary: "#0d9488",
-  extraction: "#7c3aed",
-  riskNarrative: "#d97706",
-  vision: "#dc2626",
-  copilot: "#059669",
-  embedding: "#64748b",
+  qa: "var(--status-info-fg)",
+  summary: "var(--status-success-fg)",
+  extraction: "var(--primary)",
+  riskNarrative: "var(--status-warning-fg)",
+  vision: "var(--status-danger-fg)",
+  copilot: "var(--status-success-border)",
+  embedding: "var(--status-neutral-fg)",
 };
 
 function isoDaysAgo(days: number): string {
