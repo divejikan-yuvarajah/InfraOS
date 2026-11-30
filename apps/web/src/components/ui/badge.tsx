@@ -22,6 +22,8 @@ const badgeVariants = cva(
           "border-status-pending-border bg-status-pending-bg text-status-pending-fg",
         warning:
           "border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+        danger:
+          "border-status-danger-border bg-status-danger-bg text-status-danger-fg",
         critical:
           "border-status-critical-border bg-status-critical-bg text-status-critical-fg",
         success:

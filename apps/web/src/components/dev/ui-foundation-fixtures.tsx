@@ -10,7 +10,7 @@ import {
 import { ComponentLibraryPreview } from "@/components/examples/component-library-preview";
 import { DataTablePreview } from "@/components/data-table/data-table-preview";
 import { FeedbackPreview } from "@/components/feedback/feedback-preview";
-import { AppShellPreview } from "@/components/layout/app-shell-preview";
+import Link from "next/link";
 import { DemoCoordinationForm } from "@/components/forms/demo-coordination-form";
 import { MIXED_SCRIPT_SAMPLES } from "@/lib/design/design-tokens";
 import { projectStatusVisual } from "@/lib/design/semantic-colors";
@@ -188,13 +188,15 @@ export function UiFoundationFixtures() {
 
       <Card className="shadow-elevation-sm">
         <CardHeader>
-          <CardTitle className="type-card-title">Application shell fixture (Step 23)</CardTitle>
+          <CardTitle className="type-card-title">Application shell preview</CardTitle>
           <CardDescription>
-            Development only. The public page is not replaced by this shell.
+            Development only. The shell preview lives on its own page so it can use the full viewport.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <AppShellPreview />
+          <Link href="/dev/shell" className="type-body-small font-medium text-primary underline">
+            Open /dev/shell
+          </Link>
         </CardContent>
       </Card>
 

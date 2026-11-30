@@ -1,11 +1,45 @@
 /**
- * Non-color design tokens for TS consumers (Step 18).
- * CSS source: typography-tokens.css, layout-tokens.css, tokens.css (--radius).
+ * Design foundation tokens for TS consumers & contrast QA (Phase 1).
+ * CSS source of truth: apps/web/src/styles/tokens.css
  */
 
+export const FOUNDATION_COLORS = {
+  background: "#f8fafc",
+  surface: "#ffffff",
+  surfaceMuted: "#f1f5f9",
+  border: "#e2e8f0",
+  borderStrong: "#cbd5e1",
+  text: "#111827",
+  textSecondary: "#334155",
+  textMuted: "#526071",
+  primary: "#ff5b00",
+  primaryForeground: "#111827",
+  linkForeground: "#b63d00",
+  destructive: "#8c1f28",
+  destructiveForeground: "#ffffff",
+  status: {
+    success: { bg: "#ecfdf3", fg: "#166b30", border: "#86efac" },
+    warning: { bg: "#fff8e6", fg: "#6c5311", border: "#fcd34d" },
+    danger: { bg: "#fdecee", fg: "#8c1f28", border: "#f5b7be" },
+    info: { bg: "#eff6ff", fg: "#1e40af", border: "#bfdbfe" },
+    neutral: { bg: "#f1f5f9", fg: "#334155", border: "#cbd5e1" },
+  },
+} as const;
+
 export const FONT_STACK = {
-  sans: 'var(--font-family-sans)',
-  mono: 'var(--font-family-mono)',
+  sans: "var(--font-family-sans)",
+  mono: "var(--font-family-mono)",
+} as const;
+
+export const RADIUS_SCALE = {
+  sm: "0.375rem",
+  md: "0.5rem",
+  lg: "0.75rem",
+} as const;
+
+export const SHADOW_SCALE = {
+  none: "none",
+  sm: "0 4px 16px rgb(17 24 39 / 0.08)",
 } as const;
 
 export const CONTAINER_MAX = {

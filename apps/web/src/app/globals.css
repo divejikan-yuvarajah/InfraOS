@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "../styles/tokens.css";
 @import "../styles/typography-tokens.css";
 @import "../styles/layout-tokens.css";
+@import "../styles/tokens.css";
 @import "../styles/public-landing-motion.css";
 @import "../styles/public-landing-layout.css";
 @import "../styles/public-landing-visual-rescue.css";
@@ -22,6 +22,8 @@
   --color-infra-maroon: var(--infra-maroon);
   --color-infra-green: var(--infra-green);
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
@@ -35,6 +37,9 @@
   --color-status-warning-bg: var(--status-warning-bg);
   --color-status-warning-fg: var(--status-warning-fg);
   --color-status-warning-border: var(--status-warning-border);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-border: var(--status-danger-border);
   --color-status-critical-bg: var(--status-critical-bg);
   --color-status-critical-fg: var(--status-critical-fg);
   --color-status-critical-border: var(--status-critical-border);
@@ -49,7 +54,8 @@
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
   --font-heading: var(--font-family-sans);
-  --shadow-sm: var(--shadow-sm);
+  --shadow-none: var(--elevation-none);
+  --shadow-sm: var(--elevation-overlay);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -81,9 +87,9 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
+  --radius-sm: var(--radius-sm-token);
+  --radius-md: var(--radius-md-token);
+  --radius-lg: var(--radius-lg-token);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
@@ -111,7 +117,7 @@
   }
 
   :focus-visible {
-    outline: var(--focus-ring-offset) solid var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -172,6 +178,15 @@
     font-size: var(--font-size-caption);
     line-height: var(--line-height-compact);
     font-weight: var(--font-weight-regular);
+    color: var(--text-muted);
+  }
+
+  .type-eyebrow {
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-compact);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
     color: var(--text-muted);
   }
 
