@@ -20,9 +20,9 @@ describe("dashboard routing", () => {
     expect(roleDefaultView("")).toBe("CIVIC_COMMAND");
   });
 
-  it("only PROJECT_MANAGER uses the shared dashboard layout", () => {
+  it("every role view uses the shared dashboard layout; only the civic overview keeps the legacy page", () => {
     const shared = ROLES.filter((r) => usesSharedDashboardLayout(resolveEffectiveView("ROLE_DEFAULT", r)));
-    expect(shared).toEqual(["PROJECT_MANAGER"]);
+    expect(shared).toEqual([...ROLES]);
     expect(usesSharedDashboardLayout("CIVIC_COMMAND")).toBe(false);
   });
 });

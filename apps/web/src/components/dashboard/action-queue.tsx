@@ -22,6 +22,8 @@ export type ActionQueueProps = {
   unavailableText?: string;
   /** Some sources missing: list shown but flagged as possibly incomplete. */
   incompleteText?: string;
+  /** Short neutral note under the list, for example that only the latest items are shown. */
+  note?: string;
   viewAllHref?: string;
   viewAllLabel?: string;
 };
@@ -33,6 +35,7 @@ export function ActionQueue({
   emptyText,
   unavailableText,
   incompleteText,
+  note,
   viewAllHref,
   viewAllLabel,
 }: ActionQueueProps) {
@@ -82,6 +85,7 @@ export function ActionQueue({
       {incompleteText && !unavailableText ? (
         <p className="text-sm text-text-muted">{incompleteText}</p>
       ) : null}
+      {note && !unavailableText ? <p className="text-sm text-text-muted">{note}</p> : null}
     </Section>
   );
 }
