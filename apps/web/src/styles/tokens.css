@@ -1,138 +1,233 @@
 /**
- * INFRAOS brand + semantic color tokens (Step 17).
- * Single source of truth — do not duplicate hex values elsewhere in the web app.
+ * INFRAOS Design Foundation — Single Source of Truth (Phase 1).
+ *
+ * Calm, light, spacious system for the authenticated application.
+ * Sri Lankan flag-inspired colours (#ff5b00, #feb600, #8c1f28, #279541) are
+ * used strictly as accents (primary action, status, focus), never as large fills.
+ *
+ * Legacy --mc-* and --tint-* aliases remain below for Phase 6 cleanup;
+ * new components must not reference them.
  */
 
 :root {
-  /* Raw brand identity (exact approved hex) */
+  /* ========================================================================
+   * 1. Brand accent palette (Sri Lankan flag-inspired — accents only)
+   * ======================================================================== */
   --infra-orange: #ff5b00;
   --infra-yellow: #feb600;
   --infra-maroon: #8c1f28;
   --infra-green: #279541;
 
-  /* Neutrals */
-  --infra-canvas: #f8fafc;
-  --infra-surface: #ffffff;
-  --infra-text: #111827;
-  --infra-text-secondary: #475569;
-  --infra-text-muted: #64748b;
-  --infra-border: #e2e8f0;
-  --infra-border-strong: #cbd5e1;
-
-  /* Accessible text on light surfaces (derived; brand swatches unchanged) */
+  /* Accessible text-weight accents on light surfaces (WCAG AA >= 4.5:1) */
   --infra-orange-text: #b63d00;
   --infra-green-text: #166b30;
   --infra-yellow-text: #6c5311;
   --infra-critical-text: #8c1f28;
 
-  /* shadcn semantic bridge (light theme) */
-  --background: var(--infra-canvas);
-  --surface: var(--infra-surface);
-  --text-primary: var(--infra-text);
-  --text-secondary: var(--infra-text-secondary);
-  --text-muted: var(--infra-text-muted);
-  --border: var(--infra-border);
-  --foreground: var(--text-primary);
-  --card: var(--surface);
-  --card-foreground: var(--text-primary);
-  --popover: var(--surface);
-  --popover-foreground: var(--text-primary);
-  --primary: var(--infra-orange);
-  --primary-foreground: var(--infra-text);
-  --secondary: #f1f5f9;
-  --secondary-foreground: var(--text-primary);
-  --muted: #f1f5f9;
-  --muted-foreground: var(--text-muted);
-  --accent: #fff4ed;
-  --accent-foreground: var(--text-primary);
-  --destructive: var(--infra-maroon);
-  --destructive-foreground: #ffffff;
-  --input: var(--border);
-  --ring: var(--infra-orange);
-  --link-foreground: var(--infra-orange-text);
-  --radius: 0.5rem;
+  /* ========================================================================
+   * 2. Core neutral & semantic surface tokens
+   * ======================================================================== */
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
 
-  /* Interactive states */
+  --text: #111827;
+  --text-primary: var(--text);
+  --text-secondary: #334155;
+  --text-muted: #526071;
+
+  /* Legacy neutral aliases (keep until Phase 6) */
+  --infra-canvas: var(--background);
+  --infra-surface: var(--surface);
+  --infra-text: var(--text);
+  --infra-text-secondary: var(--text-secondary);
+  --infra-text-muted: var(--text-muted);
+  --infra-border: var(--border);
+  --infra-border-strong: var(--border-strong);
+
+  /* ========================================================================
+   * 3. Primary & status colours (every surface paired with AA foreground)
+   * ======================================================================== */
+  --primary: var(--infra-orange);
+  --primary-foreground: #111827;
+
+  /* Success */
+  --status-success-bg: #ecfdf3;
+  --status-success-fg: #166b30;
+  --status-success-border: #86efac;
+
+  /* Warning */
+  --status-warning-bg: #fff8e6;
+  --status-warning-fg: #6c5311;
+  --status-warning-border: #fcd34d;
+
+  /* Danger */
+  --status-danger-bg: #fdecee;
+  --status-danger-fg: #8c1f28;
+  --status-danger-border: #f5b7be;
+
+  /* Info */
+  --status-info-bg: #eff6ff;
+  --status-info-fg: #1e40af;
+  --status-info-border: #bfdbfe;
+
+  /* Neutral */
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-fg: #334155;
+  --status-neutral-border: #cbd5e1;
+
+  /* Backward-compatible status aliases (Phase 6 cleanup) */
+  --status-critical-bg: var(--status-danger-bg);
+  --status-critical-fg: var(--status-danger-fg);
+  --status-critical-border: var(--status-danger-border);
+
+  --status-pending-bg: var(--status-warning-bg);
+  --status-pending-fg: var(--status-warning-fg);
+  --status-pending-border: var(--status-warning-border);
+
+  --status-selected-bg: #fff4ed;
+  --status-selected-fg: var(--text);
+  --status-selected-border: var(--infra-orange);
+
+  /* ========================================================================
+   * 4. Typography (min 13px body/table, 12px caption; Sinhala/Tamil fallbacks)
+   * ======================================================================== */
+  --font-family-sans-fallback: ui-sans-serif, system-ui, "Segoe UI", roboto,
+    "Noto Sans", "Noto Sans Tamil", "Noto Sans Sinhala", sans-serif;
+  --font-family-sans: var(--font-sans), var(--font-sinhala), var(--font-tamil),
+    var(--font-family-sans-fallback);
+  --font-family-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code",
+    "Segoe UI Mono", monospace;
+
+  --font-size-display: clamp(2rem, 1.75rem + 1vw, 2.5rem);
+  --font-size-page-title: 1.5rem;
+  --font-size-section-title: 1.125rem;
+  --font-size-card-title: 1rem;
+  --font-size-body: 0.875rem;
+  --font-size-body-small: 0.8125rem;
+  --font-size-table: 0.8125rem;
+  --font-size-label: 0.8125rem;
+  --font-size-caption: 0.75rem;
+  --font-size-eyebrow: 0.75rem;
+  --font-size-metric: 1.75rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-body: 1.55;
+  --line-height-heading: 1.25;
+  --line-height-compact: 1.35;
+  --line-height-metric: 1.15;
+
+  --letter-spacing-heading: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-eyebrow: 0.06em;
+
+  /* ========================================================================
+   * 5. Radius scale (sm, md, lg), Shadow scale (none, sm overlays), Spacing, Focus
+   * ======================================================================== */
+  --radius-sm-token: 0.375rem;
+  --radius-md-token: 0.5rem;
+  --radius-lg-token: 0.75rem;
+  --radius-pill: 9999px;
+  --radius: var(--radius-md-token);
+
+  --elevation-none: none;
+  --elevation-overlay: 0 4px 16px rgb(17 24 39 / 0.08);
+  --shadow-none: var(--elevation-none);
+  --shadow-sm: var(--elevation-overlay);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
   --focus-ring: var(--infra-orange);
+  --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --selection-bg: #fff4ed;
   --selection-border: var(--infra-orange);
   --disabled-opacity: 0.5;
 
-  /* Semantic status surfaces (always pair with visible label/icon) */
-  --status-neutral-bg: #f1f5f9;
-  --status-neutral-fg: var(--infra-text);
-  --status-neutral-border: var(--infra-border);
+  /* ========================================================================
+   * 6. shadcn / Radix semantic variable bridge
+   * ======================================================================== */
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: #fff4ed;
+  --accent-foreground: var(--text);
+  --destructive: var(--infra-maroon);
+  --destructive-foreground: #ffffff;
+  --input: var(--border);
+  --ring: var(--focus-ring);
+  --link-foreground: var(--infra-orange-text);
 
-  --status-pending-bg: #fff8e6;
-  --status-pending-fg: var(--infra-yellow-text);
-  --status-pending-border: var(--infra-yellow);
-
-  --status-warning-bg: #fff8e6;
-  --status-warning-fg: var(--infra-yellow-text);
-  --status-warning-border: var(--infra-yellow);
-
-  --status-critical-bg: #fdecee;
-  --status-critical-fg: var(--infra-critical-text);
-  --status-critical-border: var(--infra-maroon);
-
-  --status-success-bg: #ecfdf3;
-  --status-success-fg: var(--infra-green-text);
-  --status-success-border: var(--infra-green);
-
-  --status-info-bg: #f1f5f9;
-  --status-info-fg: var(--infra-text-secondary);
-  --status-info-border: var(--infra-border);
-
-  --status-selected-bg: var(--selection-bg);
-  --status-selected-fg: var(--infra-text);
-  --status-selected-border: var(--selection-border);
-
-  /* Charts / future map legend (ordered severity) */
+  /* Charts / map legend (ordered severity) */
   --chart-1: var(--infra-orange);
   --chart-2: var(--infra-green);
   --chart-3: var(--infra-yellow);
   --chart-4: var(--infra-maroon);
-  --chart-5: var(--infra-text-secondary);
+  --chart-5: var(--text-secondary);
 
-  /* Sidebar (future shell) */
+  /* Sidebar */
   --sidebar: var(--surface);
-  --sidebar-foreground: var(--text-primary);
+  --sidebar-foreground: var(--text);
   --sidebar-primary: var(--infra-orange);
-  --sidebar-primary-foreground: var(--infra-text);
+  --sidebar-primary-foreground: var(--text);
   --sidebar-accent: #fff4ed;
-  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-accent-foreground: var(--text);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--infra-orange);
+  --sidebar-ring: var(--focus-ring);
 }
 
-/* P2 dark theme — not auto-enabled. Documented in docs/design/dark-mode-plan.md */
+/* Dark theme — reserved for map views / future toggle; not auto-enabled. */
 .dark {
   --background: #111827;
   --surface: #1f2937;
-  --text-primary: #f9fafb;
+  --surface-muted: #1e293b;
+  --text: #f9fafb;
+  --text-primary: var(--text);
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --border: #334155;
-  --foreground: var(--text-primary);
+  --foreground: var(--text);
   --card: var(--surface);
-  --card-foreground: var(--text-primary);
+  --card-foreground: var(--text);
   --popover: var(--surface);
-  --popover-foreground: var(--text-primary);
+  --popover-foreground: var(--text);
   --primary: var(--infra-orange);
-  --primary-foreground: var(--infra-text);
+  --primary-foreground: #111827;
   --secondary: #1f2937;
-  --secondary-foreground: var(--text-primary);
+  --secondary-foreground: var(--text);
   --muted: #1f2937;
   --muted-foreground: var(--text-muted);
   --accent: #3f1d0a;
-  --accent-foreground: var(--text-primary);
+  --accent-foreground: var(--text);
   --destructive: #f87171;
   --input: var(--border);
   --ring: var(--infra-orange);
 }
 
-/* Mission Control additions (UI modernization). Derived from the tokens above; no new hues. */
+/* ==========================================================================
+ * Legacy Mission Control & Civic Atlas aliases (Phase 6 removal — do not use
+ * in new components).
+ * ========================================================================== */
 :root {
   --brand-soft: color-mix(in srgb, var(--infra-orange) 8%, white);
   --brand-border: color-mix(in srgb, var(--infra-orange) 30%, white);
@@ -141,31 +236,28 @@
   --status-danger-soft: color-mix(in srgb, var(--infra-maroon) 8%, white);
   --status-neutral-soft: #f1f5f9;
 
-  /* Charcoal sidebar (built from --infra-text) */
-  --mc-sidebar-bg: var(--infra-text);
+  --mc-sidebar-bg: var(--text);
   --mc-sidebar-fg: #f8fafc;
   --mc-sidebar-muted: #a8b3c4;
-  --mc-sidebar-hover: color-mix(in srgb, white 6%, var(--infra-text));
-  --mc-sidebar-active: color-mix(in srgb, white 10%, var(--infra-text));
-  --mc-sidebar-border: color-mix(in srgb, white 12%, var(--infra-text));
+  --mc-sidebar-hover: color-mix(in srgb, white 6%, var(--text));
+  --mc-sidebar-active: color-mix(in srgb, white 10%, var(--text));
+  --mc-sidebar-border: color-mix(in srgb, white 12%, var(--text));
   --mc-sidebar-width: 16rem;
   --mc-topbar-height: 3.5rem;
   --mc-content-max: 90rem;
   --mc-gutter: 1.5rem;
 
-  --mc-radius-control: 0.5rem;
-  --mc-radius-card: 0.75rem;
+  --mc-radius-control: var(--radius-md-token);
+  --mc-radius-card: var(--radius-lg-token);
   --mc-radius-panel: 1rem;
   --mc-shadow-overlay: 0 12px 32px rgb(17 24 39 / 0.18);
   --mc-shadow-raised: 0 2px 8px rgb(17 24 39 / 0.08);
   --mc-ease: cubic-bezier(0, 0, 0.2, 1);
   --mc-focus: 2px solid #b63d00;
 
-  /* Script-aware line heights */
   --mc-leading-latin: 1.5;
   --mc-leading-indic: 1.75;
 
-  /* Civic Atlas Command 2.0 semantic tokens & 50/100 badge tints */
   --infra-orange-btn: #c43d00;
   --infra-orange-btn-hover: #802a00;
   --infra-navy: #0b1220;
