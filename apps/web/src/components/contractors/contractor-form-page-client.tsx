@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { ApiError } from "@/lib/api/client";
 import { fetchProfile } from "@/lib/contractors/api";
 import { canHintManage } from "@/lib/contractors/list-query";
@@ -43,7 +42,7 @@ export function ContractorFormPageClient({ id }: { id?: string }) {
     <StaffWorkspaceShell
       title={title}
       wide
-      context={<ContextBar crumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/contractors" }, { label: title }]} />}
+      breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/contractors" }, { label: title }]}
     >
       <div className="ctr">
         {locale !== "en" ? <p className="ctr-small">{copy.nativeReview}</p> : null}

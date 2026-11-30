@@ -42,7 +42,7 @@ export function AssessmentCompareModal({
         </div>
 
         {/* Level & Index Change Banner */}
-        <div className="rounded-lg border border-border bg-surface-container-low/40 p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="rounded-lg border border-border bg-surface-muted p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-3">
             <div className="space-y-1">
               <span className="text-text-muted block">Baseline ({fromAssessment.assessmentNo})</span>
@@ -58,8 +58,8 @@ export function AssessmentCompareModal({
           <div className="text-right space-y-1">
             <span className="text-text-muted block">Overall Rule Points Delta</span>
             <span
-              className={`font-mono text-base font-bold ${
-                indexDelta > 0 ? "text-rose-600" : indexDelta < 0 ? "text-emerald-600" : "text-text-secondary"
+              className={` text-base font-bold ${
+                indexDelta > 0 ? "text-status-danger-fg" : indexDelta < 0 ? "text-status-success-fg" : "text-text-secondary"
               }`}
             >
               {indexDelta > 0 ? `+${indexDelta}` : indexDelta} pts
@@ -98,14 +98,14 @@ export function AssessmentCompareModal({
           {/* Added / Escalated */}
           {comparison.addedIndicators.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-rose-600">
+              <div className="flex items-center gap-1.5 font-semibold text-status-danger-fg">
                 <PlusIcon className="size-3.5" aria-hidden="true" />
                 <span>New Indicators Flagged ({comparison.addedIndicators.length})</span>
               </div>
               <ul className="space-y-1 pl-4 list-disc text-text-secondary">
                 {comparison.addedIndicators.map((i) => (
                   <li key={i.fingerprint}>
-                    <span className="font-mono font-bold text-infra-orange">{i.code}</span>: {i.titleKey} (+{i.points} pts, {i.severity})
+                    <span className="font-bold text-link">{i.code}</span>: {i.titleKey} (+{i.points} pts, {i.severity})
                   </li>
                 ))}
               </ul>
@@ -114,14 +114,14 @@ export function AssessmentCompareModal({
 
           {comparison.escalatedIndicators.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-orange-600">
+              <div className="flex items-center gap-1.5 font-semibold text-status-warning-fg">
                 <TrendingUpIcon className="size-3.5" aria-hidden="true" />
                 <span>Escalated Indicators ({comparison.escalatedIndicators.length})</span>
               </div>
               <ul className="space-y-1 pl-4 list-disc text-text-secondary">
                 {comparison.escalatedIndicators.map((i) => (
                   <li key={i.fingerprint}>
-                    <span className="font-mono font-bold text-infra-orange">{i.code}</span>: {i.titleKey} escalated to {i.severity}
+                    <span className="font-bold text-link">{i.code}</span>: {i.titleKey} escalated to {i.severity}
                   </li>
                 ))}
               </ul>
@@ -131,14 +131,14 @@ export function AssessmentCompareModal({
           {/* Cleared / De-escalated */}
           {comparison.removedIndicators.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-emerald-600">
+              <div className="flex items-center gap-1.5 font-semibold text-status-success-fg">
                 <MinusIcon className="size-3.5" aria-hidden="true" />
                 <span>Cleared Indicators ({comparison.removedIndicators.length})</span>
               </div>
               <ul className="space-y-1 pl-4 list-disc text-text-secondary">
                 {comparison.removedIndicators.map((i) => (
                   <li key={i.fingerprint}>
-                    <span className="font-mono font-bold text-text-primary">{i.code}</span>: {i.titleKey} resolved / cleared
+                    <span className="font-bold text-text-primary">{i.code}</span>: {i.titleKey} resolved / cleared
                   </li>
                 ))}
               </ul>
@@ -147,14 +147,14 @@ export function AssessmentCompareModal({
 
           {comparison.deescalatedIndicators.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-teal-600">
+              <div className="flex items-center gap-1.5 font-semibold text-status-success-fg">
                 <TrendingDownIcon className="size-3.5" aria-hidden="true" />
                 <span>De-escalated Indicators ({comparison.deescalatedIndicators.length})</span>
               </div>
               <ul className="space-y-1 pl-4 list-disc text-text-secondary">
                 {comparison.deescalatedIndicators.map((i) => (
                   <li key={i.fingerprint}>
-                    <span className="font-mono font-bold text-infra-orange">{i.code}</span>: {i.titleKey} reduced to {i.severity}
+                    <span className="font-bold text-link">{i.code}</span>: {i.titleKey} reduced to {i.severity}
                   </li>
                 ))}
               </ul>
@@ -175,7 +175,7 @@ export function AssessmentCompareModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-border px-4 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-container-low"
+            className="rounded-md border border-border px-4 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-muted"
           >
             Close Diff View
           </button>

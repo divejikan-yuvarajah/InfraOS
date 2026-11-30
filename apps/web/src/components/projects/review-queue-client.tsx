@@ -8,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader, MetricCard } from "@/components/common/civic-atlas-primitives";
+import { RecordHeader, RecordMetric } from "@/components/projects/record-ui";
 import { ProjectStatusBadge } from "@/components/common/status-badge";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
@@ -135,41 +135,35 @@ export function ReviewQueueClient() {
 
   return (
     <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader><div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
-      <CommandHeader
+      <RecordHeader
         eyebrow="ProjectTrace · Approval Queue"
         title={copy.title}
         subtitle={copy.subtitle}
-        sourceKind="live"
         secondaryActions={
-          <Link href="/projects" className="cac-header-btn">
+          <Link href="/projects" className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted">
             {copy.backToProjects}
           </Link>
         }
       />
       {locale !== "en" ? <p className="spp-small mb-3">{copy.nativeReview}</p> : null}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-5" aria-label="Review counts">
-        <MetricCard
+        <RecordMetric
           label={copy.submittedCount}
           value={list.data?.counts.submitted ?? "—"}
-          sourceKind="live"
-          tone="warning"
           loading={list.isLoading}
         />
-        <MetricCard
+        <RecordMetric
           label={copy.underReviewCount}
           value={list.data?.counts.underReview ?? "—"}
-          sourceKind="live"
-          tone="brand"
           loading={list.isLoading}
         />
-        <MetricCard
+        <RecordMetric
           label={copy.title}
           value={list.data?.total ?? "—"}
-          sourceKind="live"
           loading={list.isLoading}
         />
       </section>
-      <form className="cac-card project-list-filters p-4 mb-4" aria-label={copy.title} onSubmit={(event) => event.preventDefault()}>
+      <form className="rounded-lg border border-border bg-surface project-list-filters p-4 mb-4" aria-label={copy.title} onSubmit={(event) => event.preventDefault()}>
         <div>
           <label className="auth-access-field-label" htmlFor="review-search">{copy.searchLabel}</label>
           <input id="review-search" className="auth-access-input" value={searchDraft} maxLength={80} onChange={(event) => setSearchDraft(event.target.value)} />

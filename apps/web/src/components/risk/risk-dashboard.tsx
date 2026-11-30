@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader, DashboardCanvas } from "@/components/common/civic-atlas-primitives";
+import { StatusBadge } from "@/components/common/status-badge";
 import { getMemorySession, subscribeAuth } from "@/lib/auth/state";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
 import {
@@ -171,48 +171,49 @@ export function RiskDashboard() {
       title={copy.dashboardTitle}
       description={copy.dashboardSub}
       wide
-      hidePageHeader
+      actions={
+        <>
+          {canAssess ? (
+            <button
+              type="button"
+              onClick={handleBulkAssess}
+              disabled={isBulkAssessing}
+              className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50"
+            >
+              <RefreshCwIcon className={isBulkAssessing ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
+              <span>{isBulkAssessing ? copy.header.assessingAll : copy.header.assessAll}</span>
+            </button>
+          ) : null}
+          <a
+            href={getRiskExportCsvUrl()}
+            download="risk-intelligence-export.csv"
+            className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
+          >
+            <DownloadIcon className="size-4" aria-hidden="true" />
+            <span>{copy.header.exportCsv}</span>
+          </a>
+          <Link
+            href="/risk/methodology"
+            className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground"
+          >
+            <BookOpenIcon className="size-4" aria-hidden="true" />
+            <span>{copy.header.methodology}</span>
+          </Link>
+        </>
+      }
+      context={
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusBadge
+            variant="neutral"
+            label={latestRun ? `Last Run: ${formatDaysAgo(latestRun.finishedAt ?? latestRun.startedAt)}` : "No runs recorded"}
+          />
+          <p className="type-body-small text-text-secondary">{copy.honesty.notPredictionModel}</p>
+        </div>
+      }
     >
-      <DashboardCanvas>
-        <CommandHeader
-          eyebrow="EXPLAINABLE RISK ENGINE"
-          title={copy.dashboardTitle}
-          subtitle={copy.honesty.notPredictionModel}
-          scopeLabel={latestRun ? `Last Run: ${formatDaysAgo(latestRun.finishedAt ?? latestRun.startedAt)}` : "No runs recorded"}
-          sourceKind="live"
-          secondaryActions={
-            <>
-              {canAssess ? (
-                <button
-                  type="button"
-                  onClick={handleBulkAssess}
-                  disabled={isBulkAssessing}
-                  className="cac-header-btn"
-                >
-                  <RefreshCwIcon className={isBulkAssessing ? "animate-spin text-[#ff5b00]" : ""} aria-hidden="true" />
-                  <span>{isBulkAssessing ? copy.header.assessingAll : copy.header.assessAll}</span>
-                </button>
-              ) : null}
-              <a
-                href={getRiskExportCsvUrl()}
-                download="risk-intelligence-export.csv"
-                className="cac-header-btn"
-              >
-                <DownloadIcon aria-hidden="true" />
-                <span>{copy.header.exportCsv}</span>
-              </a>
-            </>
-          }
-          primaryAction={
-            <Link href="/risk/methodology" className="cac-header-btn-primary">
-              <BookOpenIcon aria-hidden="true" />
-              <span>{copy.header.methodology}</span>
-            </Link>
-          }
-        />
-
+      <div className="space-y-6">
         {bulkRunMsg ? (
-          <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300">
+          <div className="rounded-lg border border-status-info-border bg-status-info-bg p-3 text-sm text-status-info-fg">
             {bulkRunMsg}
           </div>
         ) : null}
@@ -276,7 +277,7 @@ export function RiskDashboard() {
           assessingProjectId={assessingProjectId}
           canAssess={canAssess}
         />
-      </DashboardCanvas>
+      </div>
 
       {/* Slide-over Risk Drawer */}
       {selectedProjectId && selectedProjectRisk?.assessment ? (

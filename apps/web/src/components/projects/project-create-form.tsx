@@ -205,26 +205,26 @@ export function ProjectCreateForm({
       })}
     >
       {/* Guided section stepper */}
-      <nav aria-label="Form sections" className="cac-card sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+      <nav aria-label="Form sections" className="rounded-lg border border-border bg-surface sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         <ol className="flex flex-wrap items-center gap-2 text-xs">
           {sections.map((s) => (
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-medium text-slate-700 hover:border-[#ff5b00] hover:text-[#9a3412]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-surface-muted px-3 py-1 font-medium text-text-secondary hover:border-status-selected-border hover:text-link"
               >
-                <span className="font-mono text-[10px] font-bold text-[#ff5b00]">{s.step}</span>
+                <span className="text-xs font-bold text-link">{s.step}</span>
                 <span>{s.label}</span>
               </a>
             </li>
           ))}
         </ol>
         {restored ? (
-          <div className="flex items-center gap-2 text-xs text-slate-600" role="status">
+          <div className="flex items-center gap-2 text-xs text-text-secondary" role="status">
             <span>Draft restored</span>
             <button
               type="button"
-              className="underline font-semibold text-slate-900"
+              className="underline font-semibold text-text"
               onClick={() => {
                 clearDraft();
                 form.reset(EMPTY);
@@ -239,10 +239,10 @@ export function ProjectCreateForm({
 
       <div className="project-create-grid">
         <div className="project-create-fields space-y-5">
-          <section className="cac-card p-5 space-y-4" aria-labelledby="create-identity">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-              <span className="font-mono text-xs font-bold text-[#ff5b00]">01</span>
-              <h2 id="create-identity" className="text-base font-semibold text-slate-900">{copy.sectionIdentity}</h2>
+          <section className="rounded-lg border border-border bg-surface p-5 space-y-4" aria-labelledby="create-identity">
+            <div className="flex items-center gap-2 border-b border-border pb-2">
+              <span className="text-xs font-bold text-link">01</span>
+              <h2 id="create-identity" className="text-base font-semibold text-text">{copy.sectionIdentity}</h2>
             </div>
             <div className="project-create-fields">
               {agencyChoice
@@ -272,7 +272,7 @@ export function ProjectCreateForm({
                 copy.fieldCode,
                 <input
                   id={createControlId("projectCode")}
-                  className="auth-access-input font-mono"
+                  className="auth-access-input"
                   autoComplete="off"
                   aria-invalid={Boolean(form.formState.errors.projectCode)}
                   aria-describedby={describedBy("projectCode", true)}
@@ -327,10 +327,10 @@ export function ProjectCreateForm({
             </div>
           </section>
 
-          <section className="cac-card p-5 space-y-4" aria-labelledby="create-planning">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-              <span className="font-mono text-xs font-bold text-[#ff5b00]">02</span>
-              <h2 id="create-planning" className="text-base font-semibold text-slate-900">{copy.sectionPlanning}</h2>
+          <section className="rounded-lg border border-border bg-surface p-5 space-y-4" aria-labelledby="create-planning">
+            <div className="flex items-center gap-2 border-b border-border pb-2">
+              <span className="text-xs font-bold text-link">02</span>
+              <h2 id="create-planning" className="text-base font-semibold text-text">{copy.sectionPlanning}</h2>
             </div>
             <div className="project-create-pair">
               {field(
@@ -360,14 +360,14 @@ export function ProjectCreateForm({
             </div>
           </section>
 
-          <section className="cac-card p-5 space-y-4" aria-labelledby="create-funding">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <section className="rounded-lg border border-border bg-surface p-5 space-y-4" aria-labelledby="create-funding">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-[#ff5b00]">03</span>
-                <h2 id="create-funding" className="text-base font-semibold text-slate-900">{copy.sectionFunding}</h2>
+                <span className="text-xs font-bold text-link">03</span>
+                <h2 id="create-funding" className="text-base font-semibold text-text">{copy.sectionFunding}</h2>
               </div>
               {budgetPreview ? (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-800 tabular-nums">
+                <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text tabular-nums">
                   {budgetPreview}
                 </span>
               ) : null}
@@ -377,7 +377,7 @@ export function ProjectCreateForm({
               copy.budgetLabel,
               <input
                 id={createControlId("amountLkr")}
-                className="auth-access-input font-mono tabular-nums"
+                className="auth-access-input tabular-nums"
                 inputMode="decimal"
                 autoComplete="off"
                 aria-invalid={Boolean(form.formState.errors.amountLkr)}
@@ -388,10 +388,10 @@ export function ProjectCreateForm({
             )}
           </section>
 
-          <section className="cac-card p-5 space-y-4" aria-labelledby="create-place">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-              <span className="font-mono text-xs font-bold text-[#ff5b00]">04</span>
-              <h2 id="create-place" className="text-base font-semibold text-slate-900">{copy.sectionPlace}</h2>
+          <section className="rounded-lg border border-border bg-surface p-5 space-y-4" aria-labelledby="create-place">
+            <div className="flex items-center gap-2 border-b border-border pb-2">
+              <span className="text-xs font-bold text-link">04</span>
+              <h2 id="create-place" className="text-base font-semibold text-text">{copy.sectionPlace}</h2>
             </div>
             <p className="auth-access-hint">{copy.pointHint}</p>
             <div className="project-create-pair">
@@ -428,46 +428,46 @@ export function ProjectCreateForm({
               {field(
                 "longitude",
                 copy.fieldLongitude,
-                <input id={createControlId("longitude")} className="auth-access-input font-mono tabular-nums" inputMode="decimal" autoComplete="off" aria-invalid={Boolean(form.formState.errors.longitude)} aria-describedby={describedBy("longitude")} {...form.register("longitude")} />,
+                <input id={createControlId("longitude")} className="auth-access-input tabular-nums" inputMode="decimal" autoComplete="off" aria-invalid={Boolean(form.formState.errors.longitude)} aria-describedby={describedBy("longitude")} {...form.register("longitude")} />,
               )}
               {field(
                 "latitude",
                 copy.fieldLatitude,
-                <input id={createControlId("latitude")} className="auth-access-input font-mono tabular-nums" inputMode="decimal" autoComplete="off" aria-invalid={Boolean(form.formState.errors.latitude)} aria-describedby={describedBy("latitude")} {...form.register("latitude")} />,
+                <input id={createControlId("latitude")} className="auth-access-input tabular-nums" inputMode="decimal" autoComplete="off" aria-invalid={Boolean(form.formState.errors.latitude)} aria-describedby={describedBy("latitude")} {...form.register("latitude")} />,
               )}
             </fieldset>
           </section>
         </div>
 
-        <aside className="cac-card p-5 space-y-4 self-start lg:sticky lg:top-20" aria-labelledby="create-summary">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-            <span className="font-mono text-xs font-bold text-[#ff5b00]">05</span>
-            <h2 id="create-summary" className="text-base font-semibold text-slate-900">{copy.summaryTitle}</h2>
+        <aside className="rounded-lg border border-border bg-surface p-5 space-y-4 self-start lg:sticky lg:top-20" aria-labelledby="create-summary">
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <span className="text-xs font-bold text-link">05</span>
+            <h2 id="create-summary" className="text-base font-semibold text-text">{copy.summaryTitle}</h2>
           </div>
           <dl className="space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-slate-500">{copy.codePreview}</dt>
-              <dd className="font-mono font-bold text-slate-900">{codePreview || "—"}</dd>
+              <dt className="text-text-muted">{copy.codePreview}</dt>
+              <dd className="font-bold text-text">{codePreview || "—"}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-slate-500">{copy.sectionFunding}</dt>
-              <dd className="font-mono font-semibold text-slate-900 tabular-nums">{budgetPreview ?? "—"}</dd>
+              <dt className="text-text-muted">{copy.sectionFunding}</dt>
+              <dd className="font-semibold text-text tabular-nums">{budgetPreview ?? "—"}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-slate-500">{copy.sectionPlanning}</dt>
-              <dd className="font-mono text-slate-700 tabular-nums">
+              <dt className="text-text-muted">{copy.sectionPlanning}</dt>
+              <dd className="text-text-secondary tabular-nums">
                 {watched.startDate || "—"} → {watched.plannedEndDate || "—"}
               </dd>
             </div>
           </dl>
-          <p className="text-xs text-slate-600">{copy.agencyNote}</p>
-          <p className="text-xs text-slate-500">{copy.laterNote}</p>
+          <p className="text-xs text-text-secondary">{copy.agencyNote}</p>
+          <p className="text-xs text-text-muted">{copy.laterNote}</p>
           {failureText ? (
             <p ref={bannerRef} className="auth-access-banner error" role="alert" tabIndex={-1}>
               {failureText}
             </p>
           ) : null}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
             <button className="auth-access-button min-h-[44px] flex-1" type="submit" disabled={pending}>
               {pending ? copy.saving : copy.saveDraft}
             </button>

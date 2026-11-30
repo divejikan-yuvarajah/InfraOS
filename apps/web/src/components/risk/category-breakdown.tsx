@@ -28,7 +28,7 @@ export function CategoryBreakdown({
 
   return (
     <div
-      className={`rounded-lg border border-border bg-surface p-4 shadow-2xs space-y-3 ${className}`}
+      className={`rounded-lg border border-border bg-surface p-4  space-y-3 ${className}`}
     >
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-text-primary">
@@ -49,20 +49,20 @@ export function CategoryBreakdown({
               key={cat}
               type="button"
               onClick={() => onSelectCategory(isSelected ? undefined : cat)}
-              className={`w-full text-left rounded p-1.5 transition-colors hover:bg-surface-container-low focus:outline-none focus:ring-1 focus:ring-ring ${
-                isSelected ? "bg-surface-container-low ring-1 ring-infra-orange" : ""
+              className={`w-full text-left rounded p-1.5 transition-colors hover:bg-surface-muted focus:outline-none focus:ring-1 focus:ring-ring ${
+                isSelected ? "bg-surface-muted ring-1 ring-status-selected-border" : ""
               }`}
             >
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="font-medium text-text-secondary">{label}</span>
-                <span className="font-mono tabular-nums text-text-primary">
+                <span className="tabular-nums text-text-primary">
                   {count} ({pct}%)
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-surface-container-high/40">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-border">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
-                    count > 0 ? "bg-orange-500" : "bg-slate-300"
+                    count > 0 ? "bg-status-danger-fg" : "bg-border"
                   }`}
                   style={{ width: `${pct}%` }}
                 />
