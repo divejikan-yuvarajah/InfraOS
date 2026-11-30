@@ -146,6 +146,7 @@ function PmReady({
           }))}
           emptyText={copy.attentionClear}
           incompleteText={model.partial ? copy.attentionUnavailable : undefined}
+          note={model.queue.some((q) => q.kind === "conflict") ? copy.latestNote : undefined}
           viewAllHref="/projects/reviews"
           viewAllLabel={copy.viewAll}
         />

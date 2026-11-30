@@ -47,7 +47,7 @@ export function perspectiveIdsFor(userRole: string): EffectiveView[] {
   return own !== "CIVIC_COMMAND" ? [own, "CIVIC_COMMAND"] : ["CIVIC_COMMAND"];
 }
 
-/** Views rendered with the shared answer-first dashboard layout (Phase 3A: project manager only). */
+/** Views rendered with the shared answer-first dashboard layout (Phase 3A and 3B: every role view). Only the civic overview keeps the legacy page. */
 export function usesSharedDashboardLayout(view: EffectiveView): boolean {
-  return view === "PROJECT_MANAGER";
+  return view !== "CIVIC_COMMAND";
 }
