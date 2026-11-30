@@ -3,17 +3,20 @@
 import { AlertTriangleIcon, ArchiveIcon, CheckCircle2Icon, CircleDashedIcon, ClockIcon, MinusCircleIcon, PauseCircleIcon, ShieldAlertIcon, ShieldCheckIcon, XCircleIcon, InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { StatusBadge as CommonStatusBadge } from "@/components/common/status-badge";
+import type { StatusBadgeVariant } from "@/lib/design/semantic-colors";
 import { initialsOf } from "@/lib/contractors/format";
 import type { Copy } from "@/lib/contractors/messages";
 import type { Assignment, CertCounts, ContractorStatus, EvidenceLevel, RiskBand, Severity } from "@/lib/contractors/types";
 
 type Tone = "success" | "pending" | "critical" | "neutral" | "active";
 
-export function Badge({ tone = "neutral", icon, children, title }: { tone?: Tone; icon?: ReactNode; children: ReactNode; title?: string }) {
+const TONE_VARIANT: Record<Tone, StatusBadgeVariant> = { success: "success", pending: "warning", critical: "danger", neutral: "neutral", active: "info" };
+
+export function Badge({ tone = "neutral", children, title }: { tone?: Tone; icon?: ReactNode; children: ReactNode; title?: string }) {
   return (
-    <span className="ctr-badge" data-tone={tone} title={title}>
-      {icon}
-      {children}
+    <span title={title}>
+      <CommonStatusBadge variant={TONE_VARIANT[tone]} size="sm">{children}</CommonStatusBadge>
     </span>
   );
 }

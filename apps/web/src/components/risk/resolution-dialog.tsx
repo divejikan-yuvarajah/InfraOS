@@ -103,7 +103,7 @@ export function ResolutionDialog({
       <div className="w-full max-w-lg rounded-xl border border-border bg-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-center justify-between border-b border-border/50 pb-3">
           <div>
-            <span className="font-mono text-xs font-bold text-infra-orange">
+            <span className="text-xs font-bold text-link">
               {indicator.code} · {indicator.fingerprint}
             </span>
             <h3 id="resolution-dialog-title" className="text-base font-semibold text-text-primary">
@@ -121,7 +121,7 @@ export function ResolutionDialog({
         </div>
 
         {errorMsg ? (
-          <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+          <div className="rounded-md border border-status-danger-border bg-status-danger-bg p-3 text-xs text-status-danger-fg">
             {errorMsg}
           </div>
         ) : null}
@@ -138,8 +138,8 @@ export function ResolutionDialog({
                   key={opt.value}
                   className={`flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition-colors ${
                     status === opt.value
-                      ? "border-infra-orange bg-orange-50/50 dark:bg-orange-950/20"
-                      : "border-border hover:bg-surface-container-low"
+                      ? "border-status-selected-border bg-status-warning-bg "
+                      : "border-border hover:bg-surface-muted"
                   }`}
                 >
                   <input
@@ -148,13 +148,13 @@ export function ResolutionDialog({
                     value={opt.value}
                     checked={status === opt.value}
                     onChange={() => setStatus(opt.value)}
-                    className="mt-0.5 text-infra-orange focus:ring-ring"
+                    className="mt-0.5 text-link focus:ring-ring"
                   />
                   <div>
                     <span className="font-semibold text-text-primary block">
                       {opt.label}
                     </span>
-                    <span className="text-text-muted text-[11px]">
+                    <span className="text-text-muted text-xs">
                       {opt.description}
                     </span>
                   </div>
@@ -166,7 +166,7 @@ export function ResolutionDialog({
           {/* Action note */}
           <div className="space-y-1">
             <label htmlFor="resolution-note" className="font-semibold text-text-secondary block">
-              Action Note / Justification {isRequiresLongNote ? <span className="text-rose-600">* (min 12 chars)</span> : null}
+              Action Note / Justification {isRequiresLongNote ? <span className="text-status-danger-fg">* (min 12 chars)</span> : null}
             </label>
             <textarea
               id="resolution-note"
@@ -176,7 +176,7 @@ export function ResolutionDialog({
               placeholder="Document investigation findings, operational mitigation actions, or justification for waiver…"
               className="w-full rounded-md border border-border bg-background p-2.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-ring"
             />
-            <p className="text-[11px] text-text-muted">
+            <p className="text-xs text-text-muted">
               {note.trim().length} / 1000 characters
             </p>
           </div>
@@ -193,12 +193,12 @@ export function ResolutionDialog({
               onChange={(e) => setReviewAt(e.target.value)}
               className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-ring"
             />
-            <p className="text-[10px] text-text-muted">
+            <p className="text-xs text-text-muted">
               If an indicator remains active past this date, triage status automatically reopens.
             </p>
           </div>
 
-          <p className="text-[11px] text-text-muted italic border-t border-border/30 pt-2">
+          <p className="text-xs text-text-muted italic border-t border-border/30 pt-2">
             Governance Note: Team triage actions are recorded in the audit ledger and do not alter underlying rule points or calculations.
           </p>
 
@@ -207,14 +207,14 @@ export function ResolutionDialog({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-container-low"
+              className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-muted"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-md bg-infra-orange px-4 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+              className="rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
             >
               {isSubmitting ? "Saving Status…" : "Save Triage Status"}
             </button>

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader } from "@/components/common/civic-atlas-primitives";
+import { RecordHeader } from "@/components/projects/record-ui";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
 import { createProject } from "@/lib/projects/api";
 import { classifyCreateError, type CreateFailure } from "@/lib/projects/create-outcome";
@@ -65,14 +65,12 @@ export function ProjectCreatePageClient() {
 
   return (
     <StaffWorkspaceShell title={copy.createTitle} description={copy.createSubtitle} wide hidePageHeader><div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
-      <CommandHeader
+      <RecordHeader
         eyebrow="ProjectTrace · New Record"
         title={copy.createTitle}
         subtitle={copy.createSubtitle}
-        sourceKind="live"
-        sourceLabel="Draft autosave"
         secondaryActions={
-          <Link href="/projects" className="cac-header-btn">
+          <Link href="/projects" className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted">
             {copy.cancel}
           </Link>
         }

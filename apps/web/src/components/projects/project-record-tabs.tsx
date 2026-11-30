@@ -2,6 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  AlertTriangleIcon,
+  ClipboardCheckIcon,
+  FlagIcon,
+  HistoryIcon,
+  LayoutDashboardIcon,
+  RouteIcon,
+  TrendingUpIcon,
+  WalletIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 import { getFinanceCopy } from "@/lib/finance/messages";
 import { canHintFinance } from "@/lib/finance/session";
@@ -13,8 +24,6 @@ import { hintInspections } from "@/components/inspections/inspection-integration
 import { canLinkTimeline } from "@/lib/projects/timeline-view";
 import type { getProjectCopy } from "@/lib/projects/messages";
 
-import "@/styles/site-plan-projects.css";
-
 type Copy = ReturnType<typeof getProjectCopy>;
 
 /**
@@ -24,33 +33,33 @@ type Copy = ReturnType<typeof getProjectCopy>;
 export function ProjectRecordTabs({ id, roleKey, copy }: { id: string; roleKey: string; copy: Copy }) {
   const pathname = usePathname() ?? "";
   const [locale] = useWorkspaceLocale();
-  const tabs = [
-    { slug: "overview", label: copy.overview, icon: "dashboard_customize" },
-    { slug: "milestones", label: copy.milestones, icon: "flag" },
-    { slug: "progress", label: copy.physicalProgress, icon: "trending_up" },
+  const tabs: { slug: string; label: string; icon: LucideIcon }[] = [
+    { slug: "overview", label: copy.overview, icon: LayoutDashboardIcon },
+    { slug: "milestones", label: copy.milestones, icon: FlagIcon },
+    { slug: "progress", label: copy.physicalProgress, icon: TrendingUpIcon },
     ...(canLinkTimeline(roleKey)
       ? [
-          { slug: "timeline", label: copy.timeline, icon: "conversion_path" },
-          { slug: "activity", label: copy.activity, icon: "history" },
+          { slug: "timeline", label: copy.timeline, icon: RouteIcon },
+          { slug: "activity", label: copy.activity, icon: HistoryIcon },
         ]
       : []),
     // Shown to roles that can hold inspection.read; the page itself is permission-checked on the server.
     ...(hintInspections(roleKey)
-      ? [{ slug: "inspections", label: getInspectionCopy(locale).project.tab, icon: "fact_check" }]
+      ? [{ slug: "inspections", label: getInspectionCopy(locale).project.tab, icon: ClipboardCheckIcon }]
       : []),
     // Shown to roles that can read project finance; the finance page itself is permission-checked on the server.
     ...(canHintFinance(roleKey)
-      ? [{ slug: "finance", label: getFinanceCopy(locale).nav, icon: "account_balance_wallet" }]
+      ? [{ slug: "finance", label: getFinanceCopy(locale).nav, icon: WalletIcon }]
       : []),
     // Shown to roles that can read project risk; the risk page itself is permission-checked on the server.
     ...(canHintRisk(roleKey)
-      ? [{ slug: "risk", label: getRiskCopy(locale).tab, icon: "warning_amber" }]
+      ? [{ slug: "risk", label: getRiskCopy(locale).tab, icon: AlertTriangleIcon }]
       : []),
   ];
   return (
     <nav
       aria-label="Project sections"
-      className="spp-tabs bg-surface-container-lowest border border-outline-variant/30 rounded shadow-2xs px-3 mb-3.5 sticky top-0 z-20"
+      className="sticky top-0 z-20 mb-4 rounded-lg border border-border bg-surface px-3"
     >
       <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
         {tabs.map((tab) => {
@@ -64,18 +73,12 @@ export function ProjectRecordTabs({ id, roleKey, copy }: { id: string; roleKey: 
                 href={href}
                 className={
                   current
-                    ? "spp-tab is-current inline-flex items-center gap-1.5 px-3 py-2 border-b-[3px] border-secondary text-xs font-bold text-on-surface bg-surface-container-low/40 whitespace-nowrap transition-colors"
-                    : "spp-tab inline-flex items-center gap-1.5 px-3 py-2 border-b-[3px] border-transparent text-xs font-medium text-on-surface-variant hover:text-on-surface hover:border-outline-variant/60 whitespace-nowrap transition-colors"
+                    ? "inline-flex items-center gap-1.5 whitespace-nowrap border-b-[3px] border-primary bg-surface-muted px-3 py-2.5 text-sm font-semibold text-text transition-colors"
+                    : "inline-flex items-center gap-1.5 whitespace-nowrap border-b-[3px] border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text"
                 }
                 aria-current={current ? "page" : undefined}
               >
-                <span
-                  className={`material-symbols-outlined text-[16px] ${
-                    current ? "text-secondary" : "text-outline"
-                  }`}
-                >
-                  {tab.icon}
-                </span>
+                <tab.icon aria-hidden="true" className="size-4" />
                 <span>{tab.label}</span>
               </Link>
             </li>

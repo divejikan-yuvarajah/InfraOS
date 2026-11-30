@@ -80,7 +80,7 @@ export function RiskDetailDrawer({
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface/95 px-6 py-4 backdrop-blur-xs">
           <div className="min-w-0 pr-4">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-infra-orange">
+              <span className="text-xs font-bold text-link">
                 {assessment.assessmentNo}
               </span>
               <span className="text-xs text-text-muted">·</span>
@@ -99,9 +99,9 @@ export function RiskDetailDrawer({
                 type="button"
                 onClick={onAssessNow}
                 disabled={isAssessing}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-container-low disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-muted disabled:opacity-50"
               >
-                <RefreshCwIcon className={`size-3.5 ${isAssessing ? "animate-spin text-infra-orange" : ""}`} />
+                <RefreshCwIcon className={`size-3.5 ${isAssessing ? "animate-spin text-link" : ""}`} />
                 <span>{isAssessing ? "Evaluating…" : "Assess Now"}</span>
               </button>
             ) : null}
@@ -109,7 +109,7 @@ export function RiskDetailDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1.5 text-text-muted hover:bg-surface-container-low hover:text-text-primary"
+              className="rounded-md p-1.5 text-text-muted hover:bg-surface-muted hover:text-text-primary"
               aria-label="Close drawer"
             >
               <XIcon className="size-5" />
@@ -120,7 +120,7 @@ export function RiskDetailDrawer({
         {/* Drawer Body */}
         <div className="p-6 space-y-6">
           {/* Summary Banner */}
-          <div className="rounded-xl border border-border bg-surface-container-low/40 p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-surface-muted p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <LevelChip level={assessment.overallLevel} size="lg" />
@@ -128,7 +128,7 @@ export function RiskDetailDrawer({
                   <div>
                     <span className="text-xs text-text-muted block">Rule-points Index:</span>
                     <span
-                      className="font-mono text-lg font-bold text-text-primary cursor-help"
+                      className="text-lg font-bold text-text-primary cursor-help"
                       title="Transparent rule-points sum (not a predictive probability)"
                     >
                       {assessment.overallIndex} / 100
@@ -141,7 +141,7 @@ export function RiskDetailDrawer({
                 <span className="text-xs text-text-secondary block">
                   Based on {assessableCount} of 5 assessable categories
                 </span>
-                <span className="text-[11px] text-text-muted italic">
+                <span className="text-xs text-text-muted italic">
                   Engine: {assessment.engineVersion}
                 </span>
               </div>
@@ -151,12 +151,12 @@ export function RiskDetailDrawer({
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-border/40 text-xs">
               {(assessment.categories ?? []).map((cat) => (
                 <div key={cat.category} className="space-y-1">
-                  <span className="font-medium text-text-secondary text-[11px] block truncate">
+                  <span className="font-medium text-text-secondary text-xs block truncate">
                     {CATEGORY_LABELS[cat.category]}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <LevelChip level={cat.level} size="sm" showGlyph={false} />
-                    <span className="font-mono text-[10px] text-text-muted">{cat.index}pts</span>
+                    <span className="text-xs text-text-muted">{cat.index}pts</span>
                   </div>
                 </div>
               ))}
@@ -182,8 +182,8 @@ export function RiskDetailDrawer({
                   onClick={() => setActiveCategory("ALL")}
                   className={`rounded-md px-2.5 py-1 font-medium ${
                     activeCategory === "ALL"
-                      ? "bg-infra-orange text-white"
-                      : "text-text-secondary hover:bg-surface-container-low"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-text-secondary hover:bg-surface-muted"
                   }`}
                 >
                   All ({indicators.length})
@@ -195,8 +195,8 @@ export function RiskDetailDrawer({
                     onClick={() => setActiveCategory(cat.category)}
                     className={`rounded-md px-2.5 py-1 font-medium whitespace-nowrap ${
                       activeCategory === cat.category
-                        ? "bg-infra-orange text-white"
-                        : "text-text-secondary hover:bg-surface-container-low"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-text-secondary hover:bg-surface-muted"
                     }`}
                   >
                     {CATEGORY_LABELS[cat.category]}
@@ -220,12 +220,12 @@ export function RiskDetailDrawer({
                   return (
                     <div
                       key={ind.fingerprint}
-                      className="rounded-lg border border-border bg-surface p-4 shadow-2xs space-y-3 text-xs"
+                      className="rounded-lg border border-border bg-surface p-4 space-y-3 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-infra-orange">
+                            <span className="text-xs font-bold text-link">
                               {ind.code}
                             </span>
                             <LevelChip level={ind.severity === "INFO" ? "LOW" : ind.severity} size="sm" />
@@ -242,29 +242,29 @@ export function RiskDetailDrawer({
                           </h4>
                         </div>
 
-                        <span className="font-mono font-bold text-text-secondary text-sm">
+                        <span className="font-bold text-text-secondary text-sm">
                           +{ind.points} pts
                         </span>
                       </div>
 
                       {/* Plain-Language Deterministic Explanation */}
-                      <p className="text-text-secondary leading-relaxed bg-surface-container-low/50 p-2.5 rounded-md">
+                      <p className="text-text-secondary leading-relaxed bg-surface-muted p-2.5 rounded-md">
                         {explanation}
                       </p>
 
                       {/* Evidence List */}
                       {ind.evidence && ind.evidence.length > 0 ? (
                         <div className="space-y-1">
-                          <span className="font-medium text-text-secondary text-[11px]">
+                          <span className="font-medium text-text-secondary text-xs">
                             Grounding Evidence:
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {ind.evidence.map((ev, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-[11px] text-text-secondary border border-border/50"
+                                className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-xs text-text-secondary border border-border/50"
                               >
-                                <span className="font-mono font-semibold">{ev.ref.label ?? ev.ref.id}</span>
+                                <span className="font-semibold">{ev.ref.label ?? ev.ref.id}</span>
                                 {ev.value !== undefined ? (
                                   <span>
                                     ({ev.value} {ev.unit ?? ""})
@@ -284,7 +284,7 @@ export function RiskDetailDrawer({
                           <button
                             type="button"
                             onClick={() => setSelectedIndicatorForResolution(ind)}
-                            className="inline-flex items-center gap-1 text-infra-orange font-semibold hover:underline"
+                            className="inline-flex items-center gap-1 text-link font-semibold hover:underline"
                           >
                             <span>
                               {resolution ? "Update Triage Status" : "Acknowledge / Resolve"}
@@ -306,7 +306,7 @@ export function RiskDetailDrawer({
                 <h3 className="text-sm font-semibold text-text-primary">
                   Advisory Recommendations
                 </h3>
-                <span className="text-[11px] text-text-muted italic">
+                <span className="text-xs text-text-muted italic">
                   Advisory only — decisions remain with authorised officers
                 </span>
               </div>
@@ -329,10 +329,10 @@ export function RiskDetailDrawer({
                           {recInfo.title}
                         </span>
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                          className={`rounded px-1.5 py-0.5 text-xs font-bold ${
                             rec.priority === "HIGH"
-                              ? "bg-rose-100 text-rose-800"
-                              : "bg-amber-100 text-amber-800"
+                              ? "bg-status-danger-bg text-status-danger-fg"
+                              : "bg-status-warning-bg text-status-warning-fg"
                           }`}
                         >
                           {rec.priority} PRIORITY
@@ -344,7 +344,7 @@ export function RiskDetailDrawer({
                       <div className="pt-1">
                         <Link
                           href={`/projects/${projectId}/overview`}
-                          className="inline-flex items-center gap-1 text-infra-orange font-semibold hover:underline"
+                          className="inline-flex items-center gap-1 text-link font-semibold hover:underline"
                         >
                           <span>{recInfo.ctaText}</span>
                           <ExternalLinkIcon className="size-3" aria-hidden="true" />
@@ -359,7 +359,7 @@ export function RiskDetailDrawer({
 
           {/* Missing Information Panel */}
           {(assessment.missingData ?? []).length > 0 ? (
-            <div className="rounded-lg border border-border bg-surface-container-low/30 p-4 space-y-2 text-xs">
+            <div className="rounded-lg border border-border bg-surface-muted p-4 space-y-2 text-xs">
               <div className="flex items-center gap-2 text-text-secondary font-semibold">
                 <HelpCircleIcon className="size-4" aria-hidden="true" />
                 <span>Data Completeness &amp; Readiness Gaps</span>
@@ -367,7 +367,7 @@ export function RiskDetailDrawer({
               <p className="text-text-muted">
                 The following inputs were absent during this evaluation. Adding records improves assessment fidelity:
               </p>
-              <ul className="list-disc list-inside space-y-0.5 text-text-secondary font-mono text-[11px]">
+              <ul className="list-disc list-inside space-y-0.5 text-text-secondary text-xs">
                 {assessment.missingData!.map((m, idx) => (
                   <li key={idx}>{m}</li>
                 ))}

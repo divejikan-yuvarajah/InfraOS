@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  DashboardKpiCard,
-  DashboardKpiGrid,
-  type DashboardKpiTone,
-} from "@/components/common/civic-atlas-primitives";
+import { KpiCard } from "@/components/common/kpi-card";
 import type { RiskOverviewDto } from "@/lib/risk/types";
 import { LEVEL_CONFIG } from "@/lib/risk/view";
 
@@ -27,17 +23,16 @@ export function SeverityCards({
 }) {
   const counts = overview?.counts;
 
-  const totalAssessed = counts?.assessed ?? 0;
-  const staleCount = counts?.stale ?? 0;
-  const unackCount = counts?.unacknowledgedHighPlus ?? 0;
+  const totalAssessed = counts?.assessed;
+  const staleCount = counts?.stale;
+  const unackCount = counts?.unacknowledgedHighPlus;
 
   const cards: {
     id: string;
     label: string;
     glyph?: string;
-    count: number;
+    count: number | undefined;
     active: boolean;
-    tone: DashboardKpiTone;
     onClick: () => void;
   }[] = [
     {
@@ -45,52 +40,46 @@ export function SeverityCards({
       label: "Total Assessed",
       count: totalAssessed,
       active: !selectedLevel && !isStaleFilter && !isUnacknowledgedFilter,
-      tone: "brand",
       onClick: () => onSelectLevel(undefined),
     },
     {
       id: "CRITICAL",
       label: "Critical",
       glyph: LEVEL_CONFIG.CRITICAL.glyph,
-      count: counts?.critical ?? 0,
+      count: counts?.critical,
       active: selectedLevel === "CRITICAL",
-      tone: "critical",
       onClick: () => onSelectLevel(selectedLevel === "CRITICAL" ? undefined : "CRITICAL"),
     },
     {
       id: "HIGH",
       label: "High",
       glyph: LEVEL_CONFIG.HIGH.glyph,
-      count: counts?.high ?? 0,
+      count: counts?.high,
       active: selectedLevel === "HIGH",
-      tone: "brand",
       onClick: () => onSelectLevel(selectedLevel === "HIGH" ? undefined : "HIGH"),
     },
     {
       id: "MODERATE",
       label: "Moderate",
       glyph: LEVEL_CONFIG.MODERATE.glyph,
-      count: counts?.moderate ?? 0,
+      count: counts?.moderate,
       active: selectedLevel === "MODERATE",
-      tone: "warning",
       onClick: () => onSelectLevel(selectedLevel === "MODERATE" ? undefined : "MODERATE"),
     },
     {
       id: "LOW",
       label: "Low",
       glyph: LEVEL_CONFIG.LOW.glyph,
-      count: counts?.low ?? 0,
+      count: counts?.low,
       active: selectedLevel === "LOW",
-      tone: "success",
       onClick: () => onSelectLevel(selectedLevel === "LOW" ? undefined : "LOW"),
     },
     {
       id: "NOT_ASSESSABLE",
       label: "Not Assessable",
       glyph: "?",
-      count: counts?.notAssessable ?? 0,
+      count: counts?.notAssessable,
       active: selectedLevel === "NOT_ASSESSABLE",
-      tone: "neutral",
       onClick: () =>
         onSelectLevel(selectedLevel === "NOT_ASSESSABLE" ? undefined : "NOT_ASSESSABLE"),
     },
@@ -100,7 +89,6 @@ export function SeverityCards({
       glyph: "⏱",
       count: staleCount,
       active: Boolean(isStaleFilter),
-      tone: "warning",
       onClick: onToggleStale,
     },
     {
@@ -109,7 +97,6 @@ export function SeverityCards({
       glyph: "▲",
       count: unackCount,
       active: Boolean(isUnacknowledgedFilter),
-      tone: "critical",
       onClick: onToggleUnacknowledged,
     },
   ];
@@ -119,25 +106,24 @@ export function SeverityCards({
 
   return (
     <div className="space-y-2.5">
-      <DashboardKpiGrid columns={6} label="Portfolio Risk Metrics">
+      <div role="group" aria-label="Portfolio Risk Metrics" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {primaryCards.map((c) => (
-          <DashboardKpiCard
+          <button
             key={c.id}
-            label={c.label}
-            value={c.count}
-            tone={c.tone}
-            active={c.active}
-            badge={
-              c.glyph ? (
-                <span className="font-mono text-xs text-slate-500 leading-none" aria-hidden="true">
-                  {c.glyph}
-                </span>
-              ) : undefined
-            }
+            type="button"
+            aria-pressed={c.active}
             onClick={c.onClick}
-          />
+            className={`block rounded-lg text-left focus-visible:outline-2 ${c.active ? "ring-2 ring-status-selected-border" : ""}`}
+          >
+            <KpiCard
+              label={c.glyph ? `${c.glyph} ${c.label}` : c.label}
+              value={c.count}
+              unavailable={c.count === undefined}
+              unavailableReason="Risk overview unavailable"
+            />
+          </button>
         ))}
-      </DashboardKpiGrid>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         {secondaryChips.map((c) => (
           <button
@@ -147,12 +133,12 @@ export function SeverityCards({
             onClick={c.onClick}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
               c.active
-                ? "border-[#ff5b00] bg-[#fff7ed] text-[#9a3412]"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-status-selected-border bg-status-selected-bg text-status-selected-fg"
+                : "border-border bg-surface text-text-secondary hover:bg-surface-muted"
             }`}
           >
             <span>{c.label}</span>
-            <span className="font-mono tabular-nums">{c.count}</span>
+            <span className="tabular-nums">{c.count ?? "—"}</span>
           </button>
         ))}
       </div>

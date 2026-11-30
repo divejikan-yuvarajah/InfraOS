@@ -6,13 +6,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import {
-  BenchmarkStatusBadge,
-  ChainageBar,
-  CommandHeader,
-  DataSourceBadge,
-  MetricCard,
-} from "@/components/common/civic-atlas-primitives";
+import { RecordHeader, RecordMetric, RecordProgress, RecordSourceBadge, RecordStatusBadge } from "@/components/projects/record-ui";
 import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { RequestVerificationButton } from "@/components/inspections/inspection-integrations";
 import { ApiError } from "@/lib/api/client";
@@ -127,7 +121,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
         {roleKey === "CONTRACTOR" ? (
           <p
             role="status"
-            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900"
+            className="rounded-lg border border-status-warning-border bg-status-warning-bg px-4 py-2.5 text-xs font-medium text-status-warning-fg"
           >
             {copy.contractorBlocked}
           </p>
@@ -138,7 +132,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
         {projectError ? (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+            className="rounded-lg border border-status-danger-border bg-status-danger-bg px-4 py-3 text-sm font-medium text-status-danger-fg"
           >
             {projectError}
           </div>
@@ -152,24 +146,22 @@ export function ProjectProgressClient({ id }: { id: string }) {
         userId ? (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+            className="rounded-lg border border-status-danger-border bg-status-danger-bg px-4 py-3 text-sm font-medium text-status-danger-fg"
           >
             {copy.notFound}
           </div>
         ) : null}
 
         {projectQuery.data ? (
-          <CommandHeader
-            variant="light"
+          <RecordHeader
             eyebrow={projectQuery.data.projectCode}
             title={copy.recorded}
             scopeLabel={projectQuery.data.agencyCode ?? projectQuery.data.agencyId}
-            sourceKind="recorded"
             subtitle={
-              <div className="space-y-1 text-xs text-slate-600">
+              <div className="space-y-1 text-xs text-text-secondary">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>{copy.officialStatus}:</span>
-                  <BenchmarkStatusBadge status={projectQuery.data.status} size="sm" />
+                  <RecordStatusBadge status={projectQuery.data.status} size="sm" />
                 </div>
                 {progressQuery.data?.latest ? (
                   <p>
@@ -187,14 +179,14 @@ export function ProjectProgressClient({ id }: { id: string }) {
               />
             }
           >
-            <ChainageBar
+            <RecordProgress
               verifiedPercent={projectQuery.data.status === "COMPLETED" ? 100 : null}
               reportedPercent={progressQuery.data ? progressQuery.data.physicalProgress : null}
               label={`${copy.recorded}: ${progressQuery.data ? `${progressQuery.data.physicalProgress}%` : "—"}`}
               verifiedLabel="Verified completion"
               reportedLabel="Reported physical"
             />
-          </CommandHeader>
+          </RecordHeader>
         ) : null}
 
         {projectQuery.data ? (
@@ -208,7 +200,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
 
         {canSubmit ? (
           <form
-            className="cac-card p-6 space-y-4"
+            className="rounded-lg border border-border bg-surface p-6 space-y-4"
             onSubmit={form.handleSubmit((values) => submit.mutate(values))}
             noValidate
           >
@@ -216,7 +208,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
               <div>
                 <label
                   htmlFor="progress-percentage"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
+                  className="block text-xs font-semibold text-text-secondary mb-1"
                 >
                   {copy.percentage}
                 </label>
@@ -227,7 +219,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
                   min={0}
                   max={100}
                   step={1}
-                  className="h-10 w-full max-w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-[#ff5b00] focus:outline-2 focus:outline-offset-2 focus:outline-[#ff5b00]"
+                  className="h-10 w-full max-w-full min-w-0 rounded-lg border border-border bg-surface px-3 text-sm text-text focus:border-ring focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                   {...form.register("percentage", { valueAsNumber: true })}
                 />
               </div>
@@ -235,29 +227,29 @@ export function ProjectProgressClient({ id }: { id: string }) {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="progress-note"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
+                  className="block text-xs font-semibold text-text-secondary mb-1"
                 >
                   {copy.note}
                 </label>
                 <textarea
                   id="progress-note"
-                  className="w-full max-w-full min-w-0 rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-[#ff5b00] focus:outline-2 focus:outline-offset-2 focus:outline-[#ff5b00]"
+                  className="w-full max-w-full min-w-0 rounded-lg border border-border bg-surface p-3 text-sm text-text focus:border-ring focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                   rows={3}
                   {...form.register("note")}
                 />
-                <p className="mt-1 text-xs text-slate-500">{copy.noteHint}</p>
+                <p className="mt-1 text-xs text-text-muted">{copy.noteHint}</p>
               </div>
             </div>
 
             {notice ? (
-              <p role="alert" className="text-xs font-semibold text-[#8c1f28]">
+              <p role="alert" className="text-xs font-semibold text-status-danger-fg">
                 {notice}
               </p>
             ) : null}
 
-            <div className="flex justify-end border-t border-slate-100 pt-3">
+            <div className="flex justify-end border-t border-border pt-3">
               <button
-                className="inline-flex min-h-10 items-center rounded-lg bg-[#c43d00] px-4 py-2 text-xs font-semibold text-white hover:bg-[#802a00] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                 type="submit"
                 disabled={submit.isPending}
               >
@@ -268,41 +260,41 @@ export function ProjectProgressClient({ id }: { id: string }) {
         ) : projectQuery.data ? (
           <p
             role="note"
-            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600"
+            className="rounded-lg border border-border bg-surface-muted px-4 py-2.5 text-xs text-text-secondary"
           >
             {copy.activeOnly}
           </p>
         ) : null}
 
         {history && history.total > 0 ? (
-          <section className="cac-card p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-base font-semibold text-slate-900">{copy.history}</h2>
-              <DataSourceBadge kind="recorded" />
+          <section className="rounded-lg border border-border bg-surface p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="text-base font-semibold text-text">{copy.history}</h2>
+              <RecordSourceBadge />
             </div>
             <ol
-              className="relative space-y-3 before:absolute before:top-3 before:bottom-3 before:left-3 before:w-0.5 before:bg-slate-200"
+              className="relative space-y-3 before:absolute before:top-3 before:bottom-3 before:left-3 before:w-0.5 before:bg-border"
               aria-label={copy.history}
             >
               {history.reports.map((row, idx) => (
                 <li key={row.id} className="relative pl-9">
                   <span
                     aria-hidden="true"
-                    className="absolute top-2.5 left-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#ff5b00] bg-[#fff7ed] font-mono text-[10px] font-bold text-[#c43d00]"
+                    className="absolute top-2.5 left-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-status-selected-border bg-status-selected-bg text-xs font-bold text-link"
                   >
                     ●
                   </span>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1.5">
+                  <div className="rounded-lg border border-border bg-surface-muted/60 p-3.5 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+                      <span className="text-sm font-bold text-text tabular-nums">
                         PRG-{String(idx + 1).padStart(2, "0")} · {row.reportedPercent}% ({copy.previous}{" "}
                         {row.previousPercent}%)
                       </span>
-                      <span className="font-mono text-xs text-slate-500">
+                      <span className="text-xs text-text-muted">
                         {copy.when}: {row.reportedAt}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-700">{row.note}</p>
+                    <p className="text-xs text-text-secondary">{row.note}</p>
                   </div>
                 </li>
               ))}
@@ -311,7 +303,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
               {page > 1 ? (
                 <button
                   type="button"
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-muted"
                   onClick={() => setPage((value) => value - 1)}
                 >
                   {copy.newer}
@@ -320,7 +312,7 @@ export function ProjectProgressClient({ id }: { id: string }) {
               {history.total > page * history.limit ? (
                 <button
                   type="button"
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-muted"
                   onClick={() => setPage((value) => value + 1)}
                 >
                   {copy.older}
@@ -347,12 +339,12 @@ function Meter({
 }) {
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+      <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
         <span>{label}</span>
-        <span className="font-mono tabular-nums">{value}</span>
+        <span className="tabular-nums">{value}</span>
       </div>
       <div
-        className="relative h-4 w-full overflow-hidden rounded-md border border-slate-300 bg-slate-100"
+        className="relative h-4 w-full overflow-hidden rounded-md border border-border bg-surface-muted"
         role="meter"
         aria-label={label}
         aria-valuemin={0}
@@ -362,7 +354,7 @@ function Meter({
       >
         <div
           className={`h-full transition-[width] duration-200 ${
-            tone === "physical" ? "bg-[#ff5b00]" : "bg-[#279541]"
+            tone === "physical" ? "bg-primary" : "bg-status-success-fg"
           }`}
           style={{ width: `${fill}%` }}
         />
@@ -386,17 +378,17 @@ function Comparison({
   const summary = finance?.summary;
   const money = showsMoney(summary) ? summary : null;
   return (
-    <section className="cac-card p-5 space-y-4" aria-labelledby="progress-compare-heading">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <section className="rounded-lg border border-border bg-surface p-5 space-y-4" aria-labelledby="progress-compare-heading">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
-          <h2 id="progress-compare-heading" className="text-base font-semibold text-slate-900">
+          <h2 id="progress-compare-heading" className="text-base font-semibold text-text">
             {copy.compareTitle}
           </h2>
-          <p role="note" className="text-xs text-slate-500">
+          <p role="note" className="text-xs text-text-muted">
             {copy.compareNote}
           </p>
         </div>
-        <DataSourceBadge kind="recorded" />
+        <RecordSourceBadge />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -419,17 +411,17 @@ function Comparison({
       </div>
 
       {denied ? (
-        <p role="status" className="text-xs text-amber-800">
+        <p role="status" className="text-xs text-status-warning-fg">
           {copy.financeRestricted}
         </p>
       ) : null}
       {!denied && summary?.availability === "unavailable" ? (
-        <p role="status" className="text-xs text-slate-600">
+        <p role="status" className="text-xs text-text-secondary">
           {copy.financeUnavailable}
         </p>
       ) : null}
       {!denied && !summary && financeError ? (
-        <p role="status" className="text-xs text-slate-600">
+        <p role="status" className="text-xs text-text-secondary">
           {copy.unavailable}
         </p>
       ) : null}
@@ -437,19 +429,18 @@ function Comparison({
       {money ? (
         <div className="space-y-3 pt-2">
           {money.ratioPercent > 100 ? (
-            <p className="text-xs font-semibold text-[#8c1f28]">{copy.barCapped}</p>
+            <p className="text-xs font-semibold text-status-danger-fg">{copy.barCapped}</p>
           ) : null}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <MetricCard label={copy.budget} value={formatLkrMinor(money.budgetMinor)} />
-            <MetricCard label={copy.paid} value={formatLkrMinor(money.paidMinor)} tone="success" />
-            <MetricCard label={copy.remaining} value={formatLkrMinor(money.remainingMinor)} />
-            <MetricCard
+            <RecordMetric label={copy.budget} value={formatLkrMinor(money.budgetMinor)} />
+            <RecordMetric label={copy.paid} value={formatLkrMinor(money.paidMinor)} />
+            <RecordMetric label={copy.remaining} value={formatLkrMinor(money.remainingMinor)} />
+            <RecordMetric
               label={copy.overrun}
               value={formatLkrMinor(money.overrunMinor)}
-              tone={money.overrunMinor > 0 ? "critical" : "neutral"}
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
             <span>{copy.financeProvisional}</span>
             <span>{money.provenance}</span>
             {finance ? <span>{copy.calculatedAt}: {finance.calculatedAt}</span> : null}

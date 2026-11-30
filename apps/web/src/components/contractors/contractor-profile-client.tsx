@@ -8,7 +8,6 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { ApiError } from "@/lib/api/client";
 import { fetchPerformance, fetchProfile } from "@/lib/contractors/api";
 import { fill } from "@/lib/contractors/format";
@@ -71,7 +70,7 @@ export function ContractorProfileClient({ id }: { id: string }) {
     <StaffWorkspaceShell
       title={p?.name ?? copy.title}
       wide
-      context={<ContextBar crumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/contractors" }, { label: p?.name ?? "…" }]} />}
+      breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/contractors" }, { label: p?.name ?? "…" }]}
     >
       <div className="ctr">
         {locale !== "en" ? <p className="ctr-small">{copy.nativeReview}</p> : null}

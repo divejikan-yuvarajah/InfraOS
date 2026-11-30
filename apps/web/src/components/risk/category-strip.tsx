@@ -39,13 +39,13 @@ export function CategoryStrip({
   }
 
   const heights = {
-    sm: "h-3 text-[9px]",
-    md: "h-4 text-[10px]",
+    sm: "h-3 text-xs",
+    md: "h-4 text-xs",
   }[size];
 
   return (
     <div
-      className={`inline-flex items-center gap-1 rounded border border-outline-variant/30 bg-surface-container-low/50 p-0.5 ${className}`}
+      className={`inline-flex items-center gap-1 rounded border border-border bg-surface-muted p-0.5 ${className}`}
       role="group"
       aria-label="Category risk breakdown strip"
     >
@@ -58,8 +58,8 @@ export function CategoryStrip({
         return (
           <span
             key={cat}
-            className={`inline-flex ${heights} min-w-[20px] items-center justify-center rounded px-1 font-mono font-bold transition-transform hover:scale-110 ${config.bgClass} text-white shadow-2xs`}
-            title={`${categoryLabel}: ${config.label} (${item?.index ?? 0} pts, ${item?.sufficiency ?? "INSUFFICIENT"})`}
+            className={`inline-flex ${heights} min-w-[20px] items-center justify-center rounded px-1  font-bold transition-transform hover:scale-110 ${config.bgClass} text-white `}
+            title={`${categoryLabel}: ${config.label} (${item ? `${item.index} pts` : "no points data"}, ${item?.sufficiency ?? "INSUFFICIENT"})`}
           >
             {SHORT_LABELS[cat]}
           </span>

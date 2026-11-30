@@ -41,7 +41,7 @@ export function RiskProjectsTable({
 
   return (
     <div
-      className={`rounded-lg border border-border bg-surface shadow-2xs overflow-hidden ${className}`}
+      className={`rounded-lg border border-border bg-surface  overflow-hidden ${className}`}
     >
       <div className="flex items-center justify-between p-4 border-b border-border/50">
         <div>
@@ -70,7 +70,7 @@ export function RiskProjectsTable({
             <table className="w-full text-left text-xs border-collapse">
               <caption className="sr-only">Project risk intelligence overview</caption>
               <thead>
-                <tr className="border-b border-border bg-surface-container-low/50 font-semibold text-text-secondary">
+                <tr className="border-b border-border bg-surface-muted font-semibold text-text-secondary">
                   <th scope="col" className="p-3">Project</th>
                   <th scope="col" className="p-3">Level</th>
                   <th scope="col" className="p-3">Categories</th>
@@ -89,18 +89,18 @@ export function RiskProjectsTable({
                   return (
                     <tr
                       key={p.projectId}
-                      className="hover:bg-surface-container-low/40 transition-colors"
+                      className="hover:bg-surface-muted transition-colors"
                     >
                       {/* Project title and code */}
                       <td className="p-3 max-w-[220px]">
                         <button
                           type="button"
                           onClick={() => onSelectProject(p.projectId)}
-                          className="font-semibold text-text-primary hover:text-infra-orange text-left truncate block w-full focus:outline-none"
+                          className="font-semibold text-text-primary hover:text-link text-left truncate block w-full focus:outline-none"
                         >
                           {p.title}
                         </button>
-                        <div className="flex items-center gap-1.5 font-mono text-[11px] text-text-muted mt-0.5">
+                        <div className="flex items-center gap-1.5 text-xs text-text-muted mt-0.5">
                           <span>{p.projectCode}</span>
                           {p.agencyName ? (
                             <>
@@ -116,7 +116,7 @@ export function RiskProjectsTable({
                         <LevelChip level={p.overallLevel} size="sm" />
                         {p.overallIndex !== undefined ? (
                           <span
-                            className="block text-[10px] text-text-muted mt-0.5 font-mono"
+                            className="block text-xs text-text-muted mt-0.5"
                             title="Rule-points index (not a probability)"
                           >
                             {p.overallIndex} pts
@@ -133,10 +133,10 @@ export function RiskProjectsTable({
                       <td className="p-3 max-w-[200px]">
                         {topInd ? (
                           <div className="space-y-0.5">
-                            <span className="font-mono text-[11px] font-bold text-infra-orange">
+                            <span className="text-xs font-bold text-link">
                               {topInd.code}
                             </span>
-                            <p className="truncate text-text-secondary text-[11px]" title={topInd.titleKey}>
+                            <p className="truncate text-text-secondary text-xs" title={topInd.titleKey}>
                               {topInd.titleKey}
                             </p>
                           </div>
@@ -148,13 +148,13 @@ export function RiskProjectsTable({
                       {/* Progress Mini Bars */}
                       <td className="p-3 min-w-[120px]">
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[10px] text-text-secondary font-mono">
+                          <div className="flex items-center justify-between text-xs text-text-secondary">
                             <span>Phys: {p.physicalProgress}%</span>
                             <span>Fin: {p.financialProgress}%</span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-surface-container-high/50 overflow-hidden relative">
+                          <div className="h-1.5 w-full rounded-full bg-border overflow-hidden relative">
                             <div
-                              className="h-full bg-teal-500 absolute left-0 top-0 rounded-full"
+                              className="h-full bg-status-success-fg absolute left-0 top-0 rounded-full"
                               style={{ width: `${Math.min(100, p.physicalProgress)}%` }}
                               title={`Physical progress: ${p.physicalProgress}%`}
                             />
@@ -181,7 +181,7 @@ export function RiskProjectsTable({
                           <button
                             type="button"
                             onClick={() => onSelectProject(p.projectId)}
-                            className="rounded p-1 text-text-secondary hover:bg-surface-container-low hover:text-text-primary focus:outline-none"
+                            className="rounded p-1 text-text-secondary hover:bg-surface-muted hover:text-text-primary focus:outline-none"
                             title="Open Project Risk Drawer"
                             aria-label={`Open risk drawer for ${p.projectCode}`}
                           >
@@ -193,17 +193,17 @@ export function RiskProjectsTable({
                               type="button"
                               onClick={() => onAssessProject(p.projectId)}
                               disabled={isAssessing}
-                              className="rounded p-1 text-text-secondary hover:bg-surface-container-low hover:text-text-primary focus:outline-none disabled:opacity-50"
+                              className="rounded p-1 text-text-secondary hover:bg-surface-muted hover:text-text-primary focus:outline-none disabled:opacity-50"
                               title="Assess Now"
                               aria-label={`Recalculate risk for ${p.projectCode}`}
                             >
-                              <RefreshCwIcon className={`size-4 ${isAssessing ? "animate-spin text-infra-orange" : ""}`} />
+                              <RefreshCwIcon className={`size-4 ${isAssessing ? "animate-spin text-link" : ""}`} />
                             </button>
                           ) : null}
 
                           <Link
                             href={`/projects/${p.projectId}/overview`}
-                            className="rounded p-1 text-text-secondary hover:bg-surface-container-low hover:text-text-primary focus:outline-none"
+                            className="rounded p-1 text-text-secondary hover:bg-surface-muted hover:text-text-primary focus:outline-none"
                             title="Open Project Record"
                             aria-label={`Open project record for ${p.projectCode}`}
                           >
@@ -227,11 +227,11 @@ export function RiskProjectsTable({
                     <button
                       type="button"
                       onClick={() => onSelectProject(p.projectId)}
-                      className="font-semibold text-sm text-text-primary hover:text-infra-orange text-left"
+                      className="font-semibold text-sm text-text-primary hover:text-link text-left"
                     >
                       {p.title}
                     </button>
-                    <p className="font-mono text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-text-muted mt-0.5">
                       {p.projectCode} · {p.agencyName ?? p.agencyId}
                     </p>
                   </div>
@@ -251,7 +251,7 @@ export function RiskProjectsTable({
                   <button
                     type="button"
                     onClick={() => onSelectProject(p.projectId)}
-                    className="text-infra-orange font-semibold hover:underline"
+                    className="text-link font-semibold hover:underline"
                   >
                     Inspect Risk →
                   </button>
@@ -261,7 +261,7 @@ export function RiskProjectsTable({
           </div>
 
           {/* Pagination Bar */}
-          <div className="flex items-center justify-between p-3 border-t border-border/50 text-xs text-text-secondary bg-surface-container-low/20">
+          <div className="flex items-center justify-between p-3 border-t border-border/50 text-xs text-text-secondary bg-surface-muted">
             <span>
               Page {page} of {totalPages}
             </span>
@@ -270,7 +270,7 @@ export function RiskProjectsTable({
                 type="button"
                 onClick={() => onPageChange(page - 1)}
                 disabled={page <= 1}
-                className="rounded border border-border px-2.5 py-1 font-medium hover:bg-surface-container-low disabled:opacity-40"
+                className="rounded border border-border px-2.5 py-1 font-medium hover:bg-surface-muted disabled:opacity-40"
               >
                 Previous
               </button>
@@ -278,7 +278,7 @@ export function RiskProjectsTable({
                 type="button"
                 onClick={() => onPageChange(page + 1)}
                 disabled={page >= totalPages}
-                className="rounded border border-border px-2.5 py-1 font-medium hover:bg-surface-container-low disabled:opacity-40"
+                className="rounded border border-border px-2.5 py-1 font-medium hover:bg-surface-muted disabled:opacity-40"
               >
                 Next
               </button>

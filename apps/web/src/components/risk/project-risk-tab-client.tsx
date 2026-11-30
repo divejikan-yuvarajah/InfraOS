@@ -96,7 +96,7 @@ export function ProjectRiskTabClient({
             type="button"
             onClick={handleAssessNow}
             disabled={isAssessing}
-            className="inline-flex items-center gap-1.5 rounded-md bg-infra-orange px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-orange-600 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
           >
             <RefreshCwIcon className={`size-3.5 ${isAssessing ? "animate-spin" : ""}`} />
             <span>{isAssessing ? "Evaluating Project…" : "Run Initial Assessment"}</span>
@@ -111,20 +111,20 @@ export function ProjectRiskTabClient({
   return (
     <div className="space-y-6">
       {/* Top Banner / Assessment Card */}
-      <div className="rounded-xl border border-border bg-surface p-6 shadow-2xs space-y-4">
+      <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/40 pb-4">
           <div className="flex items-center gap-3">
             <LevelChip level={assessment.overallLevel} size="lg" />
             <div>
               <span className="text-xs text-text-muted block">Assessment No:</span>
-              <span className="font-mono text-sm font-bold text-text-primary">
+              <span className="text-sm font-bold text-text-primary">
                 {assessment.assessmentNo}
               </span>
             </div>
             {assessment.overallIndex !== undefined ? (
               <div className="border-l border-border/60 pl-3">
                 <span className="text-xs text-text-muted block">Rule Index:</span>
-                <span className="font-mono text-sm font-bold text-text-primary">
+                <span className="text-sm font-bold text-text-primary">
                   {assessment.overallIndex} / 100 pts
                 </span>
               </div>
@@ -132,13 +132,13 @@ export function ProjectRiskTabClient({
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-lg border border-border p-1 bg-surface-container-low/40 text-xs">
+            <div className="flex items-center rounded-lg border border-border p-1 bg-surface-muted text-xs">
               <button
                 type="button"
                 onClick={() => setActiveTab("ANALYSIS")}
                 className={`rounded px-3 py-1 font-medium transition-colors ${
                   activeTab === "ANALYSIS"
-                    ? "bg-surface shadow-xs text-text-primary font-semibold"
+                    ? "bg-surface  text-text-primary font-semibold"
                     : "text-text-secondary hover:text-text-primary"
                 }`}
               >
@@ -149,11 +149,11 @@ export function ProjectRiskTabClient({
                 onClick={() => setActiveTab("HISTORY")}
                 className={`rounded px-3 py-1 font-medium transition-colors ${
                   activeTab === "HISTORY"
-                    ? "bg-surface shadow-xs text-text-primary font-semibold"
+                    ? "bg-surface  text-text-primary font-semibold"
                     : "text-text-secondary hover:text-text-primary"
                 }`}
               >
-                History Timeline ({historyData?.items?.length ?? 0})
+                History Timeline{historyData?.items ? ` (${historyData.items.length})` : ""}
               </button>
             </div>
 
@@ -162,9 +162,9 @@ export function ProjectRiskTabClient({
                 type="button"
                 onClick={handleAssessNow}
                 disabled={isAssessing}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-container-low disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-muted disabled:opacity-50"
               >
-                <RefreshCwIcon className={`size-3.5 ${isAssessing ? "animate-spin text-infra-orange" : ""}`} />
+                <RefreshCwIcon className={`size-3.5 ${isAssessing ? "animate-spin text-link" : ""}`} />
                 <span>{isAssessing ? "Evaluating…" : "Assess Now"}</span>
               </button>
             ) : null}
@@ -176,14 +176,14 @@ export function ProjectRiskTabClient({
           {(assessment.categories ?? []).map((cat) => (
             <div
               key={cat.category}
-              className="p-3 rounded-lg border border-border/60 bg-surface-container-low/30 space-y-1.5"
+              className="p-3 rounded-lg border border-border/60 bg-surface-muted space-y-1.5"
             >
               <span className="font-medium text-text-secondary block truncate">
                 {CATEGORY_LABELS[cat.category]}
               </span>
               <div className="flex items-center justify-between">
                 <LevelChip level={cat.level} size="sm" showGlyph={false} />
-                <span className="font-mono text-[11px] text-text-muted">{cat.index} pts</span>
+                <span className="text-xs text-text-muted">{cat.index} pts</span>
               </div>
             </div>
           ))}
@@ -219,12 +219,12 @@ export function ProjectRiskTabClient({
                   return (
                     <div
                       key={ind.fingerprint}
-                      className="rounded-lg border border-border bg-surface p-4 shadow-2xs space-y-3 text-xs"
+                      className="rounded-lg border border-border bg-surface p-4 space-y-3 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-infra-orange">
+                            <span className="text-xs font-bold text-link">
                               {ind.code}
                             </span>
                             <LevelChip level={ind.severity as RiskLevel} size="sm" />
@@ -240,12 +240,12 @@ export function ProjectRiskTabClient({
                             {title}
                           </h4>
                         </div>
-                        <span className="font-mono font-bold text-text-secondary text-sm">
+                        <span className="font-bold text-text-secondary text-sm">
                           +{ind.points} pts
                         </span>
                       </div>
 
-                      <p className="text-text-secondary leading-relaxed bg-surface-container-low/50 p-2.5 rounded-md">
+                      <p className="text-text-secondary leading-relaxed bg-surface-muted p-2.5 rounded-md">
                         {explanation}
                       </p>
 
@@ -256,7 +256,7 @@ export function ProjectRiskTabClient({
                           <button
                             type="button"
                             onClick={() => setSelectedIndicatorForResolution(ind)}
-                            className="text-infra-orange font-semibold hover:underline"
+                            className="text-link font-semibold hover:underline"
                           >
                             {resolution ? "Update Triage Status" : "Acknowledge / Resolve"}
                           </button>
@@ -307,7 +307,7 @@ export function ProjectRiskTabClient({
                 <h3 className="text-sm font-semibold text-text-primary">
                   Team Triage &amp; Resolution Actions
                 </h3>
-                <span className="text-[11px] text-text-muted italic">
+                <span className="text-xs text-text-muted italic">
                   Team actions are logged for governance audit trails and do not alter calculated rule points.
                 </span>
               </div>
@@ -317,13 +317,13 @@ export function ProjectRiskTabClient({
                   <div key={r.fingerprint} className="p-3 flex items-start justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-text-primary">
+                        <span className="font-bold text-text-primary">
                           {r.fingerprint}
                         </span>
                         <ResolutionChip status={r.status} isReopened={r.reopened} />
                       </div>
                       <p className="text-text-secondary">{r.note}</p>
-                      <p className="text-[10px] text-text-muted">
+                      <p className="text-xs text-text-muted">
                         Updated {new Date(r.decidedAt).toLocaleString()} · Version {r.version}
                       </p>
                     </div>
