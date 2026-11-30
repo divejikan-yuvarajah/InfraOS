@@ -180,6 +180,9 @@ export function AppShell({
               <div>{children}</div>
             </PageContainer>
           )}
+          <p className="px-4 pb-6 text-xs text-text-muted sm:px-6 lg:px-8">
+            {copy.demoNotice}
+          </p>
         </main>
       </div>
 

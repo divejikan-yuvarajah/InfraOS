@@ -6,10 +6,18 @@ import { useQuery } from "@tanstack/react-query";
 
 import { HonestyChip } from "@/components/site-plan/site-plan";
 import { ROLE_LABELS, initialsOf } from "@/components/auth/workspace-nav";
+import { PerspectiveSwitcher } from "@/components/dashboard/perspective-switcher";
+import { PmDashboardContainer } from "@/components/dashboard/pm/pm-dashboard-container";
 import { getAuthEpoch, getMemoryAccessToken, getMemorySession, subscribeAuth } from "@/lib/auth/state";
 import type { AuthLocale } from "@/lib/auth/types";
 import { fetchProjects } from "@/lib/projects/api";
 import { fetchProjectDashboard } from "@/lib/projects/dashboard-api";
+import {
+  resolveEffectiveView,
+  usesSharedDashboardLayout,
+  type CommandViewMode,
+} from "@/lib/projects/dashboard-perspectives";
+import { formatLkrMinor } from "@/lib/projects/format-lkr";
 import { getDashboardCopy, type DashboardCopy } from "@/lib/projects/dashboard-messages";
 import {
   attentionItems,
@@ -27,35 +35,10 @@ import {
   GovAdminCommandView,
   InspectorCommandView,
   PlatformCommandView,
-  ProjectManagerCommandView,
 } from "./role-command-views";
 
 type TableFilter = "ALL" | "ATTENTION" | "PENDING" | "ACTIVE";
-export type CommandViewMode =
-  | "ROLE_DEFAULT"
-  | "CIVIC_COMMAND"
-  | "SUPER_ADMIN"
-  | "GOV_ADMIN"
-  | "AGENCY_OFFICER"
-  | "PROJECT_MANAGER"
-  | "CONTRACTOR"
-  | "INSPECTOR";
-
-function formatLkrMinor(amountMinor: number, locale: AuthLocale): string {
-  const major = amountMinor / 100;
-  try {
-    return new Intl.NumberFormat(
-      locale === "si" ? "si-LK" : locale === "ta" ? "ta-LK" : "en-LK",
-      {
-        style: "currency",
-        currency: "LKR",
-        maximumFractionDigits: 0,
-      },
-    ).format(major);
-  } catch {
-    return `LKR ${major.toLocaleString()}`;
-  }
-}
+export type { CommandViewMode };
 
 function stageProgressForStatus(status: string): {
   currentStage: number;
@@ -227,20 +210,7 @@ export function ProjectDashboard({
         : copy.scopePlatform;
 
   const userRole = sessionUser?.roleKey ?? "CONTRACTOR";
-  const effectiveView: Exclude<CommandViewMode, "ROLE_DEFAULT"> =
-    viewMode === "ROLE_DEFAULT"
-      ? userRole === "SUPER_ADMIN" ||
-        userRole === "GOV_ADMIN" ||
-        userRole === "AGENCY_OFFICER" ||
-        userRole === "PROJECT_MANAGER" ||
-        userRole === "CONTRACTOR" ||
-        userRole === "INSPECTOR"
-        ? userRole
-        : "CIVIC_COMMAND"
-      : viewMode;
-
-  const canPreviewAllRoles =
-    userRole === "SUPER_ADMIN" || userRole === "GOV_ADMIN";
+  const effectiveView = resolveEffectiveView(viewMode, userRole);
 
   const handleExportTelemetry = () => {
     const payload = {
@@ -269,10 +239,9 @@ export function ProjectDashboard({
   if (dashboardIsEmpty(data) && effectiveView === "CIVIC_COMMAND") {
     return (
       <div>
-        <RoleCommandPerspectiveBar
+        <PerspectiveSwitcher
           userRole={userRole}
           effectiveView={effectiveView}
-          canPreviewAllRoles={canPreviewAllRoles}
           onSelectView={setViewMode}
         />
         <DashboardTopBanner
@@ -305,10 +274,9 @@ export function ProjectDashboard({
 
   return (
     <div>
-      <RoleCommandPerspectiveBar
+      <PerspectiveSwitcher
         userRole={userRole}
         effectiveView={effectiveView}
-        canPreviewAllRoles={canPreviewAllRoles}
         onSelectView={setViewMode}
       />
 
@@ -347,16 +315,8 @@ export function ProjectDashboard({
           coordSummary={coordSummaryQuery.data}
           onExportTelemetry={handleExportTelemetry}
         />
-      ) : effectiveView === "PROJECT_MANAGER" ? (
-        <ProjectManagerCommandView
-          data={data}
-          copy={copy}
-          locale={locale}
-          epoch={epoch}
-          sessionUser={sessionUser}
-          conflictRecords={conflictRecordsQuery.data?.items ?? []}
-          onExportTelemetry={handleExportTelemetry}
-        />
+      ) : usesSharedDashboardLayout(effectiveView) ? (
+        <PmDashboardContainer locale={locale} />
       ) : effectiveView === "CONTRACTOR" ? (
         <ContractorCommandView
           data={data}
@@ -398,184 +358,6 @@ export function ProjectDashboard({
           }
         />
       )}
-    </div>
-  );
-}
-
-function RoleCommandPerspectiveBar({
-  userRole,
-  effectiveView,
-  canPreviewAllRoles,
-  onSelectView,
-}: {
-  userRole: string;
-  effectiveView: Exclude<CommandViewMode, "ROLE_DEFAULT">;
-  canPreviewAllRoles: boolean;
-  onSelectView: (mode: CommandViewMode) => void;
-}) {
-  const roleLabel = ROLE_LABELS[userRole as keyof typeof ROLE_LABELS] ?? userRole;
-  const roleDefaultView: Exclude<CommandViewMode, "ROLE_DEFAULT"> =
-    userRole === "SUPER_ADMIN" ||
-    userRole === "GOV_ADMIN" ||
-    userRole === "AGENCY_OFFICER" ||
-    userRole === "PROJECT_MANAGER" ||
-    userRole === "CONTRACTOR" ||
-    userRole === "INSPECTOR"
-      ? userRole
-      : "CIVIC_COMMAND";
-
-  const perspectiveOptions: Array<{
-    id: Exclude<CommandViewMode, "ROLE_DEFAULT">;
-    label: string;
-    code: string;
-    icon: string;
-  }> = canPreviewAllRoles
-    ? [
-        {
-          id: "CIVIC_COMMAND",
-          label: "Civic Situation Room",
-          code: "CORE-02.01",
-          icon: "radar",
-        },
-        {
-          id: "SUPER_ADMIN",
-          label: "Platform Command",
-          code: "CORE-02.09",
-          icon: "admin_panel_settings",
-        },
-        {
-          id: "GOV_ADMIN",
-          label: "Gov Infrastructure",
-          code: "CORE-02.10",
-          icon: "account_balance",
-        },
-        {
-          id: "AGENCY_OFFICER",
-          label: "Agency Operations",
-          code: "CORE-02.11",
-          icon: "domain",
-        },
-        {
-          id: "PROJECT_MANAGER",
-          label: "My Project Command",
-          code: "CORE-02.12",
-          icon: "engineering",
-        },
-        {
-          id: "CONTRACTOR",
-          label: "Contractor Command",
-          code: "CORE-02.13",
-          icon: "precision_manufacturing",
-        },
-        {
-          id: "INSPECTOR",
-          label: "Field Inspection",
-          code: "CORE-02.14",
-          icon: "fact_check",
-        },
-      ]
-    : roleDefaultView !== "CIVIC_COMMAND"
-      ? [
-          {
-            id: roleDefaultView,
-            label: `${roleLabel} Command`,
-            code:
-              roleDefaultView === "AGENCY_OFFICER"
-                ? "CORE-02.11"
-                : roleDefaultView === "PROJECT_MANAGER"
-                  ? "CORE-02.12"
-                  : roleDefaultView === "CONTRACTOR"
-                    ? "CORE-02.13"
-                    : "CORE-02.14",
-            icon:
-              roleDefaultView === "AGENCY_OFFICER"
-                ? "domain"
-                : roleDefaultView === "PROJECT_MANAGER"
-                  ? "engineering"
-                  : roleDefaultView === "CONTRACTOR"
-                    ? "precision_manufacturing"
-                    : "fact_check",
-          },
-          {
-            id: "CIVIC_COMMAND",
-            label: "Civic Situation Room",
-            code: "CORE-02.01",
-            icon: "radar",
-          },
-        ]
-      : [
-          {
-            id: "CIVIC_COMMAND",
-            label: "Civic Situation Room",
-            code: "CORE-02.01",
-            icon: "radar",
-          },
-        ];
-
-  const isPreviewingOtherRole = effectiveView !== roleDefaultView;
-  const previewRoleLabel =
-    ROLE_LABELS[effectiveView as keyof typeof ROLE_LABELS] ?? effectiveView;
-
-  return (
-    <div className="bg-[#14202d] text-white border-b border-white/10 px-4 sm:px-gutter-desktop py-2.5">
-      <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary/20 border border-secondary/40 text-[#ffb59a] text-[10px] font-mono font-bold uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-secondary-container" />
-            Civic Atlas Command 2.0
-          </span>
-          <span className="text-slate-300 text-[11px]">
-            Authenticated as <strong className="text-white">{roleLabel}</strong>
-          </span>
-          {isPreviewingOtherRole ? (
-            <span
-              role="status"
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-200"
-            >
-              <span>● Viewing as {previewRoleLabel}</span>
-              <button
-                type="button"
-                onClick={() => onSelectView(roleDefaultView)}
-                className="ml-1 underline hover:text-white"
-              >
-                Reset
-              </button>
-            </span>
-          ) : null}
-        </div>
-
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar"
-          role="tablist"
-          aria-label="Civic Command Perspective Switcher"
-        >
-          {perspectiveOptions.map((opt) => {
-            const active = effectiveView === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onSelectView(opt.id)}
-                className={
-                  active
-                    ? "inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary text-white text-[11px] font-bold shadow-2xs transition-colors shrink-0"
-                    : "inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[11px] font-semibold border border-white/10 transition-colors shrink-0"
-                }
-              >
-                <span className="material-symbols-outlined text-[14px]">
-                  {opt.icon}
-                </span>
-                <span>{opt.label}</span>
-                <span className="text-[9px] font-mono opacity-75">
-                  [{opt.code}]
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 }
