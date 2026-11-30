@@ -50,7 +50,7 @@ export function SidebarNavGroup({
   return (
     <div className="space-y-1">
       {!collapsed ? (
-        <div className="px-3 pt-2 pb-1 text-xs font-medium text-text-muted">
+        <div className="px-3 pt-2 pb-1 text-xs font-medium text-(--shell-sidebar-text-muted)">
           {navGroupLabel(group, locale)}
         </div>
       ) : null}
@@ -82,8 +82,8 @@ export function SidebarNavGroup({
                       ? "justify-center px-2"
                       : "justify-between gap-2 px-3",
                     sectionActive
-                      ? "bg-surface-muted font-medium text-text border-l-2 border-primary rounded-l-none"
-                      : "text-text-secondary hover:bg-surface-muted/70 hover:text-text border-l-2 border-transparent",
+                      ? "bg-(--shell-sidebar-bg-active) font-medium text-(--shell-sidebar-text) border-l-[3px] border-(--shell-sidebar-accent) rounded-l-none"
+                      : "text-(--shell-sidebar-text-muted) hover:bg-(--shell-sidebar-bg-hover) hover:text-(--shell-sidebar-text) border-l-[3px] border-transparent",
                   )}
                 >
                   <span className="flex items-center gap-3 min-w-0">
@@ -91,7 +91,7 @@ export function SidebarNavGroup({
                       aria-hidden="true"
                       className={cn(
                         "size-4.5 shrink-0",
-                        sectionActive ? "text-link" : "text-text-muted",
+                        sectionActive ? "text-(--shell-sidebar-accent)" : "text-(--shell-sidebar-text-muted)",
                       )}
                     />
                     {!collapsed ? (
@@ -119,7 +119,7 @@ export function SidebarNavGroup({
                     aria-expanded={isOpen}
                     aria-label={`${label} pages`}
                     onClick={() => onToggleSection(item.href)}
-                    className="inline-flex size-9 lg:size-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface-muted hover:text-text transition-colors cursor-pointer"
+                    className="inline-flex size-9 lg:size-8 shrink-0 items-center justify-center rounded-md text-(--shell-sidebar-text-muted) hover:bg-(--shell-sidebar-bg-hover) hover:text-(--shell-sidebar-text) transition-colors cursor-pointer"
                   >
                     <ChevronDownIcon
                       aria-hidden="true"
@@ -133,7 +133,7 @@ export function SidebarNavGroup({
               </div>
 
               {isOpen && item.children ? (
-                <ul className="mt-0.5 ml-6 space-y-0.5 border-l border-border pl-3">
+                <ul className="mt-0.5 ml-6 space-y-0.5 border-l border-(--shell-sidebar-border) pl-3">
                   {item.children.map((child) => {
                     const childActive = navCurrent(pathname, child.href);
                     const childLabel = navLabel(child, locale);
@@ -148,8 +148,8 @@ export function SidebarNavGroup({
                           className={cn(
                             "flex min-h-[40px] lg:min-h-[34px] items-center justify-between gap-2 rounded-md px-2.5 text-sm transition-colors",
                             childActive
-                              ? "bg-surface-muted font-medium text-text"
-                              : "text-text-secondary hover:bg-surface-muted/70 hover:text-text",
+                              ? "bg-(--shell-sidebar-bg-active) font-medium text-(--shell-sidebar-text)"
+                              : "text-(--shell-sidebar-text-muted) hover:bg-(--shell-sidebar-bg-hover) hover:text-(--shell-sidebar-text)",
                           )}
                         >
                           <span className="truncate">{childLabel}</span>

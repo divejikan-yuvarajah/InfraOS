@@ -37,7 +37,8 @@ export function MobileNavDrawer({
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35 lg:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-surface shadow-sm lg:hidden focus:outline-none"
+          data-app-shell=""
+          className="shell-sidebar fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-(--shell-sidebar-bg) shadow-sm lg:hidden focus:outline-none"
         >
           <Dialog.Title className="sr-only">{copy.primaryNavLabel}</Dialog.Title>
           <div className="relative h-full">
@@ -45,7 +46,7 @@ export function MobileNavDrawer({
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label={copy.closeNav}
-              className="absolute top-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-md text-text-secondary hover:bg-surface-muted hover:text-text transition-colors cursor-pointer"
+              className="absolute top-2 right-2 z-20 inline-flex size-11 items-center justify-center rounded-md text-(--shell-sidebar-text-muted) hover:bg-(--shell-sidebar-bg-hover) hover:text-(--shell-sidebar-text) transition-colors cursor-pointer"
             >
               <XIcon aria-hidden="true" className="size-5" />
             </button>

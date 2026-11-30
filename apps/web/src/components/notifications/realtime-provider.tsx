@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { getAuthEpoch, getMemoryAccessToken, subscribeAuth } from "@/lib/auth/state";
 import { getPublicApiBaseUrl } from "@/lib/env/public";
+import { setRealtimeConnectionState } from "@/lib/realtime/connection-state";
 
 type RealtimeNoticePayload = {
   type?: string;
@@ -34,6 +35,11 @@ export function RealtimeProvider() {
         reconnectionDelay: 3000,
       });
 
+      socket.on("connect", () => setRealtimeConnectionState("connected"));
+      socket.on("disconnect", () => setRealtimeConnectionState("reconnecting"));
+      socket.on("connect_error", () => setRealtimeConnectionState("offline"));
+      socket.io.on("reconnect_attempt", () => setRealtimeConnectionState("reconnecting"));
+
       socket.on("notification:new", (payload: RealtimeNoticePayload) => {
         void qc.invalidateQueries({ queryKey: ["notifications"] });
         void qc.invalidateQueries({ queryKey: ["projects", "notices-popover"] });
@@ -58,6 +64,7 @@ export function RealtimeProvider() {
 
     return () => {
       window.clearInterval(fallbackPoll);
+      setRealtimeConnectionState("idle");
       socket?.disconnect();
     };
   }, [token, epoch, qc]);

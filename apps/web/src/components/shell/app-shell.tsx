@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { GlobalCommandPalette } from "@/components/auth/global-command-palette";
-import { DataSourceBadge } from "@/components/common/civic-atlas-primitives";
 import { PageHeader } from "@/components/common/page-header";
 import { RealtimeProvider } from "@/components/notifications/realtime-provider";
 import type { AuthLocale } from "@/lib/auth/types";
@@ -90,6 +89,7 @@ export function AppShell({
     <div
       className="flex h-screen w-full overflow-hidden bg-background text-text"
       data-infra-app=""
+      data-app-shell=""
       data-density={density}
       data-reduced-motion={reducedMotion ? "true" : "false"}
     >
@@ -103,7 +103,7 @@ export function AppShell({
       <aside
         aria-label={copy.primaryNavLabel}
         className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-200 ${
-          s.collapsed ? "w-16" : "w-64"
+          s.collapsed ? "w-16" : "w-60"
         }`}
       >
         <Sidebar
@@ -133,7 +133,7 @@ export function AppShell({
         copy={copy}
       />
 
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden bg-background">
+      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         <Topbar
           locale={s.locale}
           onLocaleChange={s.setLocale}
@@ -157,7 +157,7 @@ export function AppShell({
         <main
           id="workspace-main"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto focus:outline-none"
+          className="flex-1 overflow-y-auto bg-(--shell-canvas) focus:outline-none"
         >
           {hidePageHeader ? (
             <PageContainer wide={wide}>{children}</PageContainer>
@@ -172,14 +172,11 @@ export function AppShell({
                 <div className="type-body-small text-text-secondary">{introNode}</div>
               ) : null}
               {context ? <div>{context}</div> : null}
-              {s.isPreview ? null : (
-                <div>
-                  <DataSourceBadge
-                    kind={s.hasToken ? "live" : "demo"}
-                    asOf={asOf}
-                  />
-                </div>
-              )}
+              {asOf && !s.isPreview ? (
+                <p className="type-caption text-text-muted">
+                  {copy.updatedAt} {asOf}
+                </p>
+              ) : null}
               <div>{children}</div>
             </PageContainer>
           )}
