@@ -1,11 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { INFRAOS_ACCESSIBLE_TEXT, INFRAOS_BRAND, INFRAOS_NEUTRALS } from "./brand-tokens";
+import {
+  INFRAOS_ACCESSIBLE_TEXT,
+  INFRAOS_BRAND,
+  INFRAOS_NEUTRALS,
+} from "./brand-tokens";
 import {
   contrastRatio,
-  meetsWcagAaNormalText,
   meetsWcagAaLargeText,
+  meetsWcagAaNormalText,
 } from "./contrast";
+import { FOUNDATION_COLORS } from "./design-tokens";
 
 describe("INFRAOS color contrast (Step 17)", () => {
   it("primary button uses dark text on brand orange", () => {
@@ -81,5 +88,106 @@ describe("INFRAOS color contrast (Step 17)", () => {
     expect(
       meetsWcagAaNormalText(INFRAOS_BRAND.yellow, INFRAOS_NEUTRALS.surface),
     ).toBe(false);
+  });
+});
+
+describe("Design foundation token contrast (Phase 1 WCAG AA)", () => {
+  const lightSurfaces = [
+    ["background", FOUNDATION_COLORS.background],
+    ["surface", FOUNDATION_COLORS.surface],
+    ["surfaceMuted", FOUNDATION_COLORS.surfaceMuted],
+  ] as const;
+
+  const textTokens = [
+    ["text", FOUNDATION_COLORS.text],
+    ["textSecondary", FOUNDATION_COLORS.textSecondary],
+    ["textMuted", FOUNDATION_COLORS.textMuted],
+  ] as const;
+
+  for (const [textName, fg] of textTokens) {
+    for (const [surfaceName, bg] of lightSurfaces) {
+      it(`${textName} (${fg}) on ${surfaceName} (${bg}) meets WCAG AA normal text (>= 4.5:1)`, () => {
+        const ratio = contrastRatio(fg, bg);
+        expect(meetsWcagAaNormalText(fg, bg)).toBe(true);
+        expect(ratio).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  it("primaryForeground on primary meets WCAG AA normal text (>= 4.5:1)", () => {
+    expect(
+      meetsWcagAaNormalText(
+        FOUNDATION_COLORS.primaryForeground,
+        FOUNDATION_COLORS.primary,
+      ),
+    ).toBe(true);
+  });
+
+  it("destructiveForeground on destructive meets WCAG AA normal text (>= 4.5:1)", () => {
+    expect(
+      meetsWcagAaNormalText(
+        FOUNDATION_COLORS.destructiveForeground,
+        FOUNDATION_COLORS.destructive,
+      ),
+    ).toBe(true);
+  });
+
+  it("linkForeground on background and surface meets WCAG AA normal text (>= 4.5:1)", () => {
+    expect(
+      meetsWcagAaNormalText(
+        FOUNDATION_COLORS.linkForeground,
+        FOUNDATION_COLORS.background,
+      ),
+    ).toBe(true);
+    expect(
+      meetsWcagAaNormalText(
+        FOUNDATION_COLORS.linkForeground,
+        FOUNDATION_COLORS.surface,
+      ),
+    ).toBe(true);
+  });
+
+  const statusEntries = Object.entries(FOUNDATION_COLORS.status) as Array<
+    [
+      keyof typeof FOUNDATION_COLORS.status,
+      { bg: string; fg: string; border: string },
+    ]
+  >;
+
+  for (const [variant, pair] of statusEntries) {
+    it(`status.${variant} foreground (${pair.fg}) on background (${pair.bg}) meets WCAG AA (>= 4.5:1)`, () => {
+      const ratio = contrastRatio(pair.fg, pair.bg);
+      expect(meetsWcagAaNormalText(pair.fg, pair.bg)).toBe(true);
+      expect(ratio).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
+  it("stays in sync with apps/web/src/styles/tokens.css", () => {
+    const tokensCssPath = path.resolve(
+      process.cwd(),
+      "src/styles/tokens.css",
+    );
+    const css = fs.readFileSync(tokensCssPath, "utf8");
+
+    expect(css).toContain(`--background: ${FOUNDATION_COLORS.background};`);
+    expect(css).toContain(`--surface: ${FOUNDATION_COLORS.surface};`);
+    expect(css).toContain(`--surface-muted: ${FOUNDATION_COLORS.surfaceMuted};`);
+    expect(css).toContain(`--text: ${FOUNDATION_COLORS.text};`);
+    expect(css).toContain(`--text-muted: ${FOUNDATION_COLORS.textMuted};`);
+    expect(css).toContain(
+      `--status-success-fg: ${FOUNDATION_COLORS.status.success.fg};`,
+    );
+    expect(css).toContain(
+      `--status-warning-fg: ${FOUNDATION_COLORS.status.warning.fg};`,
+    );
+    expect(css).toContain(
+      `--status-danger-fg: ${FOUNDATION_COLORS.status.danger.fg};`,
+    );
+    expect(css).toContain(
+      `--status-info-fg: ${FOUNDATION_COLORS.status.info.fg};`,
+    );
+    expect(css).toContain(
+      `--status-neutral-fg: ${FOUNDATION_COLORS.status.neutral.fg};`,
+    );
   });
 });

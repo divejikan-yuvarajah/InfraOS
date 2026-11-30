@@ -691,7 +691,7 @@ export function GlobalCommandPalette({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="px-1.5 py-0.5 text-[11px] font-bold font-mono text-on-surface-variant bg-surface-container-low border border-outline-variant/40 rounded shadow-2xs hover:bg-surface-container transition-colors"
+              className="px-1.5 py-0.5 text-xs font-bold font-mono text-on-surface-variant bg-surface-container-low border border-outline-variant/40 rounded shadow-2xs hover:bg-surface-container transition-colors"
             >
               ESC
             </button>
@@ -733,10 +733,10 @@ export function GlobalCommandPalette({
                   <span
                     className={
                       active
-                        ? "text-[10px] px-1 rounded bg-white/15 text-primary-fixed tabular-nums"
+                        ? "text-xs px-1 rounded bg-white/15 text-primary-fixed tabular-nums"
                         : "isAlert" in tab && tab.isAlert
-                          ? "text-[10px] px-1 rounded bg-error-container text-on-error-container font-bold tabular-nums"
-                          : "text-[10px] text-outline tabular-nums"
+                          ? "text-xs px-1 rounded bg-error-container text-on-error-container font-bold tabular-nums"
+                          : "text-xs text-outline tabular-nums"
                     }
                   >
                     {tab.count}
@@ -746,7 +746,7 @@ export function GlobalCommandPalette({
             })}
           </div>
 
-          <div className="hidden md:flex items-center gap-1.5 text-[11px] text-outline font-medium shrink-0 ml-2">
+          <div className="hidden md:flex items-center gap-1.5 text-xs text-outline font-medium shrink-0 ml-2">
             <span
               className={`w-1.5 h-1.5 rounded-full ${
                 isSearching ? "bg-secondary-container animate-ping" : "bg-emerald-600"
@@ -778,15 +778,10 @@ export function GlobalCommandPalette({
                     <span className="text-label-sm font-label-sm uppercase text-outline tracking-wider">
                       {section.label}
                     </span>
-                    {section.key === "COMMANDS" && (
-                      <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest border border-dashed border-outline-variant text-on-surface-variant rounded-xs">
-                        [ CORE-01.18 ]
-                      </span>
-                    )}
                   </div>
                   {section.key === "CONFLICTS" && (
-                    <span className="text-[11px] font-semibold text-error flex items-center gap-1">
-                      <span className="text-[10px]">◆</span> Live Spatial Matrix
+                    <span className="text-xs font-semibold text-error flex items-center gap-1">
+                      Live Spatial Matrix
                     </span>
                   )}
                 </div>
@@ -838,7 +833,7 @@ export function GlobalCommandPalette({
                             <div className="flex items-center gap-2 flex-wrap">
                               {item.code && (
                                 <span
-                                  className={`font-mono text-[11px] font-bold px-1.5 py-0.5 rounded tabular-nums ${
+                                  className={`font-mono text-xs font-bold px-1.5 py-0.5 rounded tabular-nums ${
                                     isConflict
                                       ? "bg-error-container text-on-error-container"
                                       : "bg-surface-container-high text-on-surface"
@@ -851,7 +846,7 @@ export function GlobalCommandPalette({
                                 {item.title}
                               </span>
                             </div>
-                            <div className="text-[11px] text-on-surface-variant flex items-center gap-1.5 mt-0.5 truncate">
+                            <div className="text-xs text-on-surface-variant flex items-center gap-1.5 mt-0.5 truncate">
                               <span>{item.subtitle}</span>
                             </div>
                           </div>
@@ -860,7 +855,7 @@ export function GlobalCommandPalette({
                         <div className="flex items-center gap-2 shrink-0 ml-3">
                           {item.badgeText && (
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                                 item.badgeTone === "critical"
                                   ? "bg-error text-white"
                                   : item.badgeTone === "active"
@@ -870,7 +865,7 @@ export function GlobalCommandPalette({
                                       : "bg-surface-container-high text-on-surface-variant"
                               }`}
                             >
-                              {item.nodeGlyph && <span className="text-[9px]">{item.nodeGlyph}</span>}
+                              {item.nodeGlyph && <span className="text-xs">{item.nodeGlyph}</span>}
                               {item.badgeText}
                             </span>
                           )}
@@ -878,13 +873,13 @@ export function GlobalCommandPalette({
                             <div className="hidden sm:flex items-center gap-1">
                               {item.shortcut.map((key, kIdx) =>
                                 key === "then" ? (
-                                  <span key={kIdx} className="text-[10px] text-outline">
+                                  <span key={kIdx} className="text-xs text-outline">
                                     then
                                   </span>
                                 ) : (
                                   <kbd
                                     key={kIdx}
-                                    className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs"
+                                    className="px-1.5 py-0.5 text-xs font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs"
                                   >
                                     {key}
                                   </kbd>
@@ -907,31 +902,31 @@ export function GlobalCommandPalette({
 
         {/* 4. STICKY COMMAND PALETTE FOOTER */}
         <div className="bg-surface-container-low border-t border-outline-variant/30 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-4 text-[11px] text-on-surface-variant">
+          <div className="flex items-center gap-4 text-xs text-on-surface-variant">
             <div className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
+              <kbd className="px-1.5 py-0.5 text-xs font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
                 ↑
               </kbd>
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
+              <kbd className="px-1.5 py-0.5 text-xs font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
                 ↓
               </kbd>
               <span className="font-medium">{copy.navigate}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
+              <kbd className="px-1.5 py-0.5 text-xs font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
                 ⏎
               </kbd>
               <span className="font-medium">{copy.execute}</span>
             </div>
             <div className="hidden sm:flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
+              <kbd className="px-1.5 py-0.5 text-xs font-mono font-bold bg-surface-container-lowest border border-outline-variant/50 rounded text-on-surface shadow-2xs">
                 TAB
               </kbd>
               <span className="font-medium">{copy.cycleFilter}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px]">
+          <div className="flex items-center gap-3 text-xs">
             {trimmedQuery.length >= 2 ? (
               <button
                 type="button"

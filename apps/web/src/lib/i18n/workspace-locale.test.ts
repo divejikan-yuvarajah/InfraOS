@@ -27,11 +27,13 @@ describe("nav labels", () => {
   });
   it("falls back to English for missing keys and never drops a link", () => {
     if (!work || !settings || !aiGovernance) throw new Error("missing");
-    expect(navLabel(settings, "ta")).toBe("Settings"); // no translation yet: falls back to English
+    expect(navLabel(settings, "ta")).toBe("அமைப்புகள்"); // translated in Phase 2
+    expect(navLabel({ label: "Untranslated" }, "ta")).toBe("Untranslated"); // missing key falls back to English
     expect(navLabel(work, "ta")).toBe("பணி கோரிக்கைகள்");
     expect(navLabel(work, "si")).toBe("වැඩ ඉල්ලීම්");
     expect(navLabel(aiGovernance, "si")).toBe("AI පාලනය");
     expect(navLabel(aiGovernance, "ta")).toBe("AI ஆளுகை");
-    expect(all).toHaveLength(36);
+    // Flat registry: primary items + section children + account links (Phase 2 nav model).
+    expect(all).toHaveLength(38);
   });
 });

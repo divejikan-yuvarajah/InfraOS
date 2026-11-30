@@ -1,13 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { InboxIcon, SearchXIcon, ShieldOffIcon } from "lucide-react";
+import { CloudOffIcon, InboxIcon, SearchXIcon, ShieldOffIcon } from "lucide-react";
 
 import { FeedbackState } from "@/components/feedback/feedback-state";
 import { MotifIllustration } from "@/components/motif/connected-motif";
 import { Button } from "@/components/ui/button";
 
-export type EmptyStateVariant = "empty" | "no-results" | "forbidden" | "not-found";
+export type EmptyStateVariant =
+  | "empty"
+  | "no-results"
+  | "forbidden"
+  | "not-found"
+  | "unavailable";
 
 const VARIANT_META: Record<
   EmptyStateVariant,
@@ -41,6 +46,12 @@ const VARIANT_META: Record<
     motif: "unavailable",
     defaultTitle: "Record not available",
     defaultDescription: "The requested record could not be found.",
+  },
+  unavailable: {
+    icon: CloudOffIcon,
+    motif: "unavailable",
+    defaultTitle: "Data unavailable",
+    defaultDescription: "This information is currently unavailable. Please check back later.",
   },
 };
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type {
   ConflictSeverity,
   ConflictStatus,
@@ -6,10 +7,10 @@ import type {
 } from "@infraos/shared-types";
 
 import {
-  ActivityIcon,
+  AlertCircleIcon,
   AlertTriangleIcon,
   CheckCircle2Icon,
-  ClockIcon,
+  InfoIcon,
   MinusCircleIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -18,8 +19,10 @@ import { Badge, type badgeVariants } from "@/components/ui/badge";
 import {
   conflictSeverityVisual,
   conflictStatusVisual,
+  normalizeStatusVariant,
   projectStatusVisual,
   workStatusVisual,
+  type CanonicalStatusVariant,
   type StatusBadgeVariant,
 } from "@/lib/design/semantic-colors";
 import { cn } from "cn";
@@ -34,31 +37,49 @@ function formatStatusLabel(status: string): string {
 
 export type StatusBadgeProps = {
   variant: StatusBadgeVariant;
-  label: string;
+  label?: string;
+  children?: ReactNode;
   size?: "sm" | "md";
   className?: string;
 };
 
-/** Unified status vocabulary: every status carries an icon plus its text label, never colour alone. */
-const STATUS_ICON: Record<StatusBadgeVariant, LucideIcon> = {
+/** Unified status vocabulary: every status pairs a Lucide icon with readable text, never colour alone. */
+const STATUS_ICON: Record<CanonicalStatusVariant, LucideIcon> = {
   success: CheckCircle2Icon,
-  pending: ClockIcon,
-  warning: ClockIcon,
-  critical: AlertTriangleIcon,
-  info: ActivityIcon,
+  warning: AlertTriangleIcon,
+  danger: AlertCircleIcon,
+  info: InfoIcon,
   neutral: MinusCircleIcon,
 };
 
-/** Low-level status badge with explicit variant + label (always include text). */
-export function StatusBadge({ variant, label, size = "md", className }: StatusBadgeProps) {
-  const Icon = STATUS_ICON[variant];
+/**
+ * Single foundation status badge.
+ * Supports canonical variants (success, warning, danger, info, neutral)
+ * plus legacy aliases (pending -> warning, critical -> danger).
+ */
+export function StatusBadge({
+  variant,
+  label,
+  children,
+  size = "md",
+  className,
+}: StatusBadgeProps) {
+  const canonical = normalizeStatusVariant(variant);
+  const Icon = STATUS_ICON[canonical];
+  const content = label ?? children;
+
   return (
     <Badge
-      variant={variant as BadgeVariant}
-      className={cn(size === "md" ? "h-6" : "h-5", "gap-1 px-2 font-medium", className)}
+      variant={canonical as BadgeVariant}
+      data-status-variant={canonical}
+      className={cn(
+        size === "md" ? "h-6 px-2.5 text-xs" : "h-5 px-2 text-xs",
+        "gap-1.5 rounded-full font-medium",
+        className,
+      )}
     >
-      <Icon aria-hidden="true" />
-      {label}
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span>{content}</span>
     </Badge>
   );
 }

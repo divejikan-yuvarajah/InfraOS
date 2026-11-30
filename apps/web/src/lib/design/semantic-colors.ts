@@ -18,13 +18,29 @@ export type StatusVisualCategory =
   | "info"
   | "selected";
 
-export type StatusBadgeVariant =
-  | "neutral"
-  | "pending"
-  | "warning"
-  | "critical"
+export type CanonicalStatusVariant =
   | "success"
-  | "info";
+  | "warning"
+  | "danger"
+  | "info"
+  | "neutral";
+
+/**
+ * StatusBadge accepts the 5 canonical variants plus legacy aliases
+ * ("pending" -> "warning", "critical" -> "danger") for backward compatibility.
+ */
+export type StatusBadgeVariant =
+  | CanonicalStatusVariant
+  | "pending"
+  | "critical";
+
+export function normalizeStatusVariant(
+  variant: StatusBadgeVariant,
+): CanonicalStatusVariant {
+  if (variant === "critical") return "danger";
+  if (variant === "pending") return "warning";
+  return variant;
+}
 
 /** Maps Step 16 project statuses to badge/status token variants. */
 export function projectStatusVisual(status: ProjectStatus): StatusBadgeVariant {
