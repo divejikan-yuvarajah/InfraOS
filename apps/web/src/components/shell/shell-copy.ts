@@ -24,6 +24,10 @@ export type ShellCopy = {
   accountMenu: string;
   languageLabel: string;
   primaryNavLabel: string;
+  connected: string;
+  reconnecting: string;
+  offline: string;
+  updatedAt: string;
 };
 
 export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
@@ -51,6 +55,10 @@ export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
     accountMenu: "Account menu",
     languageLabel: "Interface language",
     primaryNavLabel: "Primary navigation",
+    connected: "Connected",
+    reconnecting: "Reconnecting",
+    offline: "Offline",
+    updatedAt: "Updated",
   },
   si: {
     platformSub: "යටිතල පහසුකම් සම්බන්ධීකරණය",
@@ -76,6 +84,10 @@ export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
     accountMenu: "ගිණුම් මෙනුව",
     languageLabel: "අතුරුමුහුණත් භාෂාව",
     primaryNavLabel: "ප්‍රධාන යාත්‍රණය",
+    connected: "සම්බන්ධයි",
+    reconnecting: "නැවත සම්බන්ධ වෙමින්",
+    offline: "සබඳතාවය නැත",
+    updatedAt: "යාවත්කාලීන කළේ",
   },
   ta: {
     platformSub: "உள்கட்டமைப்பு ஒருங்கிணைப்பு",
@@ -101,5 +113,9 @@ export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
     accountMenu: "கணக்கு மெனு",
     languageLabel: "இடைமுக மொழி",
     primaryNavLabel: "முதன்மை வழிசெலுத்தல்",
+    connected: "இணைக்கப்பட்டது",
+    reconnecting: "மீண்டும் இணைக்கிறது",
+    offline: "இணைப்பு இல்லை",
+    updatedAt: "புதுப்பிக்கப்பட்டது",
   },
 };

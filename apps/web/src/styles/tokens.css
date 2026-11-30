@@ -275,3 +275,31 @@
   --tint-slate-50: #f8fafc;
   --tint-slate-100: #f1f5f9;
 }
+
+/* ==========================================================================
+ * Authenticated shell tokens (Phase 2.1, INFRAOS V2 Blueprint).
+ * Scoped to [data-app-shell] only. Public and auth pages never set this
+ * attribute, so their :root values are untouched.
+ * ========================================================================== */
+[data-app-shell] {
+  --shell-sidebar-bg: #14202d;
+  --shell-sidebar-bg-hover: #1c2c3d;
+  --shell-sidebar-bg-active: #24364a;
+  --shell-sidebar-border: #2b3c4f;
+  --shell-sidebar-text: #f1f5f9;
+  --shell-sidebar-text-muted: #a9b6c6;
+  --shell-sidebar-accent: #ff5b00;
+  --shell-sidebar-danger: #fca5a5;
+  --shell-sidebar-focus: #ffffff;
+  --shell-canvas: #faf8f4;
+  --shell-focus-on-canvas: #b63d00;
+}
+
+[data-app-shell] :focus-visible {
+  outline-color: var(--shell-focus-on-canvas);
+}
+
+[data-app-shell] .shell-sidebar :focus-visible {
+  outline: 2px solid var(--shell-sidebar-focus);
+  outline-offset: 2px;
+}
