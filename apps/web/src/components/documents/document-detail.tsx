@@ -9,8 +9,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { categoryDef, DOCUMENT_LANGUAGES } from "@infraos/shared-types";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { failureOf, fetchActivity, fetchDocument, fetchVersions, patchDocument, setDocStatus } from "@/lib/documents/api";
 import { getDocCopy, type Copy } from "@/lib/documents/messages";
 import { useDocKeys } from "@/lib/documents/session";
@@ -260,7 +260,7 @@ export function DocumentDetail({ id }: { id: string }) {
 
   return (
     <StaffWorkspaceShell title={title} description={doc?.docNo ?? undefined} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.title, href: "/documents" }, { label: doc?.docNo ?? title }]} scope={copy.dashboard.scope} asOf={null} />}>
+      breadcrumbs={[{ label: copy.nav.title, href: "/documents" }, { label: doc?.docNo ?? title }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />}>
       <div className="ins dt">
         {q.isPending ? <Skeletons n={4} /> : q.isError ? <ErrorState error={q.error} copy={copy} onRetry={() => void q.refetch()} /> : doc && p ? (
           <>

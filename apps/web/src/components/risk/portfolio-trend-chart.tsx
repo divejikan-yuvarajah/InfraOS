@@ -77,16 +77,16 @@ export function PortfolioTrendChart({
             >
               <div className="w-full max-w-[32px] flex flex-col rounded-t overflow-hidden ">
                 {critH > 0 ? (
-                  <div style={{ height: `${critH}%` }} className={LEVEL_CONFIG.CRITICAL.bgClass} />
+                  <div style={{ height: `${critH}%` }} className={LEVEL_CONFIG.CRITICAL.fillClass} />
                 ) : null}
                 {highH > 0 ? (
-                  <div style={{ height: `${highH}%` }} className={LEVEL_CONFIG.HIGH.bgClass} />
+                  <div style={{ height: `${highH}%` }} className={LEVEL_CONFIG.HIGH.fillClass} />
                 ) : null}
                 {modH > 0 ? (
-                  <div style={{ height: `${modH}%` }} className={LEVEL_CONFIG.MODERATE.bgClass} />
+                  <div style={{ height: `${modH}%` }} className={LEVEL_CONFIG.MODERATE.fillClass} />
                 ) : null}
                 {lowH > 0 ? (
-                  <div style={{ height: `${lowH}%` }} className={LEVEL_CONFIG.LOW.bgClass} />
+                  <div style={{ height: `${lowH}%` }} className={LEVEL_CONFIG.LOW.fillClass} />
                 ) : null}
               </div>
               <span className="text-xs text-text-muted mt-1 group-hover:text-text-primary">

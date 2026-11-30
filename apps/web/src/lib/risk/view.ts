@@ -10,158 +10,79 @@ import type {
 export interface LevelConfig {
   label: string;
   glyph: string;
-  colorClass: string;
-  badgeClass: string;
-  borderClass: string;
-  bgClass: string;
-  hex: string;
+  /** Status token class for solid fills (bars, chips). */
+  fillClass: string;
+  /** Status token classes for SVG marks. */
+  svgFillClass: string;
+  svgStrokeClass: string;
 }
 
 export const LEVEL_CONFIG: Record<RiskLevel, LevelConfig> = {
   LOW: {
     label: "Low",
     glyph: "○",
-    colorClass: "text-emerald-700 dark:text-emerald-300",
-    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
-    borderClass: "border-emerald-500",
-    bgClass: "bg-emerald-500",
-    hex: "#10b981",
+    fillClass: "bg-status-success-fg",
+    svgFillClass: "fill-status-success-fg",
+    svgStrokeClass: "stroke-status-success-fg",
   },
   MODERATE: {
     label: "Moderate",
     glyph: "◐",
-    colorClass: "text-amber-700 dark:text-amber-300",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800",
-    borderClass: "border-amber-500",
-    bgClass: "bg-amber-500",
-    hex: "#f59e0b",
+    fillClass: "bg-status-warning-fg",
+    svgFillClass: "fill-status-warning-fg",
+    svgStrokeClass: "stroke-status-warning-fg",
   },
   HIGH: {
     label: "High",
     glyph: "▲",
-    colorClass: "text-orange-700 dark:text-orange-300",
-    badgeClass: "bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800",
-    borderClass: "border-orange-500",
-    bgClass: "bg-orange-500",
-    hex: "#f97316",
+    fillClass: "bg-status-danger-border",
+    svgFillClass: "fill-status-danger-border",
+    svgStrokeClass: "stroke-status-danger-border",
   },
   CRITICAL: {
     label: "Critical",
     glyph: "◆",
-    colorClass: "text-rose-700 dark:text-rose-300",
-    badgeClass: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800",
-    borderClass: "border-rose-600",
-    bgClass: "bg-rose-600",
-    hex: "#e11d48",
+    fillClass: "bg-status-danger-fg",
+    svgFillClass: "fill-status-danger-fg",
+    svgStrokeClass: "stroke-status-danger-fg",
   },
   NOT_ASSESSABLE: {
     label: "Not Assessable",
     glyph: "?",
-    colorClass: "text-slate-600 dark:text-slate-400",
-    badgeClass: "bg-slate-100 text-slate-700 border-dashed border-slate-300 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-700",
-    borderClass: "border-slate-400",
-    bgClass: "bg-slate-400",
-    hex: "#94a3b8",
+    fillClass: "bg-status-neutral-fg",
+    svgFillClass: "fill-status-neutral-fg",
+    svgStrokeClass: "stroke-status-neutral-fg",
   },
 };
 
-export const SEVERITY_CONFIG: Record<RiskSeverity, { label: string; glyph: string; badgeClass: string }> = {
-  INFO: {
-    label: "Info",
-    glyph: "ℹ",
-    badgeClass: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/30 dark:text-sky-300 dark:border-sky-800",
-  },
-  LOW: {
-    label: "Low",
-    glyph: "○",
-    badgeClass: LEVEL_CONFIG.LOW.badgeClass,
-  },
-  MODERATE: {
-    label: "Moderate",
-    glyph: "◐",
-    badgeClass: LEVEL_CONFIG.MODERATE.badgeClass,
-  },
-  HIGH: {
-    label: "High",
-    glyph: "▲",
-    badgeClass: LEVEL_CONFIG.HIGH.badgeClass,
-  },
-  CRITICAL: {
-    label: "Critical",
-    glyph: "◆",
-    badgeClass: LEVEL_CONFIG.CRITICAL.badgeClass,
-  },
+export const SEVERITY_CONFIG: Record<RiskSeverity, { label: string; glyph: string }> = {
+  INFO: { label: "Info", glyph: "ℹ" },
+  LOW: { label: "Low", glyph: "○" },
+  MODERATE: { label: "Moderate", glyph: "◐" },
+  HIGH: { label: "High", glyph: "▲" },
+  CRITICAL: { label: "Critical", glyph: "◆" },
 };
 
-export const SUFFICIENCY_CONFIG: Record<RiskSufficiency, { label: string; pips: number; badgeClass: string }> = {
-  SUFFICIENT: {
-    label: "Sufficient",
-    pips: 3,
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
-  },
-  LIMITED: {
-    label: "Limited Data",
-    pips: 2,
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800",
-  },
-  INSUFFICIENT: {
-    label: "Insufficient Data",
-    pips: 1,
-    badgeClass: "bg-rose-50 text-rose-800 border-dashed border-rose-200 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-800",
-  },
+export const SUFFICIENCY_CONFIG: Record<RiskSufficiency, { label: string; pips: number }> = {
+  SUFFICIENT: { label: "Sufficient", pips: 3 },
+  LIMITED: { label: "Limited Data", pips: 2 },
+  INSUFFICIENT: { label: "Insufficient Data", pips: 1 },
 };
 
-export const BASIS_CONFIG: Record<RiskBasis, { label: string; badgeClass: string; isHollow: boolean }> = {
-  VERIFIED: {
-    label: "Verified",
-    badgeClass: "bg-teal-50 text-teal-800 border-teal-200 font-medium",
-    isHollow: false,
-  },
-  RECORDED: {
-    label: "Recorded",
-    badgeClass: "bg-blue-50 text-blue-800 border-blue-200",
-    isHollow: false,
-  },
-  REPORTED: {
-    label: "Reported (Unverified)",
-    badgeClass: "bg-slate-50 text-slate-600 border-dashed border-slate-300",
-    isHollow: true,
-  },
-  MIXED: {
-    label: "Mixed Basis",
-    badgeClass: "bg-slate-50 text-slate-700 border-slate-200",
-    isHollow: false,
-  },
+export const BASIS_CONFIG: Record<RiskBasis, { label: string; isHollow: boolean }> = {
+  VERIFIED: { label: "Verified", isHollow: false },
+  RECORDED: { label: "Recorded", isHollow: false },
+  REPORTED: { label: "Reported (Unverified)", isHollow: true },
+  MIXED: { label: "Mixed Basis", isHollow: false },
 };
 
-export const RESOLUTION_CONFIG: Record<
-  RiskResolutionStatus | "REOPENED",
-  { label: string; badgeClass: string }
-> = {
-  OPEN: {
-    label: "Unacknowledged",
-    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
-  },
-  ACKNOWLEDGED: {
-    label: "Acknowledged",
-    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-  },
-  IN_PROGRESS: {
-    label: "In Progress",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
-  },
-  RESOLVED: {
-    label: "Resolved",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  },
-  DISMISSED: {
-    label: "Dismissed",
-    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
-  },
-  REOPENED: {
-    label: "Reopened",
-    badgeClass: "bg-purple-50 text-purple-700 border-purple-200 font-semibold",
-  },
+export const RESOLUTION_CONFIG: Record<RiskResolutionStatus | "REOPENED", { label: string }> = {
+  OPEN: { label: "Unacknowledged" },
+  ACKNOWLEDGED: { label: "Acknowledged" },
+  IN_PROGRESS: { label: "In Progress" },
+  RESOLVED: { label: "Resolved" },
+  DISMISSED: { label: "Dismissed" },
+  REOPENED: { label: "Reopened" },
 };
 
 export const CATEGORY_LABELS: Record<RiskFactorCategory, string> = {

@@ -48,7 +48,7 @@ export function UncertaintyPanel({
         <div
           className="ctr-row"
           role="note"
-          style={{ gap: "0.4rem", marginTop: "0.6rem", fontSize: "0.82rem", color: "#92400e" }}
+          style={{ gap: "0.4rem", marginTop: "0.6rem", fontSize: "0.82rem", color: "var(--status-warning-fg)" }}
         >
           <ShieldAlertIcon aria-hidden="true" style={{ width: "0.95rem", height: "0.95rem", flex: "none" }} />
           <span>{fill(copy.results.droppedNote, { n: droppedStatements })}</span>

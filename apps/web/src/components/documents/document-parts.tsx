@@ -123,7 +123,7 @@ type Base = { open: boolean; onOpenChange: (o: boolean) => void; copy: Copy };
 const Actions = ({ copy, onCancel, disabled, pending, label, danger }: { copy: Copy; onCancel: () => void; disabled: boolean; pending: boolean; label: string; danger?: boolean }) => (
   <div className="ctr-row" style={{ justifyContent: "flex-end" }}>
     <button type="button" className="ctr-btn" onClick={onCancel}>{copy.common.cancel}</button>
-    <button type="submit" className={`ctr-btn ${danger ? "" : "is-primary"}`} style={danger ? { background: "var(--infra-maroon)", color: "#fff" } : undefined} disabled={disabled || pending}>{pending ? copy.common.working : label}</button>
+    <button type="submit" className={`ctr-btn ${danger ? "" : "is-primary"}`} style={danger ? { background: "var(--status-danger-fg)", color: "var(--primary-foreground)" } : undefined} disabled={disabled || pending}>{pending ? copy.common.working : label}</button>
   </div>
 );
 

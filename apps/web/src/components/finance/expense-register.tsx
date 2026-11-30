@@ -6,7 +6,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { ApiError } from "@/lib/api/client";
 import { downloadCsv, fetchExpenses } from "@/lib/finance/api";
 import { getFinanceCopy } from "@/lib/finance/messages";
@@ -40,13 +39,13 @@ export function ExpenseRegister() {
   const error = q.error instanceof ApiError ? (q.error.status === 403 ? copy.common.forbidden : copy.common.unavailable) : q.error ? copy.common.unavailable : null;
   const pages = Math.max(1, Math.ceil((q.data?.total ?? 0) / limit));
   return (
-    <StaffWorkspaceShell title={copy.expenses.register} wide context={<ContextBar crumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/finance" }, { label: copy.expenses.register }]} actions={canHintFinance(keys.roleKey) ? <button type="button" className="ctr-btn" disabled={exp.isPending} onClick={() => exp.mutate()}><DownloadIcon aria-hidden="true" />{copy.dashboard.exportExpenses}</button> : null} />}>
+    <StaffWorkspaceShell title={copy.expenses.register} wide breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/finance" }, { label: copy.expenses.register }]} actions={canHintFinance(keys.roleKey) ? <button type="button" className="ctr-btn" disabled={exp.isPending} onClick={() => exp.mutate()}><DownloadIcon aria-hidden="true" />{copy.dashboard.exportExpenses}</button> : null}>
       <div className="ctr">
         {locale !== "en" ? <p className="ctr-small">{copy.nativeReview}</p> : null}
         <div className="fin-tabs" role="group" aria-label={copy.expenses.status}>
           {EXPENSE_TABS.filter((t) => t !== "needs" || q.data?.needsMyVerification !== null).map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => url.set({ tab: t })}>{copy.expenses.tabs[t]}{count(t) ? ` (${count(t)})` : ""}</button>)}
         </div>
-        <form className="sp-surface ctr-filters" onSubmit={(e) => { e.preventDefault(); url.set({ q: search }); }} aria-label={copy.expenses.register}>
+        <form className="rounded-lg border border-border bg-surface ctr-filters" onSubmit={(e) => { e.preventDefault(); url.set({ q: search }); }} aria-label={copy.expenses.register}>
           <div className="ctr-filter-row">
             <div className="ctr-field is-wide"><label htmlFor="er-q">{copy.expenses.filters.search}</label><input id="er-q" className="ctr-input" value={search} maxLength={60} onChange={(e) => setSearch(e.target.value)} onBlur={() => url.set({ q: search })} /></div>
             <div className="ctr-field"><label htmlFor="er-cat">{copy.expenses.filters.category}</label><select id="er-cat" className="ctr-input" value={category} onChange={(e) => url.set({ category: e.target.value })}><option value="">{copy.common.any}</option>{CATEGORIES.map((c) => <option key={c} value={c}>{copy.category[c]}</option>)}</select></div>
@@ -57,9 +56,9 @@ export function ExpenseRegister() {
         </form>
         <p className="ctr-small" role="status" aria-live="polite">{q.data ? fill(copy.dashboard.table.count, { n: q.data.total }) : " "}</p>
         {q.isLoading ? <p className="ctr-small">{copy.common.loading}</p> : null}
-        {error ? <div role="alert" className="sp-surface ctr-panel"><p className="ctr-error">{error}</p><div><button type="button" className="ctr-btn" onClick={() => void q.refetch()}>{copy.common.retry}</button></div></div> : null}
-        {q.data && q.data.rows.length === 0 ? <div className="sp-surface ctr-panel" role="status"><p>{tab === "all" && !category && !from && !to && !url.get("q") ? copy.expenses.empty : copy.expenses.noMatch}</p></div> : null}
-        {q.data?.rows.length ? <div className="sp-surface ctr-panel"><ExpensesTable rows={q.data.rows} copy={copy} locale={locale} onOpen={setOpen} showProject /></div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-border bg-surface ctr-panel"><p className="ctr-error">{error}</p><div><button type="button" className="ctr-btn" onClick={() => void q.refetch()}>{copy.common.retry}</button></div></div> : null}
+        {q.data && q.data.rows.length === 0 ? <div className="rounded-lg border border-border bg-surface ctr-panel" role="status"><p>{tab === "all" && !category && !from && !to && !url.get("q") ? copy.expenses.empty : copy.expenses.noMatch}</p></div> : null}
+        {q.data?.rows.length ? <div className="rounded-lg border border-border bg-surface ctr-panel"><ExpensesTable rows={q.data.rows} copy={copy} locale={locale} onOpen={setOpen} showProject /></div> : null}
         {pages > 1 ? (
           <div className="ctr-row" style={{ justifyContent: "space-between" }}>
             <button type="button" className="ctr-btn" disabled={page <= 1} onClick={() => url.set({ page: String(page - 1) })}>{copy.common.previous}</button>

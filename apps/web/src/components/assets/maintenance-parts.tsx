@@ -68,7 +68,7 @@ export function MaintCalendar({ rows, view, anchor, copy, locale, loading, trunc
           {cells.map((cell) => {
             const list = byDay.get(cell.key) ?? [];
             return (
-              <div key={cell.key} role="gridcell" className="ins-day" data-today={cell.isToday} data-out={view === "month" && !cell.inMonth} style={{ minHeight: view === "week" ? "9rem" : "5.5rem", padding: "0.25rem", border: "1px solid var(--infra-border)", background: "#fff", display: "grid", alignContent: "start", gap: "2px" }}>
+              <div key={cell.key} role="gridcell" className="ins-day" data-today={cell.isToday} data-out={view === "month" && !cell.inMonth} style={{ minHeight: view === "week" ? "9rem" : "5.5rem", padding: "0.25rem", border: "1px solid var(--infra-border)", background: "var(--surface)", display: "grid", alignContent: "start", gap: "2px" }}>
                 <div className="ctr-row" style={{ justifyContent: "space-between" }}>
                   <span style={{ fontWeight: cell.isToday ? 800 : 500, opacity: view === "month" && !cell.inMonth ? 0.45 : 1 }}>{Number(cell.key.slice(8))}</span>
                   {canRequest ? <button type="button" className="ctr-btn is-ghost" style={{ minHeight: "1.5rem", padding: "0 0.3rem" }} aria-label={fill(c.newOnDay, { day: cell.key })} onClick={() => onNew(cell.start)}>+</button> : null}

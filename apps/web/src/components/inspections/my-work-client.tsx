@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { fetchMyWork, startInspection } from "@/lib/inspections/api";
 import { getInspectionCopy, type Copy } from "@/lib/inspections/messages";
 import { useInspectionKeys } from "@/lib/inspections/session";
@@ -63,7 +62,7 @@ export function MyWorkClient() {
 
   return (
     <StaffWorkspaceShell title={copy.my.title} description={copy.my.description} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.title, href: "/inspections" }, { label: copy.my.title }]} asOf={q.data?.asOf ?? null} actions={<button type="button" className="ctr-btn" onClick={() => void q.refetch()}><RefreshCwIcon aria-hidden="true" />{copy.common.refresh}</button>} />}>
+      breadcrumbs={[{ label: copy.nav.title, href: "/inspections" }, { label: copy.my.title }]} context={<span className="type-caption text-text-secondary">As of {q.data?.asOf ?? null}</span>} actions={<button type="button" className="ctr-btn" onClick={() => void q.refetch()}><RefreshCwIcon aria-hidden="true" />{copy.common.refresh}</button>}>
       <div className="ins">
         {!online ? <p className="ins-offline" role="status"><CloudOffIcon aria-hidden="true" style={{ width: 14, height: 14, display: "inline" }} /> {copy.my.offlineBanner}</p> : null}
         <p><strong>{fill(copy.my.greeting, { date: fmtDayLong(new Date(), locale) })}</strong></p>

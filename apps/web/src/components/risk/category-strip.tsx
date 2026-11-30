@@ -58,7 +58,7 @@ export function CategoryStrip({
         return (
           <span
             key={cat}
-            className={`inline-flex ${heights} min-w-[20px] items-center justify-center rounded px-1  font-bold transition-transform hover:scale-110 ${config.bgClass} text-white `}
+            className={`inline-flex ${heights} min-w-[20px] items-center justify-center rounded px-1  font-bold transition-transform hover:scale-110 ${config.fillClass} text-primary-foreground `}
             title={`${categoryLabel}: ${config.label} (${item ? `${item.index} pts` : "no points data"}, ${item?.sufficiency ?? "INSUFFICIENT"})`}
           >
             {SHORT_LABELS[cat]}
