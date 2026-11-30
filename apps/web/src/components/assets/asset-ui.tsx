@@ -84,7 +84,7 @@ export function HealthCell({ score, legacy, copy }: { score: number | null; lega
   return <span className="ins-muted" title={legacy ? copy.dashboard.healthLegacy : copy.healthPanel.notEnoughTitle}>—</span>;
 }
 
-export const COND_COLOR: Record<AssetCondition, string> = { EXCELLENT: "#1f7a4c", GOOD: "#5aa36f", FAIR: "#e08a1e", POOR: "#b8482f", CRITICAL: "#7a1f2b", UNKNOWN: "#b4bfcc" };
+export const COND_COLOR: Record<AssetCondition, string> = { EXCELLENT: "var(--status-success-fg)", GOOD: "var(--status-success-border)", FAIR: "var(--status-warning-fg)", POOR: "var(--status-danger-border)", CRITICAL: "var(--status-danger-fg)", UNKNOWN: "var(--text-muted)" };
 
 export function ConditionDonut({ counts, copy }: { counts: Record<string, number>; copy: Copy }) {
   const order: AssetCondition[] = ["EXCELLENT", "GOOD", "FAIR", "POOR", "CRITICAL", "UNKNOWN"];
@@ -94,7 +94,7 @@ export function ConditionDonut({ counts, copy }: { counts: Record<string, number
   return (
     <div className="ast-donut">
       <svg viewBox="0 0 42 42" role="img" aria-label={`${copy.dashboard.charts.condition}: ${parts.filter((p) => p.n).map((p) => `${copy.condition[p.key as AssetCondition]} ${p.n}`).join(", ")}`}>
-        <circle cx="21" cy="21" r="15.915" stroke="#eef2f7" />
+        <circle cx="21" cy="21" r="15.915" stroke="var(--surface-muted)" />
         {slices.map((s) => <circle key={s.key} cx="21" cy="21" r="15.915" stroke={COND_COLOR[s.key as AssetCondition]} strokeDasharray={s.dash} strokeDashoffset={s.offset} />)}
         <text x="21" y="23" textAnchor="middle" fontSize="7" fontWeight="800" fill="currentColor">{total}</text>
       </svg>

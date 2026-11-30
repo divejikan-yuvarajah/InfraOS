@@ -8,7 +8,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ApiError } from "@/lib/api/client";
 import type { AuthLocale } from "@/lib/auth/types";
@@ -60,10 +59,10 @@ function TimelineChart({ series, copy }: { series: ProjectFinance["series"]; cop
     <svg className="ctr-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={copy.workspace.timeline.aria}>
       <line x1={P} y1={y(0)} x2={W - P} y2={y(0)} stroke="currentColor" opacity="0.3" /><line x1={P} y1={y(100)} x2={W - P} y2={y(100)} stroke="currentColor" opacity="0.12" />
       <text x={2} y={y(100) + 4}>100%</text><text x={2} y={y(0)}>0%</text>
-      {step ? <path d={step} fill="none" stroke="var(--infra-text)" strokeWidth="2" /> : null}
-      {rep.length > 1 ? <polyline points={rep.map((p) => `${x(p.t)},${y(p.v)}`).join(" ")} fill="none" stroke="var(--infra-green)" strokeWidth="1.5" strokeDasharray="4 3" /> : null}
-      {rep.map((p, i) => <circle key={`r${i}`} cx={x(p.t)} cy={y(p.v)} r="3.5" fill="#fff" stroke="var(--infra-green)" strokeWidth="2"><title>{`${copy.workspace.timeline.reported}: ${p.v}%`}</title></circle>)}
-      {pts.filter((p) => p.k === "verified").map((p, i) => <rect key={`v${i}`} x={x(p.t) - 4} y={y(p.v) - 4} width="8" height="8" transform={`rotate(45 ${x(p.t)} ${y(p.v)})`} fill="var(--infra-green)"><title>{`${copy.workspace.timeline.verified}: ${p.v}%`}</title></rect>)}
+      {step ? <path d={step} fill="none" stroke="var(--text)" strokeWidth="2" /> : null}
+      {rep.length > 1 ? <polyline points={rep.map((p) => `${x(p.t)},${y(p.v)}`).join(" ")} fill="none" stroke="var(--status-success-fg)" strokeWidth="1.5" strokeDasharray="4 3" /> : null}
+      {rep.map((p, i) => <circle key={`r${i}`} cx={x(p.t)} cy={y(p.v)} r="3.5" fill="var(--surface)" stroke="var(--status-success-fg)" strokeWidth="2"><title>{`${copy.workspace.timeline.reported}: ${p.v}%`}</title></circle>)}
+      {pts.filter((p) => p.k === "verified").map((p, i) => <rect key={`v${i}`} x={x(p.t) - 4} y={y(p.v) - 4} width="8" height="8" transform={`rotate(45 ${x(p.t)} ${y(p.v)})`} fill="var(--status-success-fg)"><title>{`${copy.workspace.timeline.verified}: ${p.v}%`}</title></rect>)}
     </svg>
   );
 }
@@ -74,7 +73,7 @@ function OverviewTab({ data, copy, locale }: Common & { data: ProjectFinance }) 
   const i: Intelligence = data.intelligence;
   return (
     <div className="ctr">
-      <section className="sp-surface ctr-panel" aria-label={copy.intel.title}>
+      <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.intel.title}>
         <div className="ctr-bar"><h2>{copy.intel.title}</h2><span className="ctr-small">{copy.intel.ruleVersion.replace("{v}", i.ruleVersion)}</span></div>
         {!intelAvailable(i) ? <p className="ctr-small">{copy.intel.notAvailable}</p> : (
           <>
@@ -90,12 +89,12 @@ function OverviewTab({ data, copy, locale }: Common & { data: ProjectFinance }) 
         )}
       </section>
       <div className="ctr-cols">
-        <section className="sp-surface ctr-panel" aria-label={copy.workspace.timeline.title}>
+        <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.workspace.timeline.title}>
           <h3>{copy.workspace.timeline.title}</h3>
           <TimelineChart series={data.series} copy={copy} />
           <p className="fin-legend"><span><i className="is-solid" />{copy.workspace.timeline.paid}</span><span><i />{copy.workspace.timeline.reported}</span><span>◆ {copy.workspace.timeline.verified}</span></p>
         </section>
-        <section className="sp-surface ctr-panel" aria-label={copy.workspace.categories.title}>
+        <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.workspace.categories.title}>
           <h3>{copy.workspace.categories.title}</h3>
           {data.allocations.length === 0 ? <p className="ctr-small">{copy.workspace.categories.none}</p> : data.allocations.map((a) => {
             const pct = a.amountMinor > 0 ? Math.min(100, Math.round((a.spentMinor * 100) / a.amountMinor)) : 0;
@@ -110,7 +109,7 @@ function OverviewTab({ data, copy, locale }: Common & { data: ProjectFinance }) 
           })}
         </section>
       </div>
-      <section className="sp-surface ctr-panel" aria-label={copy.workspace.contractors}>
+      <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.workspace.contractors}>
         <h3>{copy.workspace.contractors}</h3>
         {data.strip.length === 0 ? <p className="ctr-small">{copy.common.none}</p> : data.strip.map((s) => (
           <div key={s.assignmentId} className="ctr-match">
@@ -118,7 +117,7 @@ function OverviewTab({ data, copy, locale }: Common & { data: ProjectFinance }) 
             <span className="ctr-small">{s.contractValueMinor !== null ? `${copy.workspace.contractValue}: ` : copy.workspace.noContractValue}</span>
             {s.contractValueMinor !== null ? <MoneyText minor={s.contractValueMinor} locale={locale} /> : null}
             <span className="ctr-small">{copy.workspace.committedToContract}: <MoneyText minor={s.committedMinor} locale={locale} /></span>
-            {s.contractValueMinor ? <i className="fin-bar" style={{ width: "8rem" }} role="img" aria-label={`${copy.workspace.capUsage} ${Math.min(999, Math.round((s.committedMinor * 100) / s.contractValueMinor))}%`}><b className="is-fin" style={{ width: `${Math.min(100, (s.committedMinor * 100) / s.contractValueMinor)}%`, background: s.committedMinor > s.contractValueMinor ? "var(--infra-maroon)" : undefined }} /></i> : null}
+            {s.contractValueMinor ? <i className="fin-bar" style={{ width: "8rem" }} role="img" aria-label={`${copy.workspace.capUsage} ${Math.min(999, Math.round((s.committedMinor * 100) / s.contractValueMinor))}%`}><b className="is-fin" style={{ width: `${Math.min(100, (s.committedMinor * 100) / s.contractValueMinor)}%`, background: s.committedMinor > s.contractValueMinor ? "var(--status-danger-fg)" : undefined }} /></i> : null}
           </div>
         ))}
       </section>
@@ -151,7 +150,7 @@ function BudgetTab({ data, copy, locale, projectId }: Common & { data: ProjectFi
   const unallocated = data.totals.budgetMinor - data.allocations.reduce((s, a) => s + a.amountMinor, 0);
   return (
     <div className="ctr">
-      <section className="sp-surface ctr-panel" aria-label={copy.budget.current}>
+      <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.budget.current}>
         <div className="ctr-bar"><div><p className="ctr-label">{copy.budget.current}</p><p className="fin-kpi-value"><MoneyText minor={data.totals.budgetMinor} locale={locale} /></p></div>
           {data.can.revise ? <button type="button" className="ctr-btn is-primary" disabled={Boolean(pending)} onClick={() => setRevise(true)}>{copy.budget.request}</button> : null}</div>
         <h3>{copy.budget.allocations}</h3>
@@ -171,7 +170,7 @@ function BudgetTab({ data, copy, locale, projectId }: Common & { data: ProjectFi
         )}
       </section>
       {pending ? (
-        <section className="sp-surface ctr-panel" aria-label={copy.budget.pending}>
+        <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.budget.pending}>
           <h3>{copy.budget.pending} #{pending.sequence}</h3>
           <p>{fill(copy.budget.by, { name: pending.requestedBy ?? "" })}: <MoneyText minor={pending.previousTotalMinor} locale={locale} /> → <MoneyText minor={pending.newTotalMinor} locale={locale} /></p>
           {pending.reason ? <p className="ctr-small">{pending.reason}</p> : null}
@@ -183,7 +182,7 @@ function BudgetTab({ data, copy, locale, projectId }: Common & { data: ProjectFi
           </div>
         </section>
       ) : null}
-      <section className="sp-surface ctr-panel" aria-label={copy.budget.history}>
+      <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.budget.history}>
         <h3>{copy.budget.history}</h3>
         {q.isLoading ? <p className="ctr-small">{copy.common.loading}</p> : null}
         {q.data && revs.length === 0 ? <p className="ctr-small">{copy.budget.noHistory}</p> : null}
@@ -208,7 +207,7 @@ function BudgetTab({ data, copy, locale, projectId }: Common & { data: ProjectFi
 
 function ReasonDialogCancel({ copy, onClose, onConfirm, pending }: Common & { onClose: () => void; onConfirm: () => void; pending: boolean }) {
   return (
-    <div role="alertdialog" aria-label={copy.budget.cancel} className="sp-surface ctr-panel">
+    <div role="alertdialog" aria-label={copy.budget.cancel} className="rounded-lg border border-border bg-surface ctr-panel">
       <p>{copy.budget.cancel}?</p>
       <div className="ctr-row"><button type="button" className="ctr-btn" onClick={onClose}>{copy.common.cancel}</button><button type="button" className="ctr-btn is-danger" disabled={pending} onClick={onConfirm}>{pending ? copy.common.working : copy.budget.cancel}</button></div>
     </div>
@@ -224,7 +223,7 @@ function ExpensesTab({ projectId, data, copy, locale }: Common & { projectId: st
   const [add, setAdd] = useState(false);
   const q = useQuery({ queryKey: keys.key("expenses", projectId, status), queryFn: ({ signal }) => fetchExpenses({ projectId, status: status || undefined, limit: 50 }, signal), retry: false });
   return (
-    <section className="sp-surface ctr-panel" aria-label={copy.expenses.title}>
+    <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.expenses.title}>
       <div className="ctr-bar"><h2>{copy.expenses.title}</h2>{data.can.addExpense ? <button type="button" className="ctr-btn is-primary" onClick={() => setAdd(true)}><PlusIcon aria-hidden="true" />{copy.expenses.add}</button> : null}</div>
       <div className="fin-tabs" role="group" aria-label={copy.expenses.filters.status}>
         <button type="button" aria-pressed={status === ""} onClick={() => setStatus("")}>{copy.expenses.tabs.all}</button>
@@ -247,7 +246,7 @@ function PaymentsTab({ projectId, data, copy, locale }: Common & { projectId: st
   const [add, setAdd] = useState(false);
   const q = useQuery({ queryKey: keys.key("payments", projectId, status), queryFn: ({ signal }) => fetchPayments({ projectId, status: status || undefined, limit: 50 }, signal), retry: false });
   return (
-    <section className="sp-surface ctr-panel" aria-label={copy.payments.title}>
+    <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.payments.title}>
       <div className="ctr-bar"><h2>{copy.payments.title}</h2>{data.can.requestPayment ? <button type="button" className="ctr-btn is-primary" onClick={() => setAdd(true)}><PlusIcon aria-hidden="true" />{copy.payments.request}</button> : null}</div>
       <RecordingNote copy={copy} />
       <div className="fin-tabs" role="group" aria-label={copy.payments.filters.status}>
@@ -271,7 +270,7 @@ function LedgerTab({ projectId, copy, locale }: Common & { projectId: string }) 
   const events = q.data?.pages.flatMap((p) => p.events) ?? [];
   const exp = useMutation({ mutationFn: () => downloadCsv("payments", { projectId }), onSuccess: (n) => toast.success(fill(copy.dashboard.exported, { n })), onError: () => toast.error(copy.dashboard.exportFailed) });
   return (
-    <section className="sp-surface ctr-panel" aria-label={copy.ledger.title}>
+    <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.ledger.title}>
       <div className="ctr-bar"><h2>{copy.ledger.title}</h2><button type="button" className="ctr-btn" disabled={exp.isPending} onClick={() => exp.mutate()}><DownloadIcon aria-hidden="true" />{copy.ledger.export}</button></div>
       <p className="ctr-small">{copy.ledger.note}</p>
       <div className="fin-tabs" role="group" aria-label={copy.ledger.filter}>
@@ -283,7 +282,7 @@ function LedgerTab({ projectId, copy, locale }: Common & { projectId: string }) 
       <ol className="fin-timeline">
         {events.map((e) => (
           <li key={e.key}>
-            <span className="ctr-row"><strong>{(copy.ledger.events as Record<string, string>)[e.event] ?? e.event}</strong>{e.number ? <span className="ctr-code">{e.number}</span> : null}<MoneyText minor={e.amountMinor} locale={locale} />{e.reversalOf ? <Chip>{fill(copy.ledger.reversalOf, { number: e.reversalOf })}</Chip> : null}</span>
+            <span className="ctr-row"><strong>{(copy.ledger.events as Record<string, string>)[e.event] ?? e.event}</strong>{e.number ? <span className="font-medium tabular-nums">{e.number}</span> : null}<MoneyText minor={e.amountMinor} locale={locale} />{e.reversalOf ? <Chip>{fill(copy.ledger.reversalOf, { number: e.reversalOf })}</Chip> : null}</span>
             <span className="ctr-small">{formatDateTime(e.at, locale)}</span>
             <span className="fin-led-balance"><span>{copy.ledger.committed}: <MoneyText minor={e.runningCommittedMinor} locale={locale} /></span><span>{copy.ledger.paid}: <MoneyText minor={e.runningPaidMinor} locale={locale} /></span><span>{copy.ledger.spent}: <MoneyText minor={e.runningSpentMinor} locale={locale} /></span></span>
           </li>
@@ -317,16 +316,16 @@ export function ProjectFinanceWorkspace({ projectId }: { projectId: string }) {
   const primary = tab === "payments" && d?.can.requestPayment ? { label: copy.payments.request, run: () => setAddPay(true) } : tab === "expenses" && d?.can.addExpense ? { label: copy.expenses.add, run: () => setAddExp(true) } : tab === "budget" && d?.can.revise ? { label: copy.budget.request, run: () => setRevise(true) } : null;
 
   return (
-    <StaffWorkspaceShell title={d ? `${d.project.code} · ${copy.title}` : copy.title} wide context={<ContextBar crumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/finance" }, { label: d?.project.code ?? "…" }]} />}>
+    <StaffWorkspaceShell title={d ? `${d.project.code} · ${copy.title}` : copy.title} wide breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title, href: "/finance" }, { label: d?.project.code ?? "…" }]}>
       <div className="ctr" style={{ paddingBottom: primary ? "4.5rem" : undefined }}>
         {locale !== "en" ? <p className="ctr-small">{copy.nativeReview}</p> : null}
         <div className="ctr-row"><Link href={`/projects/${projectId}/overview`} className="ctr-small">← {copy.workspace.back}</Link></div>
-        {q.isLoading ? <div className="sp-surface fin-head" aria-busy="true"><span className="ctr-skel" style={{ height: "4rem", width: "100%" }} /></div> : null}
-        {error ? <div role="alert" className="sp-surface ctr-panel"><p className="ctr-error">{error}</p><div><button type="button" className="ctr-btn" onClick={() => void q.refetch()}>{copy.common.retry}</button></div></div> : null}
+        {q.isLoading ? <div className="rounded-lg border border-border bg-surface fin-head" aria-busy="true"><span className="ctr-skel" style={{ height: "4rem", width: "100%" }} /></div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-border bg-surface ctr-panel"><p className="ctr-error">{error}</p><div><button type="button" className="ctr-btn" onClick={() => void q.refetch()}>{copy.common.retry}</button></div></div> : null}
         {d && i ? (
           <>
-            <header className="sp-surface fin-head fin-sticky">
-              <div><p className="ctr-code">{d.project.code}</p><h2 style={{ margin: 0, fontSize: "1.15rem" }}>{d.project.title}</h2></div>
+            <header className="rounded-lg border border-border bg-surface fin-head fin-sticky">
+              <div><p className="font-medium tabular-nums">{d.project.code}</p><h2 style={{ margin: 0, fontSize: "1.15rem" }}>{d.project.title}</h2></div>
               <div className="fin-head-figs">
                 <div className="fin-fig"><span>{copy.kpi.budget}</span><span><MoneyText minor={d.totals.budgetMinor} locale={locale} compact copy={copy} /></span></div>
                 <div className="fin-fig"><span>{copy.kpi.committed}</span><span><MoneyText minor={intelAvailable(i) ? i.committedMinor : null} locale={locale} compact copy={copy} /></span></div>

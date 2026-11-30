@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { failureOf, fetchInspection, saveReport, startInspection, submitInspection } from "@/lib/inspections/api";
 import { getInspectionAiCopy } from "@/lib/inspections/ai/messages";
@@ -163,7 +162,7 @@ export function ReportEditor({ id }: { id: string }) {
 
   if (!d.can.editReport) {
     return (
-      <StaffWorkspaceShell title={copy.report.title} wide context={<ContextBar crumbs={crumbs} />}>
+      <StaffWorkspaceShell title={copy.report.title} wide breadcrumbs={crumbs}>
         <EmptyState title={d.status === "SCHEDULED" ? copy.report.cannotStart : copy.report.readOnly}
           action={d.can.start ? <button type="button" className="ctr-btn is-primary" onClick={() => start.mutate()} disabled={start.isPending}>{copy.my.start}</button> : <Link className="ctr-btn" href={`/inspections/${id}`}>{copy.common.back}</Link>} />
         {error ? <p className="ctr-error" role="alert">{error}</p> : null}
@@ -186,7 +185,7 @@ export function ReportEditor({ id }: { id: string }) {
   const stepLabel = (s: Step) => copy.report.steps[s];
 
   return (
-    <StaffWorkspaceShell title={copy.report.title} description={`${d.inspectionNo ?? ""} · ${d.project?.projectCode ?? ""} ${d.project?.title ?? ""}`} wide context={<ContextBar crumbs={crumbs} />}>
+    <StaffWorkspaceShell title={copy.report.title} description={`${d.inspectionNo ?? ""} · ${d.project?.projectCode ?? ""} ${d.project?.title ?? ""}`} wide breadcrumbs={crumbs}>
       <div className="ins">
         {!online ? <p className="ins-offline" role="status"><CloudOffIcon aria-hidden="true" style={{ width: 14, height: 14, display: "inline" }} /> {copy.my.offlineBanner}</p> : null}
         {lastDecision ? (

@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { ScheduleDialog } from "@/components/inspections/inspection-dialogs";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { fetchAsset, fetchTimeline } from "@/lib/assets/api";
 import { getAssetCopy, type Copy } from "@/lib/assets/messages";
 import { useAssetKeys } from "@/lib/assets/session";
@@ -43,10 +43,10 @@ function ConditionChart({ asset, copy, locale }: Common & { asset: AssetDetail }
   const marks = asset.maintenance.filter((m) => m.completedDate && +new Date(m.completedDate) >= t0 && +new Date(m.completedDate) <= t1);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={copy.conditionPanel.chartTitle} style={{ width: "100%", height: "auto" }}>
-      {COND_ORDER.map((c) => <g key={c}><line x1={L} x2={W - R} y1={y(c)} y2={y(c)} stroke="#e5eaf1" /><text x={L - 6} y={y(c) + 3} textAnchor="end" fontSize="9" fill="currentColor">{copy.condition[c]}</text></g>)}
-      {marks.map((m) => <line key={m.id} x1={x(+new Date(m.completedDate!))} x2={x(+new Date(m.completedDate!))} y1={T} y2={H - B} stroke="#1f7a4c" strokeDasharray="3 3"><title>{copy.conditionPanel.maintenanceMarker}: {m.title}</title></line>)}
+      {COND_ORDER.map((c) => <g key={c}><line x1={L} x2={W - R} y1={y(c)} y2={y(c)} stroke="var(--border)" /><text x={L - 6} y={y(c) + 3} textAnchor="end" fontSize="9" fill="currentColor">{copy.condition[c]}</text></g>)}
+      {marks.map((m) => <line key={m.id} x1={x(+new Date(m.completedDate!))} x2={x(+new Date(m.completedDate!))} y1={T} y2={H - B} stroke="var(--status-success-fg)" strokeDasharray="3 3"><title>{copy.conditionPanel.maintenanceMarker}: {m.title}</title></line>)}
       <path d={path} fill="none" stroke="var(--infra-text)" strokeWidth="2" />
-      {pts.map((p) => <circle key={p.id} cx={x(+new Date(p.assessedAt))} cy={y(p.condition)} r="4" fill={p.basis === "INSPECTION_VERIFIED" ? "var(--infra-text)" : "#fff"} stroke="var(--infra-text)" strokeWidth="2"><title>{fmtDate(p.assessedAt, locale)}: {copy.condition[p.condition]} · {copy.basisShort[p.basis]}</title></circle>)}
+      {pts.map((p) => <circle key={p.id} cx={x(+new Date(p.assessedAt))} cy={y(p.condition)} r="4" fill={p.basis === "INSPECTION_VERIFIED" ? "var(--infra-text)" : "var(--surface)"} stroke="var(--infra-text)" strokeWidth="2"><title>{fmtDate(p.assessedAt, locale)}: {copy.condition[p.condition]} · {copy.basisShort[p.basis]}</title></circle>)}
       <text x={L} y={H - 6} fontSize="9" fill="currentColor">{fmtDate(pts[0]!.assessedAt, locale)}</text>
       <text x={W - R} y={H - 6} fontSize="9" textAnchor="end" fill="currentColor">{fmtDate(pts[pts.length - 1]!.assessedAt, locale)}</text>
     </svg>
@@ -182,7 +182,7 @@ export function AssetPassport({ id }: { id: string }) {
 
   return (
     <StaffWorkspaceShell title={a?.name ?? ps.title} description={a ? `${a.assetNo ?? "—"} · ${copy.assetType[a.assetType]}` : ps.title} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.assets, href: "/assets" }, { label: a?.assetNo ?? ps.title }]} scope={copy.dashboard.scope} asOf={null} actions={a ? (
+      breadcrumbs={[{ label: copy.nav.assets, href: "/assets" }, { label: a?.assetNo ?? ps.title }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />} actions={a ? (
         <div className="ctr-row ast-noprint">
           {a.can.recordAssessment && !dead ? <button type="button" className="ctr-btn is-primary" onClick={() => setDialog("assessment")}><ClipboardCheckIcon aria-hidden="true" />{ps.actions.recordAssessment}</button> : null}
           {a.can.requestMaintenance && !dead ? <button type="button" className="ctr-btn" onClick={() => setDialog("maintenance")}><WrenchIcon aria-hidden="true" />{ps.actions.requestMaintenance}</button> : null}
@@ -192,7 +192,7 @@ export function AssetPassport({ id }: { id: string }) {
           {a.can.update ? <button type="button" className="ctr-btn" onClick={() => setDialog("edit")}><PencilIcon aria-hidden="true" />{ps.actions.edit}</button> : null}
           {a.can.update ? <button type="button" className="ctr-btn" onClick={() => setDialog("status")}>{ps.actions.changeStatus}</button> : null}
         </div>
-      ) : null} />}>
+      ) : null}>
       <div className="ins ast ast-print">
         {q.isPending ? <Skeletons /> : q.isError ? <ErrorState error={q.error} copy={copy} onRetry={() => void q.refetch()} /> : a ? (
           <>

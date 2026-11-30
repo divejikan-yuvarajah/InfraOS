@@ -93,7 +93,7 @@ function ProviderNoticeBody({
             alignItems: "flex-start",
             padding: "0.6rem 0.7rem",
             borderRadius: "8px",
-            border: "1px solid var(--border, #d4d4d8)",
+            border: "1px solid var(--border)",
             cursor: "pointer",
           }}
         >

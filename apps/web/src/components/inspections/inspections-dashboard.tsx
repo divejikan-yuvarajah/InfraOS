@@ -8,12 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import {
-  CommandHeader,
-  DashboardCanvas,
-  DashboardKpiCard,
-  DashboardKpiGrid,
-} from "@/components/common/civic-atlas-primitives";
+import { KpiAction, KpiGroup } from "@/components/common/kpi-action";
+import { StatusBadge as ScopeBadge } from "@/components/common/status-badge";
 import { fetchCalendar, fetchInspections, fetchSummary, startInspection } from "@/lib/inspections/api";
 import { addDays, dayKey, isoToColomboParts, windowFor, type CalendarView } from "@/lib/inspections/calendar-math";
 import { activeFilterCount, DEFAULT_FILTERS, parseFilters, toApiQuery, toParams, type ListFilters } from "@/lib/inspections/list-query";
@@ -105,7 +101,7 @@ function Insights({ summary, copy, locale }: Common & { summary: Summary }) {
       <h2 className="ins-h">{copy.overview.insights}</h2>
       <div className="ctr-grid2">
         <div><strong>{copy.overview.turnaround}</strong><p className="ins-muted">{summary.turnaround.enough && summary.turnaround.medianHours !== null ? fill(copy.overview.turnaroundValue, { h: summary.turnaround.medianHours, n: summary.turnaround.sample }) : fill(copy.overview.notEnough, { n: summary.turnaround.sample })}</p></div>
-        <div><strong>{copy.overview.outcomes}</strong>{total ? <div className="ins-gauge">{bar(copy.overview.outcomeApproved, o.APPROVED ?? 0, "var(--infra-green)")}{bar(copy.overview.outcomeRevision, o.REVISION_REQUESTED ?? 0, "var(--infra-orange)")}{bar(copy.overview.outcomeRejected, o.REJECTED ?? 0, "var(--infra-maroon)")}</div> : <p className="ins-muted">{copy.overview.outcomesEmpty}</p>}</div>
+        <div><strong>{copy.overview.outcomes}</strong>{total ? <div className="ins-gauge">{bar(copy.overview.outcomeApproved, o.APPROVED ?? 0, "var(--infra-green)")}{bar(copy.overview.outcomeRevision, o.REVISION_REQUESTED ?? 0, "var(--infra-orange)")}{bar(copy.overview.outcomeRejected, o.REJECTED ?? 0, "var(--status-danger-fg)")}</div> : <p className="ins-muted">{copy.overview.outcomesEmpty}</p>}</div>
       </div>
       <div><strong>{copy.overview.gaps}</strong><p className="ins-muted">{copy.overview.gapsHint}</p>
         {summary.verificationGaps.length ? summary.verificationGaps.map((g) => (
@@ -197,98 +193,88 @@ export function InspectionsDashboard() {
   };
 
   return (
-    <StaffWorkspaceShell title={copy.overview.title} description={copy.overview.description} wide hidePageHeader>
-      <DashboardCanvas>
-        <CommandHeader
-          eyebrow="FIELD INSPECTIONS COMMAND"
-          title={copy.overview.title}
-          subtitle={copy.overview.description}
-          scopeLabel={copy.overview.scope}
-          sourceKind="live"
-          secondaryActions={
-            <>
-              <button type="button" className="cac-header-btn" onClick={() => { void refresh(); }}>
-                <RefreshCwIcon aria-hidden="true" />
+    <StaffWorkspaceShell
+      title={copy.overview.title}
+      subtitle={copy.overview.description}
+      wide
+      context={<ScopeBadge variant="neutral" size="sm" label={copy.overview.scope} />}
+      actions={
+        <>
+          <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" onClick={() => { void refresh(); }}>
+                <RefreshCwIcon className="size-4" aria-hidden="true" />
                 <span>{copy.common.refresh}</span>
               </button>
               {inspector ? (
-                <Link className="cac-header-btn" href="/inspections/my">
+                <Link className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" href="/inspections/my">
                   {copy.nav.my}
                 </Link>
               ) : null}
-            </>
-          }
-          primaryAction={
-            canAssign ? (
-              <button type="button" className="cac-header-btn-primary" onClick={() => openSchedule()}>
-                <PlusIcon aria-hidden="true" />
+          {canAssign ? (
+              <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90" onClick={() => openSchedule()}>
+                <PlusIcon className="size-4" aria-hidden="true" />
                 <span>{copy.overview.schedule}</span>
               </button>
-            ) : undefined
-          }
-        />
+            ) : undefined}
+        </>
+      }
+    >
+      <div>
 
       <div className="ins">
-        <DashboardKpiGrid columns={6} label={copy.kpi.hint}>
-          <DashboardKpiCard
+        <KpiGroup columns={6} label={copy.kpi.hint}>
+          <KpiAction
             label={copy.kpi.upcoming7d}
             value={c?.upcoming7d ?? "—"}
             hint={copy.kpi.hint}
-            tone="brand"
             loading={summary.isPending}
             onClick={() => kpiClick({ status: ["SCHEDULED"], dateFrom: today, dateTo: dayKey(addDays(new Date(), 7)) })}
             ariaLabel={`${copy.kpi.upcoming7d}: ${c?.upcoming7d ?? "—"}. ${copy.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.kpi.inProgress}
             value={c?.inProgress ?? "—"}
             hint={copy.kpi.hint}
-            tone="neutral"
             loading={summary.isPending}
             active={filters.status.join() === "IN_PROGRESS"}
             onClick={() => kpiClick({ status: ["IN_PROGRESS"] })}
             ariaLabel={`${copy.kpi.inProgress}: ${c?.inProgress ?? "—"}. ${copy.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.kpi.awaitingReview}
             value={c?.awaitingReview ?? "—"}
             hint={copy.kpi.hint}
-            tone="warning"
             loading={summary.isPending}
             active={view === "review"}
             onClick={() => router.replace("/inspections?view=review", { scroll: false })}
             ariaLabel={`${copy.kpi.awaitingReview}: ${c?.awaitingReview ?? "—"}. ${copy.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.kpi.revisionRequired}
             value={c?.revisionRequired ?? "—"}
             hint={copy.kpi.hint}
-            tone={(c?.revisionRequired ?? 0) > 0 ? "warning" : "neutral"}
             loading={summary.isPending}
             active={filters.status.join() === "REQUIRES_REVIEW"}
             onClick={() => kpiClick({ status: ["REQUIRES_REVIEW"] })}
             ariaLabel={`${copy.kpi.revisionRequired}: ${c?.revisionRequired ?? "—"}. ${copy.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.kpi.overdue}
             value={c?.overdue ?? "—"}
             hint={copy.kpi.hint}
-            tone={(c?.overdue ?? 0) > 0 ? "critical" : "success"}
             loading={summary.isPending}
             active={filters.overdue}
             onClick={() => kpiClick({ overdue: true })}
             ariaLabel={`${copy.kpi.overdue}: ${c?.overdue ?? "—"}. ${copy.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.kpi.verified30d}
             value={c?.verified30d ?? "—"}
             hint={copy.kpi.hint}
-            tone="success"
             loading={summary.isPending}
             onClick={() => kpiClick({ status: ["VERIFIED"], dateFrom: dayKey(addDays(new Date(), -30)) })}
             ariaLabel={`${copy.kpi.verified30d}: ${c?.verified30d ?? "—"}. ${copy.kpi.hint}`}
           />
-        </DashboardKpiGrid>
+        </KpiGroup>
 
         <section className="ins-panel" aria-label={copy.overview.needsAction}>
           <h2 className="ins-h">{copy.overview.needsAction}</h2>
@@ -360,7 +346,7 @@ export function InspectionsDashboard() {
         {summary.data && !inspector ? <Insights summary={summary.data} copy={copy} locale={locale} /> : null}
         <p className="ins-muted">{copy.common.syntheticNote}</p>
       </div>
-      </DashboardCanvas>
+      </div>
 
       <ScheduleDialog open={scheduleOpen} onOpenChange={setScheduleOpen} copy={copy} locale={locale} initial={initial} />
       <RescheduleDialog row={rs} onClose={() => setRs(null)} copy={copy} locale={locale} />

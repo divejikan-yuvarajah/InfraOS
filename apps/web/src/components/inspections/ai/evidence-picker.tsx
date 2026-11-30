@@ -77,7 +77,7 @@ export function EvidencePicker({
               <div className="ctr-row" style={{ justifyContent: "space-between", marginTop: "0.35rem", fontSize: "0.78rem" }}>
                 <span style={{ fontWeight: 600 }}>{fill(aiCopy.results.photoLabel, { n: idx + 1 })}</span>
                 {isSelected ? (
-                  <CheckIcon aria-hidden="true" style={{ width: "0.9rem", height: "0.9rem", color: "var(--accent, #1d4ed8)" }} />
+                  <CheckIcon aria-hidden="true" style={{ width: "0.9rem", height: "0.9rem", color: "var(--primary)" }} />
                 ) : null}
               </div>
               <div className="ctr-row" style={{ gap: "0.25rem", marginTop: "0.25rem", flexWrap: "wrap", fontSize: "0.72rem" }}>

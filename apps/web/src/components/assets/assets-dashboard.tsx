@@ -8,12 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import {
-  CommandHeader,
-  DashboardCanvas,
-  DashboardKpiCard,
-  DashboardKpiGrid,
-} from "@/components/common/civic-atlas-primitives";
+import { KpiAction, KpiGroup } from "@/components/common/kpi-action";
+import { StatusBadge } from "@/components/common/status-badge";
 import { downloadAssetsCsv, fetchAssets, fetchAssetSummary } from "@/lib/assets/api";
 import { getAssetCopy, type Copy } from "@/lib/assets/messages";
 import { hintConvert, useAssetKeys } from "@/lib/assets/session";
@@ -93,7 +89,7 @@ function AssetTable({ rows, copy, locale }: Common & { rows: AssetRow[] }) {
 function Insight({ summary, copy, locale }: Common & { summary: AssetSummary }) {
   const h = summary.health;
   const ch = copy.dashboard.charts;
-  const bandRows = !("restricted" in h) ? (["GOOD", "WATCH", "POOR", "CRITICAL"] as const).map((b) => ({ label: copy.band[b], n: h.distribution[b] ?? 0, color: b === "GOOD" ? "#1f7a4c" : b === "WATCH" ? "#e08a1e" : b === "POOR" ? "#b8482f" : "#7a1f2b" })) : [];
+  const bandRows = !("restricted" in h) ? (["GOOD", "WATCH", "POOR", "CRITICAL"] as const).map((b) => ({ label: copy.band[b], n: h.distribution[b] ?? 0, color: b === "GOOD" ? "var(--status-success-fg)" : b === "WATCH" ? "var(--status-warning-fg)" : b === "POOR" ? "var(--status-danger-border)" : "var(--status-danger-fg)" })) : [];
   const maxW = Math.max(1, ...summary.workload.flatMap((w) => [w.planned, w.completed]));
   return (
     <section className="ast-three" aria-label={copy.dashboard.title}>
@@ -157,96 +153,86 @@ export function AssetsDashboard() {
   const k = copy.dashboard.kpi;
 
   return (
-    <StaffWorkspaceShell title={copy.dashboard.title} description={copy.dashboard.description} wide hidePageHeader>
-      <DashboardCanvas>
-        <CommandHeader
-          eyebrow="ASSET LIFECYCLE COMMAND"
-          title={copy.dashboard.title}
-          subtitle={copy.dashboard.description}
-          scopeLabel={copy.dashboard.scope}
-          sourceKind="live"
-          secondaryActions={
-            <>
-              <button type="button" className="cac-header-btn" onClick={() => { void summary.refetch(); void list.refetch(); }}>
-                <RefreshCwIcon aria-hidden="true" />
+    <StaffWorkspaceShell
+      title={copy.dashboard.title}
+      subtitle={copy.dashboard.description}
+      wide
+      context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />}
+      actions={
+        <>
+          <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" onClick={() => { void summary.refetch(); void list.refetch(); }}>
+                <RefreshCwIcon className="size-4" aria-hidden="true" />
                 <span>{copy.common.refresh}</span>
               </button>
-              <button type="button" className="cac-header-btn" disabled={exportCsv.isPending || !total} onClick={() => exportCsv.mutate()}>
-                <DownloadIcon aria-hidden="true" />
+              <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" disabled={exportCsv.isPending || !total} onClick={() => exportCsv.mutate()}>
+                <DownloadIcon className="size-4" aria-hidden="true" />
                 <span>{copy.dashboard.export}</span>
               </button>
-            </>
-          }
-          primaryAction={
-            canConvert ? (
-              <Link className="cac-header-btn-primary" href="/assets/convert">
-                <PlusIcon aria-hidden="true" />
+          {canConvert ? (
+              <Link className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90" href="/assets/convert">
+                <PlusIcon className="size-4" aria-hidden="true" />
                 <span>{copy.dashboard.convert}</span>
               </Link>
-            ) : undefined
-          }
-        />
+            ) : undefined}
+        </>
+      }
+    >
+      <div>
 
       <div className="ins ast">
-        <DashboardKpiGrid columns={s && s.pendingConversions !== null ? 6 : 5} label={k.hint}>
-          <DashboardKpiCard
+        <KpiGroup columns={s && s.pendingConversions !== null ? 6 : 5} label={k.hint}>
+          <KpiAction
             label={k.total}
             value={s?.total ?? "—"}
             hint={k.hint}
-            tone="brand"
             loading={summary.isPending}
             active={!filters.attention && !filters.condition && !filters.assetType}
             onClick={() => go(DEFAULT_ASSET_FILTERS)}
             ariaLabel={`${k.total}: ${s?.total ?? "—"}. ${k.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={k.attention}
             value={s?.attention ?? "—"}
             hint={k.hint}
-            tone={(s?.attention ?? 0) > 0 ? "warning" : "neutral"}
             loading={summary.isPending}
             active={filters.attention}
             onClick={() => go({ ...DEFAULT_ASSET_FILTERS, attention: true })}
             ariaLabel={`${k.attention}: ${s?.attention ?? "—"}. ${k.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={k.assessments}
             value={s ? s.assessments.overdue + s.assessments.dueSoon : "—"}
             hint={k.hint}
-            tone={s && s.assessments.overdue > 0 ? "critical" : "warning"}
             loading={summary.isPending}
             onClick={() => go({ ...DEFAULT_ASSET_FILTERS, attention: true })}
             ariaLabel={`${k.assessments}: ${s ? s.assessments.overdue + s.assessments.dueSoon : "—"}. ${k.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={k.overdueMaintenance}
             value={s?.maintenance.overdue ?? "—"}
             hint={k.hint}
-            tone={(s?.maintenance.overdue ?? 0) > 0 ? "critical" : "success"}
             loading={summary.isPending}
             href="/maintenance?overdue=true"
             ariaLabel={`${k.overdueMaintenance}: ${s?.maintenance.overdue ?? "—"}. ${k.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={k.openRequests}
             value={s?.maintenance.openRequests ?? "—"}
             hint={k.hint}
-            tone="neutral"
             loading={summary.isPending}
             href="/maintenance?status=REQUESTED"
             ariaLabel={`${k.openRequests}: ${s?.maintenance.openRequests ?? "—"}. ${k.hint}`}
           />
           {s && s.pendingConversions !== null ? (
-            <DashboardKpiCard
+            <KpiAction
               label={k.pendingConversions}
               value={s.pendingConversions}
               hint={k.hint}
-              tone="brand"
               href="/assets/conversions"
               ariaLabel={`${k.pendingConversions}: ${s.pendingConversions}. ${k.hint}`}
             />
           ) : null}
-        </DashboardKpiGrid>
+        </KpiGroup>
 
         {summary.isPending ? <Skeletons n={1} /> : summary.isError ? <ErrorState error={summary.error} copy={copy} onRetry={() => void summary.refetch()} /> : <Insight summary={summary.data} copy={copy} locale={locale} />}
 
@@ -300,7 +286,7 @@ export function AssetsDashboard() {
         )}
         <p className="ins-muted">{copy.common.syntheticNote}</p>
       </div>
-      </DashboardCanvas>
+      </div>
     </StaffWorkspaceShell>
   );
 }

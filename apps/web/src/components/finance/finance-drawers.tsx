@@ -36,11 +36,11 @@ export function PaymentsTable({ rows, copy, locale, onOpen, showProject, flashId
           {rows.map((p) => (
             <tr key={p.id} className={flashId === p.id ? "is-flash" : undefined}>
               <td><button type="button" className="fin-row-btn" onClick={() => onOpen(p.id)}>{p.paymentNo ?? copy.common.unknown}</button></td>
-              {showProject ? <td><Link href={`/projects/${p.projectId}/finance`} className="ctr-code">{p.project.code}</Link></td> : null}
+              {showProject ? <td><Link href={`/projects/${p.projectId}/finance`} className="font-medium tabular-nums">{p.project.code}</Link></td> : null}
               <td>{p.contractor?.name ?? "—"}</td><td>{copy.paymentType[p.paymentType]}</td>
               <td className="fin-right"><MoneyText minor={p.amountMinor} locale={locale} /></td>
               <td><div style={{ display: "grid", gap: "0.3rem" }}><PaymentChip status={p.status} copy={copy} /><PaymentStepper status={p.status} copy={copy} compact /></div></td>
-              <td className="ctr-code">{p.invoiceReference ?? "—"}</td><td>{formatDate(p.date, locale)}</td>
+              <td className="font-medium tabular-nums">{p.invoiceReference ?? "—"}</td><td>{formatDate(p.date, locale)}</td>
             </tr>
           ))}
         </tbody>
@@ -63,10 +63,10 @@ export function ExpensesTable({ rows, copy, locale, onOpen, showProject }: Commo
           {rows.map((e) => (
             <tr key={e.id}>
               <td><button type="button" className="fin-row-btn" onClick={() => onOpen(e.id)}>{e.expenseNo}</button></td>
-              {showProject ? <td><Link href={`/projects/${e.projectId}/finance`} className="ctr-code">{e.project.code}</Link></td> : null}
+              {showProject ? <td><Link href={`/projects/${e.projectId}/finance`} className="font-medium tabular-nums">{e.project.code}</Link></td> : null}
               <td className="ctr-wrap">{e.description}</td><td>{copy.category[e.category]}</td>
               <td className="fin-right"><MoneyText minor={e.amountMinor} locale={locale} /></td><td><ExpenseChip status={e.status} copy={copy} /></td>
-              <td className="ctr-code">{e.supportingRef}</td><td>{formatDate(e.expenseDate, locale)}</td>
+              <td className="font-medium tabular-nums">{e.supportingRef}</td><td>{formatDate(e.expenseDate, locale)}</td>
             </tr>
           ))}
         </tbody>
@@ -101,10 +101,10 @@ export function PaymentDrawer({ id, onClose, copy, locale }: Common & { id: stri
                 <dt>{copy.payments.project}</dt><dd><Link href={`/projects/${p.projectId}/finance`}>{p.project.code} {p.project.title}</Link></dd>
                 <dt>{copy.payments.contractor}</dt><dd>{p.contractor ? <Link href={`/contractors/${p.contractor.id}`}>{p.contractor.name}</Link> : "—"}</dd>
                 <dt>{copy.payments.type}</dt><dd>{copy.paymentType[p.paymentType]}</dd>
-                <dt>{copy.payments.invoice}</dt><dd className="ctr-code">{p.invoiceReference ?? copy.common.notProvided}</dd>
+                <dt>{copy.payments.invoice}</dt><dd className="font-medium tabular-nums">{p.invoiceReference ?? copy.common.notProvided}</dd>
                 <dt>{copy.payments.date}</dt><dd>{formatDate(p.date, locale)}</dd>
                 {p.description ? <><dt>{copy.payments.description}</dt><dd>{p.description}</dd></> : null}
-                {p.paymentReference ? <><dt>{copy.payments.paymentRef}</dt><dd className="ctr-code">{p.paymentReference}</dd></> : null}
+                {p.paymentReference ? <><dt>{copy.payments.paymentRef}</dt><dd className="font-medium tabular-nums">{p.paymentReference}</dd></> : null}
                 {p.paidAt ? <><dt>{copy.payments.paidOn}</dt><dd>{formatDate(p.paidAt, locale)}</dd></> : null}
                 {p.decisionNote ? <><dt>{copy.payments.decision}</dt><dd>{p.decisionNote}</dd></> : null}
                 {p.cancelReason ? <><dt>{copy.payments.cancel}</dt><dd>{p.cancelReason}</dd></> : null}
@@ -116,7 +116,7 @@ export function PaymentDrawer({ id, onClose, copy, locale }: Common & { id: stri
                   {p.contractCap.contractValueMinor === null ? <p className="ctr-small">{copy.workspace.noContractValue}</p> : (
                     <>
                       <div className="fin-bar" role="img" aria-label={fill(copy.payments.capUsed, { used: formatLkr(p.contractCap.cumulativeMinor, locale), cap: formatLkr(p.contractCap.contractValueMinor, locale) })}>
-                        <b className={p.contractCap.cumulativeMinor > p.contractCap.contractValueMinor ? "is-spent is-over" : "is-fin"} style={{ width: `${Math.min(100, Number((BigInt(p.contractCap.cumulativeMinor) * BigInt(100)) / BigInt(p.contractCap.contractValueMinor)))}%`, background: p.contractCap.cumulativeMinor > p.contractCap.contractValueMinor ? "var(--infra-maroon)" : undefined }} />
+                        <b className={p.contractCap.cumulativeMinor > p.contractCap.contractValueMinor ? "is-spent is-over" : "is-fin"} style={{ width: `${Math.min(100, Number((BigInt(p.contractCap.cumulativeMinor) * BigInt(100)) / BigInt(p.contractCap.contractValueMinor)))}%`, background: p.contractCap.cumulativeMinor > p.contractCap.contractValueMinor ? "var(--status-danger-fg)" : undefined }} />
                       </div>
                       <p className="ctr-small">{fill(copy.payments.capUsed, { used: formatLkr(p.contractCap.cumulativeMinor, locale), cap: formatLkr(p.contractCap.contractValueMinor, locale) })}</p>
                     </>
@@ -190,7 +190,7 @@ export function ExpenseDrawer({ id, onClose, copy, locale }: Common & { id: stri
                 <dt>{copy.expenses.description}</dt><dd>{e.description}</dd>
                 <dt>{copy.expenses.date}</dt><dd>{formatDate(e.expenseDate, locale)}</dd>
                 <dt>{copy.expenses.supplier}</dt><dd>{e.supplierName ?? copy.common.notProvided}</dd>
-                <dt>{copy.expenses.supportingRef}</dt><dd className="ctr-code">{e.supportingRef}</dd>
+                <dt>{copy.expenses.supportingRef}</dt><dd className="font-medium tabular-nums">{e.supportingRef}</dd>
                 {e.contractor ? <><dt>{copy.expenses.contractor}</dt><dd><Link href={`/contractors/${e.contractor.id}`}>{e.contractor.name ?? ""}</Link></dd></> : null}
                 <dt>{copy.expenses.createdBy}</dt><dd>{e.createdBy ?? "—"}</dd>
                 {e.verifiedBy ? <><dt>{copy.expenses.verifiedBy}</dt><dd>{e.verifiedBy} · {formatDate(e.verifiedAt, locale)}</dd></> : null}

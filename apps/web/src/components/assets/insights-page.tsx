@@ -5,8 +5,8 @@ import { InfoIcon, RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { fetchInsights } from "@/lib/assets/api";
 import { getAssetCopy, type Copy } from "@/lib/assets/messages";
 import { useAssetKeys } from "@/lib/assets/session";
@@ -102,7 +102,7 @@ export function InsightsPage() {
 
   return (
     <StaffWorkspaceShell title={i.title} description={i.description} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.insights }]} scope={copy.dashboard.scope} asOf={null} actions={<button type="button" className="ctr-btn" onClick={() => void q.refetch()}><RefreshCwIcon aria-hidden="true" />{copy.common.refresh}</button>} />}>
+      breadcrumbs={[{ label: copy.nav.insights }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />} actions={<button type="button" className="ctr-btn" onClick={() => void q.refetch()}><RefreshCwIcon aria-hidden="true" />{copy.common.refresh}</button>}>
       <div className="ins ast">
         <p className="ast-flag" data-sev="INFO" role="note"><InfoIcon aria-hidden="true" /><span>{i.banner}</span></p>
         <div className="ins-bar">

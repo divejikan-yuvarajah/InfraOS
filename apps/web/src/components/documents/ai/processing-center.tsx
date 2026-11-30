@@ -7,8 +7,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AI_JOB_STATUSES, AI_JOB_TRIGGERS } from "@infraos/shared-types";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { bulkReprocess, cancelDocumentAi, fetchAiStatus, fetchJobs, fetchProcessingSummary, reindex, reprocessDocument, runDiagnostic } from "@/lib/documents/ai/api";
 import { getAiCopy, type AiCopy } from "@/lib/documents/ai/messages";
 import type { AiStatus, JobRow } from "@/lib/documents/ai/types";
@@ -225,7 +225,7 @@ export function ProcessingCenter() {
 
   return (
     <StaffWorkspaceShell title={a.center.title} description={a.center.subtitle} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.title, href: "/documents" }, { label: a.center.title }]} scope={a.center.scope} asOf={null} />}>
+      breadcrumbs={[{ label: copy.nav.title, href: "/documents" }, { label: a.center.title }]} context={<StatusBadge variant="neutral" size="sm" label={a.center.scope} />}>
       <div className="ins dt">
         {!allowed ? <EmptyState title={copy.common.forbiddenTitle} body={copy.common.forbiddenBody} /> : (
           <>

@@ -7,8 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { approveConversion, fetchConvertibleProjects, previewConversion, requestConversion } from "@/lib/assets/api";
 import { getAssetCopy, type Copy } from "@/lib/assets/messages";
 import { useAssetKeys } from "@/lib/assets/session";
@@ -111,7 +111,7 @@ export function ConvertWizard() {
 
   return (
     <StaffWorkspaceShell title={w.title} description={w.description} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.assets, href: "/assets" }, { label: copy.nav.convert }]} scope={copy.dashboard.scope} asOf={null} />}>
+      breadcrumbs={[{ label: copy.nav.assets, href: "/assets" }, { label: copy.nav.convert }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />}>
       <div className="ins ast">
         <ol className="ast-steps" aria-label={w.title}>{STEPS.map((s, i) => <li key={s} aria-current={i === idx ? "step" : undefined}>{w.steps[s]}</li>)}</ol>
 

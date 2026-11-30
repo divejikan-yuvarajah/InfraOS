@@ -51,7 +51,7 @@ export function AiStatusChip({ ai, docId }: { ai: DocItem["ai"]; copy?: Copy; do
   const [locale] = useWorkspaceLocale();
   return <AiChip ai={ai} aiCopy={getAiCopy(locale)} locale={locale} {...(docId ? { docId } : {})} />;
 }
-export const VersionBadge = ({ n }: { n: number | null }) => <span className="dt-ver">v{n ?? 1}</span>;
+export const VersionBadge = ({ n }: { n: number | null }) => <span className="dt-ver">{n === null ? "—" : `v${n}`}</span>;
 
 const FAMILY_ICON: Record<FileFamily, LucideIcon> = { pdf: FileTextIcon, docx: FileTextIcon, xlsx: FileSpreadsheetIcon, csv: FileSpreadsheetIcon, txt: FileTextIcon, image: ImageIcon, other: FileIcon };
 export function FileTypeIcon({ mime, name, large }: { mime: string | null; name?: string; large?: boolean }) {

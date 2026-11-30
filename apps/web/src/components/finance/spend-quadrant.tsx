@@ -22,11 +22,11 @@ export function SpendQuadrant({ rows, copy, onSelect, selectedId }: { rows: Port
   const refs = new Map<string, SVGGElement | null>();
   if (points.length === 0) return <p className="ctr-small" role="status">{copy.dashboard.quadrant.empty}</p>;
   const move = (index: number, dir: 1 | -1) => { const next = points[(index + dir + points.length) % points.length]!; refs.get(next.id)?.focus(); };
-  const color = (p: QuadrantPoint) => (p.severity === "HIGH" ? "var(--infra-maroon)" : p.severity === "MEDIUM" ? "var(--infra-yellow-text)" : "var(--infra-text)");
+  const color = (p: QuadrantPoint) => (p.severity === "HIGH" ? "var(--status-danger-fg)" : p.severity === "MEDIUM" ? "var(--status-warning-fg)" : "var(--text)");
   return (
     <div>
       <svg className="fin-quadrant" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={copy.dashboard.quadrant.title}>
-        <polygon points={`${px(0)},${py(10)} ${px(90)},${py(100)} ${px(0)},${py(100)}`} fill="var(--infra-maroon)" opacity="0.07"><title>{copy.dashboard.quadrant.ahead}</title></polygon>
+        <polygon points={`${px(0)},${py(10)} ${px(90)},${py(100)} ${px(0)},${py(100)}`} fill="var(--status-danger-fg)" opacity="0.07"><title>{copy.dashboard.quadrant.ahead}</title></polygon>
         <line x1={px(0)} y1={py(0)} x2={px(100)} y2={py(100)} stroke="currentColor" strokeDasharray="5 4" opacity="0.45"><title>{copy.dashboard.quadrant.parity}</title></line>
         {[0, 25, 50, 75, 100].map((t) => (
           <g key={t}><line x1={px(t)} y1={py(0)} x2={px(t)} y2={py(0) + 4} stroke="currentColor" opacity="0.4" /><text x={px(t)} y={py(0) + 15} textAnchor="middle">{t}%</text><text x={L - 6} y={py(t) + 3} textAnchor="end">{t}%</text></g>
@@ -44,8 +44,8 @@ export function SpendQuadrant({ rows, copy, onSelect, selectedId }: { rows: Port
                 else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); move(i, -1); }
                 else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(p.id); }
               }}>
-              <circle className="ring" cx={px(p.x)} cy={py(p.y)} r="11" fill="transparent" stroke={selectedId === p.id ? "var(--infra-orange-text)" : "transparent"} strokeWidth="2.5" />
-              <circle cx={px(p.x)} cy={py(p.y)} r="6.5" fill={p.basis === "VERIFIED_INSPECTION" ? color(p) : "#fff"} stroke={color(p)} strokeWidth="2.5" />
+              <circle className="ring" cx={px(p.x)} cy={py(p.y)} r="11" fill="transparent" stroke={selectedId === p.id ? "var(--primary)" : "transparent"} strokeWidth="2.5" />
+              <circle cx={px(p.x)} cy={py(p.y)} r="6.5" fill={p.basis === "VERIFIED_INSPECTION" ? color(p) : "var(--surface)"} stroke={color(p)} strokeWidth="2.5" />
               <title>{label}</title>
             </g>
           );
