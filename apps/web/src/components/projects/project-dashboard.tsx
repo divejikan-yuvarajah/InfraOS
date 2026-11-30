@@ -7,14 +7,18 @@ import { useQuery } from "@tanstack/react-query";
 import { HonestyChip } from "@/components/site-plan/site-plan";
 import { ROLE_LABELS, initialsOf } from "@/components/auth/workspace-nav";
 import { PerspectiveSwitcher } from "@/components/dashboard/perspective-switcher";
+import { AgencyDashboard } from "@/components/dashboard/agency/agency-dashboard";
+import { ContractorDashboard } from "@/components/dashboard/contractor/contractor-dashboard";
+import { GovDashboard } from "@/components/dashboard/gov/gov-dashboard";
+import { InspectorDashboard } from "@/components/dashboard/inspector/inspector-dashboard";
 import { PmDashboardContainer } from "@/components/dashboard/pm/pm-dashboard-container";
+import { SuperDashboard } from "@/components/dashboard/super/super-dashboard";
 import { getAuthEpoch, getMemoryAccessToken, getMemorySession, subscribeAuth } from "@/lib/auth/state";
 import type { AuthLocale } from "@/lib/auth/types";
 import { fetchProjects } from "@/lib/projects/api";
 import { fetchProjectDashboard } from "@/lib/projects/dashboard-api";
 import {
   resolveEffectiveView,
-  usesSharedDashboardLayout,
   type CommandViewMode,
 } from "@/lib/projects/dashboard-perspectives";
 import { formatLkrMinor } from "@/lib/projects/format-lkr";
@@ -29,13 +33,6 @@ import {
 import { classifyEditError } from "@/lib/projects/edit-outcome";
 import { fetchRecords, fetchRecordSummary } from "@/lib/roadsync/conflict-records-api";
 import { fetchHubSummary } from "@/lib/roadsync/coordination-api";
-import {
-  AgencyOfficerCommandView,
-  ContractorCommandView,
-  GovAdminCommandView,
-  InspectorCommandView,
-  PlatformCommandView,
-} from "./role-command-views";
 
 type TableFilter = "ALL" | "ATTENTION" | "PENDING" | "ACTIVE";
 export type { CommandViewMode };
@@ -281,62 +278,17 @@ export function ProjectDashboard({
       />
 
       {effectiveView === "SUPER_ADMIN" ? (
-        <PlatformCommandView
-          data={data}
-          copy={copy}
-          locale={locale}
-          epoch={epoch}
-          sessionUser={sessionUser}
-          conflictSummary={conflictSummaryQuery.data}
-          coordSummary={coordSummaryQuery.data}
-          onExportTelemetry={handleExportTelemetry}
-        />
+        <SuperDashboard locale={locale} />
       ) : effectiveView === "GOV_ADMIN" ? (
-        <GovAdminCommandView
-          data={data}
-          copy={copy}
-          locale={locale}
-          epoch={epoch}
-          sessionUser={sessionUser}
-          conflictSummary={conflictSummaryQuery.data}
-          conflictRecords={conflictRecordsQuery.data?.items ?? []}
-          coordSummary={coordSummaryQuery.data}
-          onExportTelemetry={handleExportTelemetry}
-        />
+        <GovDashboard locale={locale} />
       ) : effectiveView === "AGENCY_OFFICER" ? (
-        <AgencyOfficerCommandView
-          data={data}
-          copy={copy}
-          locale={locale}
-          epoch={epoch}
-          sessionUser={sessionUser}
-          conflictSummary={conflictSummaryQuery.data}
-          conflictRecords={conflictRecordsQuery.data?.items ?? []}
-          coordSummary={coordSummaryQuery.data}
-          onExportTelemetry={handleExportTelemetry}
-        />
-      ) : usesSharedDashboardLayout(effectiveView) ? (
+        <AgencyDashboard locale={locale} />
+      ) : effectiveView === "PROJECT_MANAGER" ? (
         <PmDashboardContainer locale={locale} />
       ) : effectiveView === "CONTRACTOR" ? (
-        <ContractorCommandView
-          data={data}
-          copy={copy}
-          locale={locale}
-          epoch={epoch}
-          sessionUser={sessionUser}
-          conflictRecords={conflictRecordsQuery.data?.items ?? []}
-          onExportTelemetry={handleExportTelemetry}
-        />
+        <ContractorDashboard locale={locale} />
       ) : effectiveView === "INSPECTOR" ? (
-        <InspectorCommandView
-          data={data}
-          copy={copy}
-          locale={locale}
-          epoch={epoch}
-          sessionUser={sessionUser}
-          conflictRecords={conflictRecordsQuery.data?.items ?? []}
-          onExportTelemetry={handleExportTelemetry}
-        />
+        <InspectorDashboard locale={locale} />
       ) : (
         <DashboardView
           data={data}
