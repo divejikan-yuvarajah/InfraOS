@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { DataTable } from "@/components/data-table/data-table";
-import { ContextBar } from "@/components/site-plan/site-plan";
+import { StatusBadge as CommonStatusBadge } from "@/components/common/status-badge";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApiError } from "@/lib/api/client";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
@@ -225,13 +225,9 @@ export function ContractorsPageClient() {
       title={copy.title}
       description={copy.subtitle}
       wide
-      context={
-        <ContextBar
-          crumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title }]}
-          scope={scopeChip}
-          actions={canManage ? <Link className="ctr-btn is-primary" href="/contractors/new"><PlusIcon aria-hidden="true" />{copy.register}</Link> : null}
-        />
-      }
+      breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title }]}
+      actions={canManage ? <Link className="ctr-btn is-primary" href="/contractors/new"><PlusIcon aria-hidden="true" />{copy.register}</Link> : null}
+      context={scopeChip ? <CommonStatusBadge variant="info" label={scopeChip} /> : null}
     >
       <div className="ctr">
         {locale !== "en" ? <p className="ctr-small">{copy.nativeReview}</p> : null}
@@ -254,7 +250,7 @@ export function ContractorsPageClient() {
               </button>
               {summary.data?.performance?.available ? (
                 <button type="button" className="ctr-card" aria-pressed={state.sort === "risk"} onClick={() => setState((s) => ({ ...s, sort: s.sort === "risk" ? "name" : "risk", page: 1 }))}>
-                  <span className="ctr-card-label">{copy.insight.attention}</span><span className="ctr-card-value">{summary.data.performance.attentionCount ?? 0}</span>
+                  <span className="ctr-card-label">{copy.insight.attention}</span><span className="ctr-card-value">{summary.data.performance.attentionCount ?? "—"}</span>
                   <span className="ctr-card-hint">{summary.data.performance.truncated ? fill(copy.insight.truncatedHint, { n: summary.data.performance.evaluated ?? 0 }) : copy.insight.attentionHint}</span>
                 </button>
               ) : null}

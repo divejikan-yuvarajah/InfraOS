@@ -9,7 +9,9 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
-import { ContextBar, StatusChip } from "@/components/site-plan/site-plan";
+import { StatusBadge } from "@/components/common/status-badge";
+import type { ProjectStatus } from "@infraos/shared-types";
+import { projectStatusVisual } from "@/lib/design/semantic-colors";
 import { ApiError } from "@/lib/api/client";
 import { getAuthEpoch, getMemorySession, subscribeAuth } from "@/lib/auth/state";
 import type { TableQueryState } from "@/lib/data-table/query-state";
@@ -116,7 +118,7 @@ export function ProjectsPageClient() {
         accessorKey: "status",
         meta: { label: copy.columnStatus },
         header: ({ column }) => <DataTableColumnHeader column={column} title={copy.columnStatus} />,
-        cell: ({ row }) => <StatusChip domain="project" status={row.original.status} label={statusName(row.original.status)} />,
+        cell: ({ row }) => <StatusBadge variant={projectStatusVisual(row.original.status as ProjectStatus)} label={statusName(row.original.status)} />,
       },
       {
         accessorKey: "agencyCode",
@@ -160,24 +162,20 @@ export function ProjectsPageClient() {
       title={copy.title}
       description={copy.subtitle}
       wide
-      context={
-        <ContextBar
-          crumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.breadcrumbProjects }]}
-          actions={
-            <>
-              {canHintProjectReview(roleKey) ? (
-                <Link className="spp-btn" href="/projects/reviews">
-                  {getReviewCopy(locale).title}
-                </Link>
-              ) : null}
-              {canHintProjectCreate(roleKey) ? (
-                <Link className="spp-btn is-primary" href="/projects/new">
-                  {copy.createProject}
-                </Link>
-              ) : null}
-            </>
-          }
-        />
+      breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.breadcrumbProjects }]}
+      actions={
+        <>
+          {canHintProjectReview(roleKey) ? (
+            <Link className="spp-btn" href="/projects/reviews">
+              {getReviewCopy(locale).title}
+            </Link>
+          ) : null}
+          {canHintProjectCreate(roleKey) ? (
+            <Link className="spp-btn is-primary" href="/projects/new">
+              {copy.createProject}
+            </Link>
+          ) : null}
+        </>
       }
     >
       <div className="spl">

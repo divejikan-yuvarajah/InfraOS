@@ -48,7 +48,7 @@ export function RiskFilters({
     <div
       role="search"
       aria-label="Filter risk projects"
-      className={`rounded-lg border border-border bg-surface p-4 shadow-2xs space-y-3 ${className}`}
+      className={`rounded-lg border border-border bg-surface p-4  space-y-3 ${className}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         {/* Search Input */}
@@ -142,7 +142,7 @@ export function RiskFilters({
             type="checkbox"
             checked={Boolean(filters.stale)}
             onChange={(e) => onChange({ stale: e.target.checked || undefined, page: 1 })}
-            className="rounded border-border text-infra-orange focus:ring-ring"
+            className="rounded border-border text-link focus:ring-ring"
           />
           <span>Stale only (&gt;7d)</span>
         </label>
@@ -152,7 +152,7 @@ export function RiskFilters({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-container-low hover:text-text-primary"
+            className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-muted hover:text-text-primary"
             aria-label="Reset all filters"
           >
             <XIcon className="size-3.5" aria-hidden="true" />
@@ -163,12 +163,12 @@ export function RiskFilters({
 
       {/* Applied filter pills */}
       {hasActiveFilters ? (
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/30 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/30 text-xs">
           <span className="text-text-muted flex items-center gap-1">
             <FilterIcon className="size-3" aria-hidden="true" /> Active Filters:
           </span>
           {filters.q ? (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-text-secondary">
+            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-text-secondary">
               Search: &ldquo;{filters.q}&rdquo;
               <button type="button" onClick={() => onChange({ q: undefined })} className="hover:text-text-primary">
                 ×
@@ -176,7 +176,7 @@ export function RiskFilters({
             </span>
           ) : null}
           {filters.level ? (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-text-secondary">
+            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-text-secondary">
               Level: {filters.level}
               <button type="button" onClick={() => onChange({ level: undefined })} className="hover:text-text-primary">
                 ×
@@ -184,7 +184,7 @@ export function RiskFilters({
             </span>
           ) : null}
           {filters.category ? (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-text-secondary">
+            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-text-secondary">
               Category: {filters.category}
               <button type="button" onClick={() => onChange({ category: undefined })} className="hover:text-text-primary">
                 ×
@@ -192,7 +192,7 @@ export function RiskFilters({
             </span>
           ) : null}
           {filters.status ? (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-text-secondary">
+            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-text-secondary">
               Status: {filters.status}
               <button type="button" onClick={() => onChange({ status: undefined })} className="hover:text-text-primary">
                 ×
@@ -200,7 +200,7 @@ export function RiskFilters({
             </span>
           ) : null}
           {filters.resolution ? (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-text-secondary">
+            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-text-secondary">
               Triage: {filters.resolution}
               <button type="button" onClick={() => onChange({ resolution: undefined })} className="hover:text-text-primary">
                 ×
@@ -208,7 +208,7 @@ export function RiskFilters({
             </span>
           ) : null}
           {filters.stale ? (
-            <span className="inline-flex items-center gap-1 rounded bg-surface-container-low px-2 py-0.5 text-text-secondary">
+            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-text-secondary">
               Stale Assessments
               <button type="button" onClick={() => onChange({ stale: undefined })} className="hover:text-text-primary">
                 ×

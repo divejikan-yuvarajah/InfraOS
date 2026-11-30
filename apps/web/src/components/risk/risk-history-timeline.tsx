@@ -40,7 +40,7 @@ export function RiskHistoryTimeline({
           <button
             type="button"
             onClick={() => onCompare(selectedForCompare[0]!, selectedForCompare[1]!)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-infra-orange px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-orange-600"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90"
           >
             <span>Compare Selected Snapshots</span>
             <ArrowRightIcon className="size-3.5" />
@@ -64,27 +64,27 @@ export function RiskHistoryTimeline({
             return (
               <div
                 key={item.id}
-                className="relative flex items-start gap-3 rounded-lg border border-border bg-surface p-3.5 text-xs shadow-2xs hover:bg-surface-container-low/30 transition-colors"
+                className="relative flex items-start gap-3 rounded-lg border border-border bg-surface p-3.5 text-xs hover:bg-surface-muted transition-colors"
               >
                 {/* Timeline node */}
                 <div
-                  className="absolute -left-[27px] top-4 size-3 rounded-full border-2 border-surface bg-infra-orange shadow-xs"
+                  className="absolute -left-[27px] top-4 size-3 rounded-full border-2 border-surface bg-primary"
                   aria-hidden="true"
                 />
 
                 <div className="flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-text-primary">
+                      <span className="font-bold text-text-primary">
                         {item.assessmentNo}
                       </span>
-                      <span className="inline-flex items-center rounded bg-surface-container-low px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+                      <span className="inline-flex items-center rounded bg-surface-muted px-1.5 py-0.5 text-xs text-text-muted">
                         {item.trigger}
                       </span>
                       <LevelChip level={item.overallLevel} size="sm" />
                     </div>
 
-                    <span className="text-[11px] text-text-muted">
+                    <span className="text-xs text-text-muted">
                       {new Date(item.createdAt).toLocaleString()}
                     </span>
                   </div>
@@ -99,12 +99,12 @@ export function RiskHistoryTimeline({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <label className="inline-flex items-center gap-1 cursor-pointer select-none text-[11px] font-medium text-text-secondary">
+                      <label className="inline-flex items-center gap-1 cursor-pointer select-none text-xs font-medium text-text-secondary">
                         <input
                           type="checkbox"
                           checked={isComparing}
                           onChange={() => toggleCompare(item.id)}
-                          className="rounded border-border text-infra-orange focus:ring-ring"
+                          className="rounded border-border text-link focus:ring-ring"
                         />
                         <span>Compare</span>
                       </label>
@@ -113,7 +113,7 @@ export function RiskHistoryTimeline({
                         <button
                           type="button"
                           onClick={() => onSelectAssessment(item.id)}
-                          className="text-infra-orange font-semibold hover:underline"
+                          className="text-link font-semibold hover:underline"
                         >
                           View Snapshot →
                         </button>

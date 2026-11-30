@@ -6,7 +6,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { FilterBar } from "@/components/common/filter-bar";
+import { PageHeader } from "@/components/common/page-header";
 import { Pagination } from "@/components/common/pagination";
+import { Section } from "@/components/common/section";
+import { StatusBadge } from "@/components/common/status-badge";
+import type { StatusBadgeVariant } from "@/lib/design/semantic-colors";
 import { apiClient } from "@/lib/api/client";
 import { useListQueryState } from "@/lib/data-table/use-list-query-state";
 import {
@@ -40,6 +44,24 @@ const CATEGORY_OPTIONS = [
   { value: "PUBLIC_ASSET_DAMAGE", label: "Public Asset Damage" },
   { value: "OTHER", label: "Other" },
 ];
+
+function issueStatusVariant(status: string): StatusBadgeVariant {
+  switch (status) {
+    case "RESOLVED":
+    case "CLOSED":
+      return "success";
+    case "NEEDS_INFO":
+    case "UNDER_REVIEW":
+      return "warning";
+    case "REJECTED":
+      return "danger";
+    case "ASSIGNED":
+    case "IN_PROGRESS":
+      return "info";
+    default:
+      return "neutral";
+  }
+}
 
 export function IssuesInboxClient() {
   const qc = useQueryClient();
@@ -109,47 +131,48 @@ export function IssuesInboxClient() {
   return (
     <StaffWorkspaceShell title="Citizen Issues Inbox">
       <div className="space-y-5 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">Citizen Issues Inbox</h1>
-            <p className="text-sm text-slate-600">Triage, route, and update public infrastructure reports.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setUnassignedOnly((v) => !v)}
-              className={`rounded-md border px-3 py-2 text-xs font-medium ${
-                unassignedOnly ? "border-blue-700 bg-blue-50 text-blue-800" : "border-slate-300 bg-white text-slate-700"
-              }`}
-            >
-              {unassignedOnly ? "Showing Unassigned Triage" : "Triage Queue (Unassigned)"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowRules((v) => !v)}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              {showRules ? "Hide Routing Rules" : "Routing Rules"}
-            </button>
-          </div>
-        </div>
+        <PageHeader
+          title="Citizen Issues Inbox"
+          description="Triage, route, and update public infrastructure reports."
+          actions={
+            <>
+              <button
+                type="button"
+                aria-pressed={unassignedOnly}
+                onClick={() => setUnassignedOnly((v) => !v)}
+                className={`type-label rounded-md border px-3 py-2 ${
+                  unassignedOnly ? "border-status-selected-border bg-status-selected-bg text-status-selected-fg" : "border-border bg-surface text-text-secondary"
+                }`}
+              >
+                {unassignedOnly ? "Showing Unassigned Triage" : "Triage Queue (Unassigned)"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRules((v) => !v)}
+                className="type-label rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
+              >
+                {showRules ? "Hide Routing Rules" : "Routing Rules"}
+              </button>
+            </>
+          }
+        />
 
         {showRules ? (
-          <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
-            <h2 className="text-sm font-semibold text-slate-900">Auto-Routing Rules</h2>
+          <Section title="Auto-Routing Rules" className="rounded-lg border border-border bg-surface p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <select value={ruleCategory} onChange={(e) => setRuleCategory(e.target.value)} className="h-9 rounded-md border border-slate-300 px-2 text-xs">
+              <select aria-label="Category" value={ruleCategory} onChange={(e) => setRuleCategory(e.target.value)} className="h-9 rounded-md border border-border bg-surface px-2 text-sm">
                 {CATEGORY_OPTIONS.filter((o) => o.value).map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
               <input
+                aria-label="District"
                 value={ruleDistrict}
                 onChange={(e) => setRuleDistrict(e.target.value)}
                 placeholder="District (optional)"
-                className="h-9 rounded-md border border-slate-300 px-3 text-xs"
+                className="h-9 rounded-md border border-border bg-surface px-3 text-sm"
               />
-              <select value={ruleAgencyId} onChange={(e) => setRuleAgencyId(e.target.value)} className="h-9 rounded-md border border-slate-300 px-2 text-xs">
+              <select aria-label="Agency" value={ruleAgencyId} onChange={(e) => setRuleAgencyId(e.target.value)} className="h-9 rounded-md border border-border bg-surface px-2 text-sm">
                 <option value="">Select agency…</option>
                 {(agenciesQuery.data?.items ?? []).map((a) => (
                   <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
@@ -159,24 +182,24 @@ export function IssuesInboxClient() {
                 type="button"
                 disabled={!ruleAgencyId || addRuleMut.isPending}
                 onClick={() => addRuleMut.mutate()}
-                className="h-9 rounded-md bg-blue-700 px-3 text-xs font-medium text-white disabled:opacity-50"
+                className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
               >
                 Add Rule
               </button>
             </div>
-            <ul className="divide-y divide-slate-100 text-xs">
+            <ul className="divide-y divide-border text-sm">
               {(rulesQuery.data?.items ?? []).map((r) => (
                 <li key={r.id} className="flex items-center justify-between py-2">
                   <span>
                     <strong>{r.category}</strong> {r.district ? `· ${r.district}` : "(Any district)"} → {r.agency ? `${r.agency.code} (${r.agency.name})` : "—"}
                   </span>
-                  <button type="button" onClick={() => delRuleMut.mutate(r.id)} className="text-red-600 hover:underline">
+                  <button type="button" onClick={() => delRuleMut.mutate(r.id)} className="text-status-danger-fg hover:underline">
                     Delete
                   </button>
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
         ) : null}
 
         <FilterBar
@@ -207,9 +230,9 @@ export function IssuesInboxClient() {
           ]}
         />
 
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-xs">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600">
+        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+          <table className="min-w-full divide-y divide-border text-sm">
+            <thead className="bg-surface-muted text-left text-sm font-semibold text-text-secondary">
               <tr>
                 <th className="px-4 py-3">Reference</th>
                 <th className="px-4 py-3">Category / Summary</th>
@@ -220,22 +243,22 @@ export function IssuesInboxClient() {
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {(list?.items ?? []).map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-700">{item.referenceNo ?? item.id.slice(-6)}</td>
+                <tr key={item.id} className="hover:bg-surface-muted">
+                  <td className="px-4 py-3 text-sm text-text-secondary">{item.referenceNo ?? item.id.slice(-6)}</td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-slate-900">{item.title || item.category}</div>
-                    <div className="line-clamp-1 text-xs text-slate-500">{item.description}</div>
+                    <div className="font-medium text-text">{item.title || item.category}</div>
+                    <div className="line-clamp-1 text-sm text-text-muted">{item.description}</div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{item.district ?? "—"}</td>
-                  <td className="px-4 py-3 text-xs text-slate-700">{item.assignedAgency?.code ?? "Unassigned"}</td>
-                  <td className="px-4 py-3 text-xs font-medium">{item.priority}</td>
+                  <td className="px-4 py-3 text-sm text-text-secondary">{item.district ?? "—"}</td>
+                  <td className="px-4 py-3 text-sm text-text-secondary">{item.assignedAgency?.code ?? "Unassigned"}</td>
+                  <td className="px-4 py-3 text-sm font-medium">{item.priority}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800">{item.status}</span>
+                    <StatusBadge variant={issueStatusVariant(item.status)} label={item.status} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link href={`/issues/${item.id}`} className="text-xs font-medium text-blue-700 hover:underline">
+                    <Link href={`/issues/${item.id}`} className="text-sm font-medium text-link hover:underline">
                       Open
                     </Link>
                   </td>
@@ -243,7 +266,7 @@ export function IssuesInboxClient() {
               ))}
               {list && list.items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-500">
+                  <td colSpan={7} className="px-4 py-8 text-center text-sm text-text-muted">
                     No citizen issues match your filters.
                   </td>
                 </tr>

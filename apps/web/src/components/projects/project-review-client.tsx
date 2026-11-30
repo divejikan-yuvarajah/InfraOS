@@ -7,12 +7,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import {
-  AlignmentTimeline,
-  CommandHeader,
-  MetricCard,
-  type AlignmentTimelineItem,
-} from "@/components/common/civic-atlas-primitives";
+import { RecordHeader, RecordMetric, RecordStatusBadge } from "@/components/projects/record-ui";
 import { ProjectStatusBadge } from "@/components/common/status-badge";
 import { ApiError } from "@/lib/api/client";
 import { getAuthEpoch, getMemoryAccessToken, getMemorySession, subscribeAuth } from "@/lib/auth/state";
@@ -126,7 +121,7 @@ export function ProjectReviewClient({ id }: { id: string }) {
         ? copy.confirmReturn
         : copy.confirmBegin;
 
-  const decisionItems: AlignmentTimelineItem[] = (review.data?.decisions ?? []).map((item, idx) => {
+  const decisionItems = (review.data?.decisions ?? []).map((item, idx) => {
     const actionUpper = item.action.toUpperCase();
     const state =
       actionUpper === "APPROVE"
@@ -138,7 +133,6 @@ export function ProjectReviewClient({ id }: { id: string }) {
             : "recorded";
     return {
       id: `${item.action}-${item.at}-${item.requestId ?? idx}`,
-      stationCode: `D-${String(idx + 1).padStart(2, "0")}`,
       title: item.status.replaceAll("_", " "),
       subtitle: item.reason ? `${copy.reasonLabel}: ${item.reason}` : undefined,
       state,
@@ -150,12 +144,12 @@ export function ProjectReviewClient({ id }: { id: string }) {
   return (
     <StaffWorkspaceShell title={copy.reviewTitle} description={project?.projectCode} wide hidePageHeader><div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
       {locale !== "en" ? <p className="spp-small mb-3">{copy.nativeReview}</p> : null}
-      {review.isLoading ? <p role="status" className="cac-card p-4 text-sm text-slate-600">Loading review record…</p> : null}
+      {review.isLoading ? <p role="status" className="rounded-lg border border-border bg-surface p-4 text-sm text-text-secondary">Loading review record…</p> : null}
       {error ? <div className="auth-access-banner error mb-4" role="alert"><p>{error}</p></div> : null}
-      {notice ? <p role="status" className="cac-card border-l-4 border-l-[#ff5b00] p-3 mb-4 text-sm font-medium text-slate-800">{notice}</p> : null}
+      {notice ? <p role="status" className="rounded-lg border border-border bg-surface border-l-4 border-l-status-selected-border p-3 mb-4 text-sm font-medium text-text">{notice}</p> : null}
       {project && status ? (
         <div className="space-y-5">
-          <CommandHeader
+          <RecordHeader
             eyebrow={`${project.agencyCode ?? project.agencyId} · ${project.projectCode}`}
             title={project.title}
             subtitle={
@@ -165,57 +159,51 @@ export function ProjectReviewClient({ id }: { id: string }) {
                 <ProjectStatusBadge status={status} />
               </span>
             }
-            sourceKind="live"
             secondaryActions={
-              <Link href="/projects/reviews" className="inline-flex min-h-[44px] items-center rounded-lg border border-white/25 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10">
+              <Link href="/projects/reviews" className="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text-secondary hover:bg-surface-muted">
                 {copy.backToQueue}
               </Link>
             }
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard
+            <RecordMetric
               label={copy.sectionSchedule}
               value={<span className="text-sm">{utcDateLabel(project.startDate, copy.notProvided)} – {utcDateLabel(project.plannedEndDate, copy.notProvided)}</span>}
-              sourceKind="live"
             />
-            <MetricCard
+            <RecordMetric
               label={copy.sectionLocation}
               value={<span className="text-sm">{place || copy.notProvided}</span>}
-              sourceKind="live"
             />
-            <MetricCard
+            <RecordMetric
               label={copy.sectionGeometry}
               value={<span className="text-base">{geometry}</span>}
-              sourceKind="live"
             />
             {project.budget ? (
-              <MetricCard
+              <RecordMetric
                 label={copy.sectionBudget}
                 value={<span className="text-base">{lkrBudgetLabel(project.budget.amountMinor, copy.notProvided)}</span>}
-                sourceKind="live"
-                tone="brand"
               />
             ) : null}
           </div>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <section className="cac-card p-5 space-y-2" aria-labelledby="review-submission">
-              <h3 id="review-submission" className="text-sm font-bold text-slate-900">{copy.submissionFound}</h3>
+            <section className="rounded-lg border border-border bg-surface p-5 space-y-2" aria-labelledby="review-submission">
+              <h3 id="review-submission" className="text-sm font-bold text-text">{copy.submissionFound}</h3>
               {review.data?.submission.found ? (
                 <dl className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <dt className="text-slate-500">Submitted</dt>
-                    <dd className="font-mono font-semibold text-slate-800">{utcDateLabel(review.data.submission.at, copy.notProvided)}</dd>
+                    <dt className="text-text-muted">Submitted</dt>
+                    <dd className="font-semibold text-text">{utcDateLabel(review.data.submission.at, copy.notProvided)}</dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">{copy.submissionActor}</dt>
-                    <dd className="font-mono font-semibold text-slate-800 truncate">{review.data.submission.userId}</dd>
+                    <dt className="text-text-muted">{copy.submissionActor}</dt>
+                    <dd className="font-semibold text-text truncate">{review.data.submission.userId}</dd>
                   </div>
                 </dl>
-              ) : <p role="status" className="text-xs text-slate-500">{copy.submissionMissing}</p>}
+              ) : <p role="status" className="text-xs text-text-muted">{copy.submissionMissing}</p>}
             </section>
-            <section className="cac-card p-5 space-y-3" aria-labelledby="review-actions">
-              <h3 id="review-actions" className="text-sm font-bold text-slate-900">{copy.reviewTitle}</h3>
-              {project.availableReviewActions?.length ? null : <p role="status" className="text-xs text-slate-500">{copy.noActions}</p>}
+            <section className="rounded-lg border border-border bg-surface p-5 space-y-3" aria-labelledby="review-actions">
+              <h3 id="review-actions" className="text-sm font-bold text-text">{copy.reviewTitle}</h3>
+              {project.availableReviewActions?.length ? null : <p role="status" className="text-xs text-text-muted">{copy.noActions}</p>}
               <div className="flex flex-wrap gap-2">
                 {project.availableReviewActions?.includes("BEGIN_REVIEW") ? (
                   <button type="button" className="auth-access-button min-h-[44px]" data-decision="begin" onClick={() => open("BEGIN_REVIEW")}>{copy.beginReview}</button>
@@ -224,22 +212,33 @@ export function ProjectReviewClient({ id }: { id: string }) {
                   <button type="button" className="auth-access-button min-h-[44px]" data-decision="approve" onClick={() => open("APPROVE")}>{copy.approve}</button>
                 ) : null}
                 {project.availableReviewActions?.includes("RETURN_FOR_CHANGES") ? (
-                  <button type="button" className="auth-access-link min-h-[44px] border border-amber-300 bg-amber-50 px-3 text-amber-900" data-decision="return" onClick={() => open("RETURN_FOR_CHANGES")}>{copy.returnForChanges}</button>
+                  <button type="button" className="auth-access-link min-h-[44px] border border-status-warning-border bg-status-warning-bg px-3 text-status-warning-fg" data-decision="return" onClick={() => open("RETURN_FOR_CHANGES")}>{copy.returnForChanges}</button>
                 ) : null}
                 {project.availableReviewActions?.includes("REJECT") ? (
-                  <button type="button" className="auth-access-link min-h-[44px] border border-red-300 bg-red-50 px-3 text-red-900" data-decision="reject" onClick={() => open("REJECT")}>{copy.reject}</button>
+                  <button type="button" className="auth-access-link min-h-[44px] border border-status-danger-border bg-status-danger-bg px-3 text-status-danger-fg" data-decision="reject" onClick={() => open("REJECT")}>{copy.reject}</button>
                 ) : null}
               </div>
             </section>
           </div>
-          <section className="cac-card p-5 space-y-3" aria-labelledby="review-history">
-            <h3 id="review-history" className="text-sm font-bold text-slate-900">{copy.decisionHistory}</h3>
+          <section className="rounded-lg border border-border bg-surface p-5 space-y-3" aria-labelledby="review-history">
+            <h3 id="review-history" className="text-sm font-bold text-text">{copy.decisionHistory}</h3>
             {decisionItems.length > 0 ? (
-              <AlignmentTimeline items={decisionItems} ariaLabel={copy.decisionHistory} />
-            ) : <p role="status" className="text-xs text-slate-500">{copy.noDecision}</p>}
+              <ol aria-label={copy.decisionHistory} className="space-y-3">
+                {decisionItems.map((item) => (
+                  <li key={item.id} className="space-y-1 rounded-md border border-border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium text-text">{item.title}</span>
+                      <RecordStatusBadge status={item.state} label={item.statusLabel} size="sm" />
+                    </div>
+                    {item.subtitle ? <p className="text-sm text-text-secondary">{item.subtitle}</p> : null}
+                    <p className="text-sm text-text-muted">{item.actualWindow}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : <p role="status" className="text-xs text-text-muted">{copy.noDecision}</p>}
           </section>
-          <dialog ref={dialogRef} className="cac-card mc-dialog p-5 space-y-4" aria-labelledby="review-confirm-title" onClose={() => { if (!decision.isPending) setPendingAction(null); }}>
-            <h3 id="review-confirm-title" className="text-base font-bold text-slate-900">{confirmTitle}</h3>
+          <dialog ref={dialogRef} className="rounded-lg border border-border bg-surface mc-dialog p-5 space-y-4" aria-labelledby="review-confirm-title" onClose={() => { if (!decision.isPending) setPendingAction(null); }}>
+            <h3 id="review-confirm-title" className="text-base font-bold text-text">{confirmTitle}</h3>
             {needsReason ? (
               <div>
                 <label className="auth-access-field-label" htmlFor="review-decision-reason">{copy.reasonLabel}</label>
@@ -261,7 +260,7 @@ export function ProjectReviewClient({ id }: { id: string }) {
               <label className="auth-access-field-label" htmlFor="review-confirm-phrase">{copy.confirmPhrase}</label>
               <input
                 id="review-confirm-phrase"
-                className="auth-access-input font-mono"
+                className="auth-access-input"
                 value={phrase}
                 aria-invalid={phraseError}
                 aria-describedby={phraseError ? "review-confirm-error" : undefined}

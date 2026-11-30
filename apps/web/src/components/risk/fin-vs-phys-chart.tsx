@@ -36,7 +36,7 @@ export function FinVsPhysChart({
 
   return (
     <div
-      className={`rounded-lg border border-border bg-surface p-4 shadow-2xs space-y-3 ${className}`}
+      className={`rounded-lg border border-border bg-surface p-4  space-y-3 ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
         <div>
@@ -50,7 +50,7 @@ export function FinVsPhysChart({
         <button
           type="button"
           onClick={() => setShowTable((t) => !t)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-surface-container-low focus:outline-none focus:ring-1 focus:ring-ring"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-surface-muted focus:outline-none focus:ring-1 focus:ring-ring"
           aria-label={showTable ? "Switch to scatter view" : "Switch to accessible table view"}
         >
           {showTable ? (
@@ -72,7 +72,7 @@ export function FinVsPhysChart({
           <table className="w-full text-left text-xs border-collapse">
             <caption className="sr-only">Financial and physical progress for active projects</caption>
             <thead>
-              <tr className="border-b border-border bg-surface-container-low/50 font-semibold text-text-secondary">
+              <tr className="border-b border-border bg-surface-muted font-semibold text-text-secondary">
                 <th scope="col" className="p-2">Project Code</th>
                 <th scope="col" className="p-2">Title</th>
                 <th scope="col" className="p-2 text-right">Physical %</th>
@@ -87,29 +87,29 @@ export function FinVsPhysChart({
               {data.map((p) => {
                 const gap = p.financialPct - p.physicalPct;
                 return (
-                  <tr key={p.projectId} className="hover:bg-surface-container-low/40">
-                    <td className="p-2 font-mono font-medium">{p.projectCode}</td>
+                  <tr key={p.projectId} className="hover:bg-surface-muted">
+                    <td className="p-2 font-medium">{p.projectCode}</td>
                     <td className="p-2 truncate max-w-[200px]" title={p.title}>
                       {p.title}
                     </td>
-                    <td className="p-2 text-right font-mono tabular-nums">{p.physicalPct}%</td>
-                    <td className="p-2 text-right font-mono tabular-nums">{p.financialPct}%</td>
+                    <td className="p-2 text-right tabular-nums">{p.physicalPct}%</td>
+                    <td className="p-2 text-right tabular-nums">{p.financialPct}%</td>
                     <td
-                      className={`p-2 font-mono tabular-nums ${
-                        gap > 15 ? "text-rose-600 font-bold" : gap > 0 ? "text-amber-600" : "text-text-muted"
+                      className={`p-2  tabular-nums ${
+                        gap > 15 ? "text-status-danger-fg font-bold" : gap > 0 ? "text-status-warning-fg" : "text-text-muted"
                       }`}
                     >
                       {gap > 0 ? `+${gap}%` : `${gap}%`}
                     </td>
                     <td className="p-2">
-                      <span className="font-semibold text-[11px]">{p.level}</span>
+                      <span className="font-semibold text-xs">{p.level}</span>
                     </td>
-                    <td className="p-2 text-text-muted text-[11px]">{p.basis}</td>
+                    <td className="p-2 text-text-muted text-xs">{p.basis}</td>
                     <td className="p-2">
                       <button
                         type="button"
                         onClick={() => onSelectProject(p.projectId)}
-                        className="text-infra-orange hover:underline font-medium"
+                        className="text-link hover:underline font-medium"
                       >
                         Inspect
                       </button>
@@ -131,13 +131,13 @@ export function FinVsPhysChart({
             {/* Shaded "Financial ahead" polygon */}
             <polygon
               points={shadedPoints}
-              fill="rgba(249, 115, 22, 0.06)"
+              className="fill-status-warning-bg"
               stroke="none"
             />
             <text
               x={scaleX(15, SVG_WIDTH, DEFAULT_SCATTER_PADDING)}
               y={scaleY(80, SVG_HEIGHT, DEFAULT_SCATTER_PADDING)}
-              className="fill-orange-700/40 text-[11px] font-medium pointer-events-none select-none italic dark:fill-orange-400/40"
+              className="fill-status-warning-fg text-xs font-medium pointer-events-none select-none italic"
             >
               Financial Ahead Zone (Risk Exposure)
             </text>
@@ -184,7 +184,7 @@ export function FinVsPhysChart({
                 x={t.coord}
                 y={SVG_HEIGHT - DEFAULT_SCATTER_PADDING.bottom + 18}
                 textAnchor="middle"
-                className="fill-text-secondary text-[10px] font-mono"
+                className="fill-text-secondary text-xs"
               >
                 {t.value}%
               </text>
@@ -195,7 +195,7 @@ export function FinVsPhysChart({
                 x={DEFAULT_SCATTER_PADDING.left - 10}
                 y={t.coord + 3}
                 textAnchor="end"
-                className="fill-text-secondary text-[10px] font-mono"
+                className="fill-text-secondary text-xs"
               >
                 {t.value}%
               </text>
@@ -252,7 +252,7 @@ export function FinVsPhysChart({
                     fill={isVerified ? config.hex : "white"}
                     stroke={config.hex}
                     strokeWidth={isVerified ? 1.5 : 2.5}
-                    className="transition-all duration-150 hover:brightness-110 drop-shadow-2xs"
+                    className="transition-all duration-150 hover:brightness-110 drop-"
                   />
                   {/* Center glyph indicator if critical/high */}
                   {pt.level === "CRITICAL" ? (
@@ -270,19 +270,19 @@ export function FinVsPhysChart({
           {/* Tooltip on hover */}
           {hoveredPoint ? (
             <div
-              className="pointer-events-none absolute z-20 rounded-md border border-border bg-surface p-2 shadow-lg text-xs space-y-0.5 max-w-xs"
+              className="pointer-events-none absolute z-20 rounded-md border border-border bg-surface p-2 text-xs space-y-0.5 max-w-xs"
               style={{
                 left: `${scaleX(hoveredPoint.physicalPct, SVG_WIDTH, DEFAULT_SCATTER_PADDING)}px`,
                 top: `${scaleY(hoveredPoint.financialPct, SVG_HEIGHT, DEFAULT_SCATTER_PADDING) - 70}px`,
                 transform: "translateX(-50%)",
               }}
             >
-              <div className="flex items-center justify-between gap-2 font-mono font-bold text-infra-orange">
+              <div className="flex items-center justify-between gap-2 font-bold text-link">
                 <span>{hoveredPoint.projectCode}</span>
-                <span className="text-[10px] text-text-muted">{hoveredPoint.basis}</span>
+                <span className="text-xs text-text-muted">{hoveredPoint.basis}</span>
               </div>
               <p className="truncate text-text-primary font-medium">{hoveredPoint.title}</p>
-              <div className="flex items-center gap-3 text-[11px] text-text-secondary">
+              <div className="flex items-center gap-3 text-xs text-text-secondary">
                 <span>Phys: {hoveredPoint.physicalPct}%</span>
                 <span>Fin: {hoveredPoint.financialPct}%</span>
                 <span className="font-semibold text-text-primary">{hoveredPoint.level}</span>
@@ -293,27 +293,27 @@ export function FinVsPhysChart({
       )}
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40 text-[11px] text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs text-text-secondary">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-emerald-500" /> Low
+            <span className="size-2.5 rounded-full bg-status-success-fg" /> Low
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-amber-500" /> Moderate
+            <span className="size-2.5 rounded-full bg-status-warning-fg" /> Moderate
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-orange-500" /> High
+            <span className="size-2.5 rounded-full bg-status-danger-fg" /> High
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-rose-600" /> Critical
+            <span className="size-2.5 rounded-full bg-destructive" /> Critical
           </span>
         </div>
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-slate-700" /> Verified Basis
+            <span className="size-2.5 rounded-full bg-primary" /> Verified Basis
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-full border border-slate-700 bg-white" /> Reported Basis
+            <span className="size-2.5 rounded-full border border-border-strong bg-surface" /> Reported Basis
           </span>
         </div>
       </div>

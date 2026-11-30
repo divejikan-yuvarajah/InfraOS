@@ -21,7 +21,7 @@ export function PortfolioTrendChart({
   if (insufficientHistory || data.length < 3) {
     return (
       <div
-        className={`rounded-lg border border-border bg-surface p-4 shadow-2xs flex flex-col items-center justify-center text-center min-h-[220px] space-y-2 ${className}`}
+        className={`rounded-lg border border-border bg-surface p-4  flex flex-col items-center justify-center text-center min-h-[220px] space-y-2 ${className}`}
       >
         <span className="text-2xl" aria-hidden="true">
           📈
@@ -46,7 +46,7 @@ export function PortfolioTrendChart({
 
   return (
     <div
-      className={`rounded-lg border border-border bg-surface p-4 shadow-2xs space-y-3 ${className}`}
+      className={`rounded-lg border border-border bg-surface p-4  space-y-3 ${className}`}
     >
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-text-primary">
@@ -75,7 +75,7 @@ export function PortfolioTrendChart({
               className="flex-1 flex flex-col items-center h-full justify-end group"
               title={`Week ${pt.weekStart}: ${crit} Crit, ${high} High, ${mod} Mod, ${low} Low`}
             >
-              <div className="w-full max-w-[32px] flex flex-col rounded-t overflow-hidden shadow-2xs">
+              <div className="w-full max-w-[32px] flex flex-col rounded-t overflow-hidden ">
                 {critH > 0 ? (
                   <div style={{ height: `${critH}%` }} className={LEVEL_CONFIG.CRITICAL.bgClass} />
                 ) : null}
@@ -89,7 +89,7 @@ export function PortfolioTrendChart({
                   <div style={{ height: `${lowH}%` }} className={LEVEL_CONFIG.LOW.bgClass} />
                 ) : null}
               </div>
-              <span className="text-[10px] text-text-muted font-mono mt-1 group-hover:text-text-primary">
+              <span className="text-xs text-text-muted mt-1 group-hover:text-text-primary">
                 {label}
               </span>
             </div>
@@ -97,18 +97,18 @@ export function PortfolioTrendChart({
         })}
       </div>
 
-      <div className="flex items-center justify-center gap-4 text-[11px] text-text-secondary">
+      <div className="flex items-center justify-center gap-4 text-xs text-text-secondary">
         <span className="inline-flex items-center gap-1">
-          <span className="size-2 rounded-full bg-rose-600" /> Critical
+          <span className="size-2 rounded-full bg-destructive" /> Critical
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="size-2 rounded-full bg-orange-500" /> High
+          <span className="size-2 rounded-full bg-status-danger-fg" /> High
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="size-2 rounded-full bg-amber-500" /> Moderate
+          <span className="size-2 rounded-full bg-status-warning-fg" /> Moderate
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="size-2 rounded-full bg-emerald-500" /> Low
+          <span className="size-2 rounded-full bg-status-success-fg" /> Low
         </span>
       </div>
     </div>
