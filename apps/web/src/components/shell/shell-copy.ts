@@ -28,6 +28,7 @@ export type ShellCopy = {
   reconnecting: string;
   offline: string;
   updatedAt: string;
+  demoNotice: string;
 };
 
 export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
@@ -59,6 +60,7 @@ export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
     reconnecting: "Reconnecting",
     offline: "Offline",
     updatedAt: "Updated",
+    demoNotice: "Demo data. Not an official government record.",
   },
   si: {
     platformSub: "යටිතල පහසුකම් සම්බන්ධීකරණය",
@@ -88,6 +90,7 @@ export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
     reconnecting: "නැවත සම්බන්ධ වෙමින්",
     offline: "සබඳතාවය නැත",
     updatedAt: "යාවත්කාලීන කළේ",
+    demoNotice: "Demo data. Not an official government record.",
   },
   ta: {
     platformSub: "உள்கட்டமைப்பு ஒருங்கிணைப்பு",
@@ -117,5 +120,6 @@ export const SHELL_COPY: Record<AuthLocale, ShellCopy> = {
     reconnecting: "மீண்டும் இணைக்கிறது",
     offline: "இணைப்பு இல்லை",
     updatedAt: "புதுப்பிக்கப்பட்டது",
+    demoNotice: "Demo data. Not an official government record.",
   },
 };
