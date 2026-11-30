@@ -746,14 +746,12 @@ export function GlobalCommandPalette({
             })}
           </div>
 
-          <div className="hidden md:flex items-center gap-1.5 text-xs text-outline font-medium shrink-0 ml-2">
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isSearching ? "bg-secondary-container animate-ping" : "bg-emerald-600"
-              }`}
-            />
-            <span>{isSearching ? copy.telemetrySearching : copy.telemetryLive}</span>
-          </div>
+          {isSearching ? (
+            <div className="hidden md:flex items-center gap-1.5 text-xs text-outline font-medium shrink-0 ml-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary-container animate-ping" />
+              <span>{copy.telemetrySearching}</span>
+            </div>
+          ) : null}
         </div>
 
         {/* 3. SCROLLABLE RESULTS CANVAS */}
@@ -779,11 +777,6 @@ export function GlobalCommandPalette({
                       {section.label}
                     </span>
                   </div>
-                  {section.key === "CONFLICTS" && (
-                    <span className="text-xs font-semibold text-error flex items-center gap-1">
-                      Live Spatial Matrix
-                    </span>
-                  )}
                 </div>
 
                 <div

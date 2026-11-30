@@ -191,3 +191,52 @@ describe("Design foundation token contrast (Phase 1 WCAG AA)", () => {
     );
   });
 });
+
+describe("Authenticated shell tokens (Phase 2.1, scoped to [data-app-shell])", () => {
+  const css = fs.readFileSync(
+    path.resolve(__dirname, "../../styles/tokens.css"),
+    "utf8",
+  );
+  const block = css.match(/\[data-app-shell\]\s*\{([^}]*)\}/)?.[1] ?? "";
+  const token = (name: string): string => {
+    const m = block.match(
+      new RegExp(String.raw`--${name}:\s*(#[0-9a-fA-F]{6})\s*;`),
+    );
+    if (!m) throw new Error(`missing shell token --${name}`);
+    return m[1];
+  };
+
+  const graphite = () => token("shell-sidebar-bg");
+  const activeBg = () => token("shell-sidebar-bg-active");
+  const hoverBg = () => token("shell-sidebar-bg-hover");
+  const canvas = () => token("shell-canvas");
+
+  it("defines the shell tokens only inside the scoped block, not :root", () => {
+    expect(block).not.toBe("");
+    const root = css.match(/:root\s*\{[^}]*\}/g)?.join("\n") ?? "";
+    expect(root).not.toContain("--shell-");
+  });
+
+  it.each([
+    ["sidebar text on graphite", "shell-sidebar-text", graphite, 4.5],
+    ["muted sidebar text on graphite", "shell-sidebar-text-muted", graphite, 4.5],
+    ["muted sidebar text on active item", "shell-sidebar-text-muted", activeBg, 4.5],
+    ["muted sidebar text on hover item", "shell-sidebar-text-muted", hoverBg, 4.5],
+    ["sidebar text on active item", "shell-sidebar-text", activeBg, 4.5],
+    ["orange marker/text on graphite", "shell-sidebar-accent", graphite, 4.5],
+    ["orange marker/icon on active item (UI 3:1)", "shell-sidebar-accent", activeBg, 3],
+    ["danger text on graphite", "shell-sidebar-danger", graphite, 4.5],
+    ["focus ring on graphite (UI 3:1)", "shell-sidebar-focus", graphite, 3],
+    ["ink on warm canvas", "__ink", canvas, 4.5],
+    ["muted text on warm canvas", "__muted", canvas, 4.5],
+    ["focus ring on warm canvas (UI 3:1)", "shell-focus-on-canvas", canvas, 3],
+  ])("%s meets WCAG AA", (_label, fgToken, bg, min) => {
+    const fg =
+      fgToken === "__ink"
+        ? INFRAOS_NEUTRALS.text
+        : fgToken === "__muted"
+          ? FOUNDATION_COLORS.textMuted
+          : token(fgToken);
+    expect(contrastRatio(fg, bg())).toBeGreaterThanOrEqual(min);
+  });
+});

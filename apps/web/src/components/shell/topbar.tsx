@@ -5,6 +5,7 @@ import { MenuIcon, SearchIcon } from "lucide-react";
 import { AiStatusChip } from "@/components/ai-admin/ai-status-chip";
 import type { AuthLocale } from "@/lib/auth/types";
 import { AccountMenu } from "./account-menu";
+import { ConnectionStatus } from "./connection-status";
 import { Breadcrumbs, type WorkspaceCrumb } from "./breadcrumbs";
 import { LocaleSwitch } from "./locale-switch";
 import {
@@ -92,6 +93,10 @@ export function Topbar({
 
       {/* Right: Language switch, Notifications bell, Account menu */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="hidden xl:flex items-center">
+          <ConnectionStatus copy={copy} />
+        </div>
+
         <div className="hidden lg:flex items-center">
           <AiStatusChip />
         </div>
