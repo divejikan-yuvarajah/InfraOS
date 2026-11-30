@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { fetchThread, fetchScopePreview } from "@/lib/documents/ai/rag-api";
 import { getRagCopy } from "@/lib/documents/ai/rag-messages";
 import type { Citation, Scope } from "@/lib/documents/ai/rag-types";
@@ -60,7 +60,7 @@ export function AiWorkspace() {
   const allCitations = convo.items.flatMap((i) => i.citations).filter((c, i, a) => a.findIndex((x) => x.chunkId === c.chunkId && x.n === c.n) === i);
 
   return (
-    <StaffWorkspaceShell title={copy.workspace.title} description={copy.workspace.subtitle} wide context={<ContextBar crumbs={[{ label: docCopy.nav.title, href: "/documents" }, { label: copy.workspace.title }]} scope={docCopy.dashboard.scope} asOf={null} />}>
+    <StaffWorkspaceShell title={copy.workspace.title} description={copy.workspace.subtitle} wide breadcrumbs={[{ label: docCopy.nav.title, href: "/documents" }, { label: copy.workspace.title }]} context={<StatusBadge variant="neutral" size="sm" label={docCopy.dashboard.scope} />}>
       <div className="ins dt ai-ws">
         {!askHint(roleKey) ? <EmptyState title={copy.workspace.forbidden} /> : (
           <>

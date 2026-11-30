@@ -3,6 +3,7 @@
 import { AlertTriangleIcon, BanIcon, CheckCircle2Icon, CircleDashedIcon, ClockIcon, InfoIcon, MinusCircleIcon, ShieldAlertIcon, ShieldCheckIcon, Undo2Icon as ArrowUturnLeftIcon, WalletIcon, XCircleIcon } from "lucide-react";
 import { useId, useState } from "react";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import type { AuthLocale } from "@/lib/auth/types";
 import { formatLkr, formatLkrCompact, parseAmount, percentFromBp, splitLkr } from "@/lib/finance/money";
 import type { Copy } from "@/lib/finance/messages";
@@ -15,8 +16,11 @@ import "@/styles/finance.css";
 
 type Tone = "success" | "pending" | "critical" | "neutral" | "active";
 
-export function Chip({ tone = "neutral", icon, children, title }: { tone?: Tone; icon?: React.ReactNode; children: React.ReactNode; title?: string }) {
-  return <span className="ctr-badge" data-tone={tone} title={title}>{icon}{children}</span>;
+const TONE_VARIANT = { success: "success", pending: "warning", critical: "danger", neutral: "neutral", active: "info" } as const;
+
+/** Status chip on the shared StatusBadge. The badge supplies its own icon, so `icon` is accepted and ignored. */
+export function Chip({ tone = "neutral", children, title }: { tone?: Tone; icon?: React.ReactNode; children: React.ReactNode; title?: string }) {
+  return <span title={title}><StatusBadge variant={TONE_VARIANT[tone]} size="sm">{children}</StatusBadge></span>;
 }
 
 const PAY_ICON = { PENDING: ClockIcon, APPROVED: CheckCircle2Icon, PAID: WalletIcon, REJECTED: XCircleIcon, CANCELLED: BanIcon, REVERSED: ArrowUturnLeftIcon } as const;
@@ -167,7 +171,7 @@ export function FlagCard({ flag, copy, locale, basis, extra }: { flag: Flag | (F
   return (
     <article className="ctr-flag" data-severity={flag.severity === "INFO" ? "LOW" : flag.severity}>
       <div className="ctr-flag-head"><SeverityChip severity={flag.severity} copy={copy} /><span>{t.label}</span><Chip tone={flag.confidence === "CONFIRMED" ? "success" : "pending"}>{copy.flags.confidence[flag.confidence]}</Chip></div>
-      <p className="ctr-small" style={{ color: "var(--infra-text)" }}>{t.reason}</p>
+      <p className="ctr-small" style={{ color: "var(--text)" }}>{t.reason}</p>
       {flag.confidence === "INDICATIVE" ? <p className="ctr-small">{copy.flags.indicativeNote}</p> : null}
       {extra}
     </article>

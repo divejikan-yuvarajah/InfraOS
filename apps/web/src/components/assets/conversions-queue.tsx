@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { approveConversion, cancelConversion, fetchConversion, fetchConversions, rejectConversion } from "@/lib/assets/api";
 import { getAssetCopy, type Copy } from "@/lib/assets/messages";
 import { hintConvert, useAssetKeys } from "@/lib/assets/session";
@@ -126,10 +126,10 @@ export function ConversionsQueue() {
   );
   return (
     <StaffWorkspaceShell title={q.title} description={q.description} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.assets, href: "/assets" }, { label: copy.nav.conversions }]} scope={copy.dashboard.scope} asOf={null} actions={<div className="ctr-row">
+      breadcrumbs={[{ label: copy.nav.assets, href: "/assets" }, { label: copy.nav.conversions }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />} actions={<div className="ctr-row">
         <button type="button" className="ctr-btn" onClick={() => void list.refetch()}><RefreshCwIcon aria-hidden="true" />{copy.common.refresh}</button>
         {hintConvert(roleKey) ? <Link className="ctr-btn is-primary" href="/assets/convert"><PlusIcon aria-hidden="true" />{copy.nav.convert}</Link> : null}
-      </div>} />}>
+      </div>}>
       <div className="ins ast">
         <div className="ctr-seg" role="group" aria-label={q.title}>
           {TABS.map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => url.set({ status: t === "PENDING_APPROVAL" ? null : t })}>{q.tabs[t]}{t !== "ALL" && list.data?.facets[t] !== undefined ? ` (${list.data.facets[t]})` : ""}</button>)}

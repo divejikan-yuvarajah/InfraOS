@@ -249,10 +249,8 @@ export function FinVsPhysChart({
                     cx={cx}
                     cy={cy}
                     r={hoveredPoint?.projectId === pt.projectId ? 9 : 6}
-                    fill={isVerified ? config.hex : "white"}
-                    stroke={config.hex}
+                    className={`${isVerified ? config.svgFillClass : "fill-surface"} ${config.svgStrokeClass} transition-all duration-150 hover:brightness-110`}
                     strokeWidth={isVerified ? 1.5 : 2.5}
-                    className="transition-all duration-150 hover:brightness-110 drop-"
                   />
                   {/* Center glyph indicator if critical/high */}
                   {pt.level === "CRITICAL" ? (

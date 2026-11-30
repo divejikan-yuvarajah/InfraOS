@@ -8,12 +8,8 @@ import { toast } from "sonner";
 import { DOCUMENT_CATEGORIES, DOCUMENT_CATEGORY_GROUPS, DOCUMENT_FILE_TYPES } from "@infraos/shared-types";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import {
-  CommandHeader,
-  DashboardCanvas,
-  DashboardKpiCard,
-  DashboardKpiGrid,
-} from "@/components/common/civic-atlas-primitives";
+import { KpiAction, KpiGroup } from "@/components/common/kpi-action";
+import { StatusBadge } from "@/components/common/status-badge";
 import type { AuthLocale } from "@/lib/auth/types";
 import { bulkReprocess } from "@/lib/documents/ai/api";
 import { getAiCopy, type AiCopy } from "@/lib/documents/ai/messages";
@@ -251,23 +247,20 @@ export function DocTraceDashboard() {
   const maxBytes = Math.max(1, ...(sum?.storageByCategory ?? []).map((c) => c.bytes));
 
   return (
-    <StaffWorkspaceShell title={copy.dashboard.title} description={copy.dashboard.description} wide hidePageHeader>
-      <DashboardCanvas>
-        <CommandHeader
-          eyebrow="DOCTRACE ARCHIVE COMMAND"
-          title={copy.dashboard.title}
-          subtitle={copy.dashboard.description}
-          scopeLabel={copy.dashboard.scope}
-          sourceKind="live"
-          secondaryActions={
-            <>
-              <button type="button" className="cac-header-btn" onClick={refresh}>
-                <RefreshCwIcon aria-hidden="true" />
+    <StaffWorkspaceShell
+      title={copy.dashboard.title}
+      subtitle={copy.dashboard.description}
+      wide
+      context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />}
+      actions={
+        <>
+          <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" onClick={refresh}>
+                <RefreshCwIcon className="size-4" aria-hidden="true" />
                 <span>{copy.common.refresh}</span>
               </button>
               {hintExport(roleKey) ? (
-                <button type="button" className="cac-header-btn" disabled={exportCsv.isPending || !total} onClick={() => exportCsv.mutate()}>
-                  <DownloadIcon aria-hidden="true" />
+                <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" disabled={exportCsv.isPending || !total} onClick={() => exportCsv.mutate()}>
+                  <DownloadIcon className="size-4" aria-hidden="true" />
                   <span>{copy.dashboard.exportCsv}</span>
                 </button>
               ) : null}
@@ -292,85 +285,78 @@ export function DocTraceDashboard() {
                 </button>
               </div>
               {canUpload ? (
-                <Link className="cac-header-btn" href="/documents/processing">
+                <Link className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" href="/documents/processing">
                   {aiCopy.nav.processing}
                 </Link>
               ) : null}
-            </>
-          }
-          primaryAction={
-            canUpload ? (
-              <Link className="cac-header-btn-primary" href="/documents/upload">
-                <PlusIcon aria-hidden="true" />
+          {canUpload ? (
+              <Link className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90" href="/documents/upload">
+                <PlusIcon className="size-4" aria-hidden="true" />
                 <span>{copy.dashboard.upload}</span>
               </Link>
-            ) : undefined
-          }
-        />
+            ) : undefined}
+        </>
+      }
+    >
+      <div>
 
       <div className="ins dt">
         {/* Insight strip: real numbers only; every tile filters the library. */}
-        <DashboardKpiGrid columns={6} label={copy.dashboard.title}>
-          <DashboardKpiCard
+        <KpiGroup columns={6} label={copy.dashboard.title}>
+          <KpiAction
             label={copy.dashboard.kpi.total}
             value={sum?.totalActive ?? "—"}
             hint={copy.dashboard.kpi.hint}
-            tone="brand"
             loading={summary.isPending}
             onClick={() => url.set({ ...filterParams(DEFAULT_FILTERS) })}
             ariaLabel={`${copy.dashboard.kpi.total}: ${sum?.totalActive ?? "—"}. ${copy.dashboard.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.dashboard.kpi.added}
             value={sum?.addedThisMonth ?? "—"}
             hint={copy.dashboard.kpi.hint}
-            tone="success"
             loading={summary.isPending}
             active={filters.thisMonth}
             onClick={() => set({ thisMonth: !filters.thisMonth })}
             ariaLabel={`${copy.dashboard.kpi.added}: ${sum?.addedThisMonth ?? "—"}. ${copy.dashboard.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.dashboard.kpi.drafts}
             value={sum?.drafts ?? "—"}
             hint={copy.dashboard.kpi.hint}
-            tone="neutral"
             loading={summary.isPending}
             active={filters.drafts}
             onClick={() => set({ drafts: !filters.drafts })}
             ariaLabel={`${copy.dashboard.kpi.drafts}: ${sum?.drafts ?? "—"}. ${copy.dashboard.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.dashboard.kpi.expiring}
             value={sum?.expiringIn30Days ?? "—"}
             hint={copy.dashboard.kpi.hint}
-            tone={(sum?.expiringIn30Days ?? 0) > 0 ? "warning" : "neutral"}
             loading={summary.isPending}
             active={filters.expiring}
             onClick={() => set({ expiring: !filters.expiring })}
             ariaLabel={`${copy.dashboard.kpi.expiring}: ${sum?.expiringIn30Days ?? "—"}. ${copy.dashboard.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.dashboard.kpi.sensitive}
             value={sum?.sensitive ?? "—"}
             hint={copy.dashboard.kpi.hint}
-            tone="critical"
             loading={summary.isPending}
             active={filters.sensitive}
             onClick={() => set({ sensitive: !filters.sensitive })}
             ariaLabel={`${copy.dashboard.kpi.sensitive}: ${sum?.sensitive ?? "—"}. ${copy.dashboard.kpi.hint}`}
           />
-          <DashboardKpiCard
+          <KpiAction
             label={copy.dashboard.kpi.awaiting}
             value={sum?.awaitingFiles ?? "—"}
             hint={copy.dashboard.kpi.awaitingHint}
-            tone={(sum?.awaitingFiles ?? 0) > 0 ? "warning" : "neutral"}
             loading={summary.isPending}
             active={filters.awaiting}
             onClick={() => set({ awaiting: !filters.awaiting })}
             ariaLabel={`${copy.dashboard.kpi.awaiting}: ${sum?.awaitingFiles ?? "—"}. ${copy.dashboard.kpi.awaitingHint}`}
           />
-        </DashboardKpiGrid>
+        </KpiGroup>
         {summary.isError ? <ErrorState error={summary.error} copy={copy} onRetry={() => void summary.refetch()} /> : null}
 
         <div className="dt-charts">
@@ -441,7 +427,7 @@ export function DocTraceDashboard() {
             <button type="button" className="ctr-btn" onClick={() => setBulk("ADD_TAG")}>{copy.dashboard.bulk.addTag}</button>
             <button type="button" className="ctr-btn" onClick={() => setBulk("CHANGE_CATEGORY")}>{copy.dashboard.bulk.changeCategory}</button>
             {canUpload ? <button type="button" className="ctr-btn" disabled={selected.size > 50 || reprocessSel.isPending} title={selected.size > 50 ? aiCopy.center.bulk.body : aiCopy.panel.reprocessWhy} onClick={() => reprocessSel.mutate([...selected])}>{reprocessSel.isPending ? aiCopy.common.working : aiCopy.bulk.reprocess}</button> : null}
-            <button type="button" className="ctr-btn is-ghost" style={{ color: "#fff" }} onClick={clearSelection}>{copy.dashboard.bulk.clearSelection}</button>
+            <button type="button" className="ctr-btn is-ghost" style={{ color: "var(--primary-foreground)" }} onClick={clearSelection}>{copy.dashboard.bulk.clearSelection}</button>
           </div>
         ) : null}
 
@@ -464,7 +450,7 @@ export function DocTraceDashboard() {
         )}
         <p className="ins-muted">{copy.common.syntheticNote}</p>
       </div>
-      </DashboardCanvas>
+      </div>
 
       {canUpload ? <Link className="ctr-btn is-primary dt-fab" href="/documents/upload" aria-label={copy.dashboard.upload}><UploadCloudIcon aria-hidden="true" />{copy.common.upload}</Link> : null}
       {drawerDoc ? <DocumentPreviewDrawer doc={drawerDoc} copy={copy} locale={locale} onClose={closeDrawer} onPrev={drawerIndex > 0 ? () => setDrawer(rows[drawerIndex - 1]!.id) : undefined} onNext={drawerIndex < rows.length - 1 ? () => setDrawer(rows[drawerIndex + 1]!.id) : undefined} onReplace={() => { setReplace(drawerDoc); setDrawer(null); }} /> : null}

@@ -24,7 +24,7 @@ export function ProjectAssetsCard({ projectId, status }: { projectId: string; st
   if (!q.data) return null;
   if (rows.length === 0 && !canConvert) return null;
   return (
-    <section className="sp-surface spp-panel" aria-label={copy.nav.assets}>
+    <section className="rounded-lg border border-border bg-surface spp-panel" aria-label={copy.nav.assets}>
       <h3>{copy.nav.assets}</h3>
       {rows.length === 0 ? <p>{copy.wizard.description}</p> : (
         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.4rem" }}>

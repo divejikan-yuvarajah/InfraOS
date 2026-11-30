@@ -6,9 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { categoryDef, DOCUMENT_LANGUAGES, DOCUMENT_LIMITS, suggestCategory } from "@infraos/shared-types";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { abortUpload, commitUpload, failureOf, initUpload, streamBytes } from "@/lib/documents/api";
 import { getDocCopy, type Copy } from "@/lib/documents/messages";
 import { hintUpload, useDocKeys } from "@/lib/documents/session";
@@ -282,7 +282,7 @@ export function UploadWizardPage() {
   const prefill = useMemo(() => prefillFrom(new URLSearchParams(params.toString())), [params]);
   return (
     <StaffWorkspaceShell title={copy.wizard.title} description={copy.dashboard.description} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.title, href: "/documents" }, { label: copy.wizard.title }]} scope={copy.dashboard.scope} asOf={null} />}>
+      breadcrumbs={[{ label: copy.nav.title, href: "/documents" }, { label: copy.wizard.title }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />}>
       {roleKey && !hintUpload(roleKey) ? <EmptyState title={copy.common.forbiddenTitle} body={copy.common.forbiddenBody} /> : <UploadWizard prefill={prefill} copy={copy} locale={locale} canSensitive={["GOV_ADMIN", "AGENCY_OFFICER"].includes(roleKey)} onFinished={() => router.push("/documents")} />}
     </StaffWorkspaceShell>
   );

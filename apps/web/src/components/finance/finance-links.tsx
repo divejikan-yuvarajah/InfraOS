@@ -32,7 +32,7 @@ export function ContractorFinanceCard({ contractorId }: { contractorId: string }
   if (!canHintFinance(keys.roleKey)) return null;
   const denied = q.error instanceof ApiError && (q.error.status === 403 || q.error.status === 404);
   return (
-    <section className="sp-surface ctr-panel" aria-label={copy.contractorCard.title}>
+    <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.contractorCard.title}>
       <h3>{copy.contractorCard.title}</h3>
       {q.isLoading ? <p className="ctr-small" role="status">{copy.common.loading}</p> : null}
       {denied ? <p className="ctr-restricted">{copy.contractorCard.restricted}</p> : q.error ? <div role="alert"><p className="ctr-error">{copy.contractorCard.failed}</p><button type="button" className="ctr-btn" onClick={() => void q.refetch()}>{copy.common.retry}</button></div> : null}

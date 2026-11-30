@@ -41,7 +41,7 @@ export function AnalysisProgress({
       <div className="ctr-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
         <div className="ctr-row" style={{ gap: "0.5rem" }}>
           {isFailed ? (
-            <AlertTriangleIcon aria-hidden="true" style={{ width: "1rem", height: "1rem", color: "#b91c1c" }} />
+            <AlertTriangleIcon aria-hidden="true" style={{ width: "1rem", height: "1rem", color: "var(--status-danger-fg)" }} />
           ) : (
             <Loader2Icon aria-hidden="true" className="animate-spin" style={{ width: "1rem", height: "1rem" }} />
           )}

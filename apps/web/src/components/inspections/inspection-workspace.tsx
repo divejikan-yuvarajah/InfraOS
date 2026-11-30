@@ -9,7 +9,6 @@ import { toast } from "sonner";
 
 import { useAiStatus } from "@/components/ai-admin/ai-status-provider";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fetchMyAiLimits } from "@/lib/ai-admin/api";
 import { useUrlParams } from "@/lib/finance/url-state";
@@ -54,7 +53,7 @@ function ReportView({ report, d, copy, aiAssistBadge }: { report: Report; d: Ins
         </div>
       ) : null}
       <section className="ins-panel"><h3 className="ins-h">{copy.review.failedFirst}</h3>
-        <ul className="ins-gaps">{ordered.map((c) => <li key={c.key} style={c.result === "FAIL" ? { background: "var(--sp-tint-critical)" } : { background: "#f8fafc" }}><span><strong>{labels[c.key] ?? c.key}</strong>{c.note ? <><br /><span className="ins-muted">{c.note}</span></> : null}</span><span className="ins-badge">{c.result === "PASS" ? copy.report.pass : c.result === "FAIL" ? copy.report.fail : c.result === "NA" ? copy.report.na : copy.workspace.notChecked}</span></li>)}</ul>
+        <ul className="ins-gaps">{ordered.map((c) => <li key={c.key} style={c.result === "FAIL" ? { background: "var(--sp-tint-critical)" } : { background: "var(--surface-muted)" }}><span><strong>{labels[c.key] ?? c.key}</strong>{c.note ? <><br /><span className="ins-muted">{c.note}</span></> : null}</span><span className="ins-badge">{c.result === "PASS" ? copy.report.pass : c.result === "FAIL" ? copy.report.fail : c.result === "NA" ? copy.report.na : copy.workspace.notChecked}</span></li>)}</ul>
       </section>
       {[[copy.report.siteObservations, report.siteObservations], [copy.report.workObservations, report.workCompletionObservations], [copy.report.safetyObservations, report.safetyObservations], [copy.workspace.recommendations, report.recommendations]].map(([t, v]) => v ? <section key={t} className="ins-panel"><h3 className="ins-h">{t}</h3><p style={{ whiteSpace: "pre-wrap" }}>{v}</p></section> : null)}
       <section className="ins-panel"><h3 className="ins-h">{copy.review.defectsBySeverity}</h3>
@@ -266,7 +265,7 @@ export function InspectionWorkspace({ id }: { id: string }) {
   const scheduleInitial = { projectId: d.project?.id, type: "FOLLOW_UP" as const, followUpOfId: d.id };
 
   return (
-    <StaffWorkspaceShell title={`${copy.workspace.title} ${d.inspectionNo ?? ""}`} description={`${d.project?.projectCode ?? ""} ${d.project?.title ?? ""}`} wide context={<ContextBar crumbs={crumbs} />}>
+    <StaffWorkspaceShell title={`${copy.workspace.title} ${d.inspectionNo ?? ""}`} description={`${d.project?.projectCode ?? ""} ${d.project?.title ?? ""}`} wide breadcrumbs={crumbs}>
       <div className="ins">
         <section className="ins-panel ins-hero">
           <div className="ins-bar"><div className="ctr-row"><StatusBadge status={d.status} overdue={d.overdue} copy={copy} /><PriorityChip priority={d.priority} copy={copy} /><span className="ins-badge">{copy.type[d.inspectionType]}</span></div></div>

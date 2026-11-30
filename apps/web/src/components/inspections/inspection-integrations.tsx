@@ -102,19 +102,19 @@ export function ContractorInspectionsCard({ contractorId }: { contractorId: stri
   if (!["SUPER_ADMIN", "GOV_ADMIN", "AGENCY_OFFICER"].includes(roleKey)) return null;
   if (q.isError && q.error instanceof ApiError && (q.error.status === 403 || q.error.status === 404)) return null;
   return (
-    <section className="sp-surface ctr-panel" aria-label={copy.contractor.title}>
+    <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.contractor.title}>
       <h3>{copy.contractor.title}</h3>
       {q.isPending ? <p className="ctr-small" role="status">{copy.common.loading}</p> : q.isError ? <p className="ctr-error" role="alert">{copy.common.errorBody}</p> : (
         <>
           {q.data.inspections.length === 0 ? <p className="ctr-small">{copy.contractor.empty}</p> : (
             <ul className="ins-gaps">{q.data.inspections.slice(0, 8).map((i) => (
-              <li key={i.id} style={{ background: "#f8fafc" }}>
+              <li key={i.id} style={{ background: "var(--surface-muted)" }}>
                 <span><Link className="ins-link" href={`/inspections/${i.id}`}>{i.inspectionNo}</Link> · {i.projectCode} · {copy.type[i.inspectionType]}<br /><span className="ins-muted">{fill(copy.contractor.defects, { minor: i.defects.minor, major: i.defects.major, critical: i.defects.critical })}{i.defects.rework ? ` · ${fill(copy.contractor.rework, { n: i.defects.rework })}` : ""}{i.revisionCycles ? ` · ${copy.contractor.revisions}: ${i.revisionCycles}` : ""}</span></span>
                 <StatusBadge status={i.status as never} copy={copy} />
               </li>
             ))}</ul>
           )}
-          {q.data.verifications.length ? <><strong>{copy.contractor.verifications}</strong><ul className="ins-gaps">{q.data.verifications.slice(0, 5).map((v) => <li key={v.inspectionId} style={{ background: "#f8fafc" }}><span>{fill(copy.contractor.claimedVsVerified, { c: v.claimedPercent ?? "—", v: v.verifiedPercent })} · <span className="ins-muted">{fmtDate(v.asOf, locale)}</span></span><Link className="ins-link" href={`/inspections/${v.inspectionId}`}>{copy.contractor.openInspection}</Link></li>)}</ul></> : null}
+          {q.data.verifications.length ? <><strong>{copy.contractor.verifications}</strong><ul className="ins-gaps">{q.data.verifications.slice(0, 5).map((v) => <li key={v.inspectionId} style={{ background: "var(--surface-muted)" }}><span>{fill(copy.contractor.claimedVsVerified, { c: v.claimedPercent ?? "—", v: v.verifiedPercent })} · <span className="ins-muted">{fmtDate(v.asOf, locale)}</span></span><Link className="ins-link" href={`/inspections/${v.inspectionId}`}>{copy.contractor.openInspection}</Link></li>)}</ul></> : null}
         </>
       )}
     </section>

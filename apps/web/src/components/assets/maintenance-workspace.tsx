@@ -7,8 +7,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { StatusBadge } from "@/components/common/status-badge";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ContextBar } from "@/components/site-plan/site-plan";
 import { fetchMaintCalendar, fetchMaintenance, fetchMaintSummary, patchMaintenance } from "@/lib/assets/api";
 import { getAssetCopy, type Copy } from "@/lib/assets/messages";
 import { useAssetKeys } from "@/lib/assets/session";
@@ -156,10 +156,10 @@ export function MaintenanceWorkspace() {
 
   return (
     <StaffWorkspaceShell title={copy.maint.title} description={copy.maint.description} wide
-      context={<ContextBar crumbs={[{ label: copy.nav.maintenance }]} scope={copy.dashboard.scope} asOf={null} actions={<div className="ctr-row">
+      breadcrumbs={[{ label: copy.nav.maintenance }]} context={<StatusBadge variant="neutral" size="sm" label={copy.dashboard.scope} />} actions={<div className="ctr-row">
         <button type="button" className="ctr-btn" onClick={() => void refresh()}><RefreshCwIcon aria-hidden="true" />{copy.common.refresh}</button>
         {canRequest ? <button type="button" className="ctr-btn is-primary" onClick={() => { setInitialDate(undefined); setRequestOpen(true); }}><PlusIcon aria-hidden="true" />{copy.maint.request}</button> : null}
-      </div>} />}>
+      </div>}>
       <div className="ins ast">
         <section className="ins-strip" aria-label={k.hint}>
           <Kpi label={k.requested} value={c?.requested} hint={k.hint} onClick={() => kpi({ status: "REQUESTED" })} />

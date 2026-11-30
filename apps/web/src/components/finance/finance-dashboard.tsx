@@ -7,12 +7,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import {
-  CommandHeader,
-  DashboardCanvas,
-  DashboardKpiCard,
-  DashboardKpiGrid,
-} from "@/components/common/civic-atlas-primitives";
+import { KpiCard } from "@/components/common/kpi-card";
+import { StatusBadge } from "@/components/common/status-badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
@@ -29,8 +25,6 @@ import { getDashboardCopy } from "@/lib/projects/dashboard-messages";
 import { dashboardStatusLabel } from "@/lib/projects/dashboard-view";
 import type { AuthLocale } from "@/lib/auth/types";
 
-import "@/styles/site-plan-projects.css";
-
 import { SpendQuadrant } from "./spend-quadrant";
 import { Chip, DualBar, MoneyText, PaymentChip, ExpenseChip, RecordingNote, SeverityChip } from "./finance-ui";
 import type { PaymentStatus, ExpenseStatus } from "@/lib/finance/types";
@@ -38,6 +32,14 @@ import type { PaymentStatus, ExpenseStatus } from "@/lib/finance/types";
 const PROJECT_STATUSES = ["APPROVED", "ACTIVE", "ON_HOLD", "DELAYED", "COMPLETED"] as const;
 const SORTS = ["code", "budget", "utilization", "gap"] as const;
 type Common = { copy: Copy; locale: AuthLocale };
+
+function FinKpi({ label, value, hint, active, onClick, href, ariaLabel, loading }: { label: string; value?: React.ReactNode; hint?: string; active?: boolean; onClick?: () => void; href?: string; ariaLabel?: string; loading?: boolean }) {
+  const card = <KpiCard label={label} value={value} helperText={hint} loading={loading} className={active ? "border-primary" : undefined} />;
+  const cls = "block w-full rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring";
+  if (href) return <Link href={href} className={cls}>{card}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} aria-pressed={active} aria-label={ariaLabel} className={cls}>{card}</button>;
+  return card;
+}
 
 function ProjectDrawer({ row, copy, locale, onClose }: Common & { row: PortfolioRow | null; onClose: () => void }) {
   return (
@@ -98,60 +100,49 @@ export function FinanceDashboard() {
   const preset = (p: (typeof DATE_PRESETS)[number]) => { const r = presetRange(p); url.set({ from: r.dateFrom ?? null, to: r.dateTo ?? null }); };
   const activePreset = DATE_PRESETS.find((p) => { const r = presetRange(p); return (r.dateFrom ?? "") === from && (r.dateTo ?? "") === to; });
 
+  const headerBtn = "type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted";
+
   return (
     <StaffWorkspaceShell
       title={copy.dashboard.title}
-      description={copy.subtitle}
+      subtitle={copy.subtitle}
       wide
-      hidePageHeader
+      breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.title }]}
+      context={s ? <StatusBadge variant="neutral" size="sm" label={s.scope === "platform" ? copy.scope.platform : copy.scope.agencies} /> : undefined}
+      actions={
+        <>
+          <button type="button" className={headerBtn} onClick={() => { void summary.refetch(); void table.refetch(); void plot.refetch(); }}>
+            <RefreshCwIcon className="size-4" aria-hidden="true" />
+            <span>Refresh</span>
+          </button>
+          {canHintFinance(keys.roleKey) ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <button type="button" className={headerBtn}>
+                  <DownloadIcon className="size-4" aria-hidden="true" />
+                  <span>{copy.dashboard.export}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-56">
+                <div className="ctr-menu" role="menu">
+                  <button type="button" role="menuitem" disabled={exp.isPending} onClick={() => exp.mutate("payments")}>{copy.dashboard.exportPayments}</button>
+                  <button type="button" role="menuitem" disabled={exp.isPending} onClick={() => exp.mutate("expenses")}>{copy.dashboard.exportExpenses}</button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          ) : null}
+          <Link className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90" href="/finance/payments">
+            {copy.kpi.paid} &amp; Payments
+          </Link>
+        </>
+      }
     >
-      <DashboardCanvas className={hasApprover && inboxTotal > 0 ? "pb-24" : undefined}>
-        <CommandHeader
-          eyebrow="FINANCE COMMAND"
-          title={copy.dashboard.title}
-          subtitle={copy.subtitle}
-          scopeLabel={s ? (s.scope === "platform" ? copy.scope.platform : copy.scope.agencies) : undefined}
-          sourceKind="live"
-          secondaryActions={
-            <>
-              <button
-                type="button"
-                className="cac-header-btn"
-                onClick={() => { void summary.refetch(); void table.refetch(); void plot.refetch(); }}
-              >
-                <RefreshCwIcon aria-hidden="true" />
-                <span>Refresh</span>
-              </button>
-              {canHintFinance(keys.roleKey) ? (
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button type="button" className="cac-header-btn">
-                      <DownloadIcon aria-hidden="true" />
-                      <span>{copy.dashboard.export}</span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" className="w-56">
-                    <div className="ctr-menu" role="menu">
-                      <button type="button" role="menuitem" disabled={exp.isPending} onClick={() => exp.mutate("payments")}>{copy.dashboard.exportPayments}</button>
-                      <button type="button" role="menuitem" disabled={exp.isPending} onClick={() => exp.mutate("expenses")}>{copy.dashboard.exportExpenses}</button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              ) : null}
-            </>
-          }
-          primaryAction={
-            <Link className="cac-header-btn-primary" href="/finance/payments">
-              {copy.kpi.paid} &amp; Payments
-            </Link>
-          }
-        />
-
+      <div className={hasApprover && inboxTotal > 0 ? "pb-24" : undefined}>
       <div className="ctr">
         {locale !== "en" ? <p className="ctr-small">{copy.nativeReview}</p> : null}
         <RecordingNote copy={copy} />
 
-        <form className="sp-surface ctr-filters" aria-label={copy.dashboard.dateRange} onSubmit={(e) => e.preventDefault()}>
+        <form className="rounded-lg border border-border bg-surface ctr-filters" aria-label={copy.dashboard.dateRange} onSubmit={(e) => e.preventDefault()}>
           <div className="ctr-filter-row">
             <div className="ctr-field" role="group" aria-label={copy.dashboard.dateRange} style={{ flex: "2 1 18rem" }}>
               <span className="ctr-label">{copy.dashboard.dateRange}</span>
@@ -169,7 +160,7 @@ export function FinanceDashboard() {
         </form>
 
         {hasApprover && s ? (
-          <section className="sp-surface ctr-panel" aria-label={copy.dashboard.inbox.title}>
+          <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.dashboard.inbox.title}>
             <h2>{copy.dashboard.inbox.title}</h2>
             {inboxTotal === 0 ? <p className="ctr-small">{copy.dashboard.inbox.none}</p> : (
               <div className="ctr-row">
@@ -183,66 +174,60 @@ export function FinanceDashboard() {
           </section>
         ) : null}
 
-        {summary.error ? <div role="alert" className="sp-surface ctr-panel"><p className="ctr-error">{err(summary.error)}</p><div><button type="button" className="ctr-btn" onClick={() => void summary.refetch()}>{copy.common.retry}</button></div></div> : null}
-        <DashboardKpiGrid columns={5} label={copy.title}>
+        {summary.error ? <div role="alert" className="rounded-lg border border-border bg-surface ctr-panel"><p className="ctr-error">{err(summary.error)}</p><div><button type="button" className="ctr-btn" onClick={() => void summary.refetch()}>{copy.common.retry}</button></div></div> : null}
+        <div role="group" aria-label={copy.title} className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {summary.isLoading ? (
-            [0, 1, 2, 3, 4].map((i) => <DashboardKpiCard key={i} label={copy.title} value="" loading />)
+            [0, 1, 2, 3, 4].map((i) => <FinKpi key={i} label={copy.title} loading />)
           ) : s ? (
             <>
-              <DashboardKpiCard
+              <FinKpi
                 label={copy.kpi.budget}
                 value={<MoneyText minor={s.totals.budgetMinor} locale={locale} compact copy={copy} />}
                 hint={copy.kpi.budgetHint}
-                tone="brand"
                 active={sort === "budget"}
                 onClick={() => url.set({ sort: "budget" })}
                 ariaLabel={`${copy.kpi.budget}: ${s.totals.budgetMinor === null ? copy.money.unavailable : formatLkr(s.totals.budgetMinor, locale)}. ${copy.kpi.filter}`}
               />
-              <DashboardKpiCard
+              <FinKpi
                 label={copy.kpi.committed}
                 value={<MoneyText minor={s.totals.committedMinor} locale={locale} compact copy={copy} />}
                 hint={`${copy.kpi.committedHint} · ${percentFromBp(s.totals.utilizationBp)}`}
-                tone="neutral"
-                progressPercent={s.totals.utilizationBp !== null ? s.totals.utilizationBp / 100 : null}
                 active={sort === "utilization"}
                 onClick={() => url.set({ sort: "utilization" })}
                 ariaLabel={`${copy.kpi.committed}: ${s.totals.committedMinor === null ? copy.money.unavailable : formatLkr(s.totals.committedMinor, locale)}. ${copy.kpi.filter}`}
               />
-              <DashboardKpiCard
+              <FinKpi
                 label={copy.kpi.paid}
                 value={<MoneyText minor={s.totals.paidMinor} locale={locale} compact copy={copy} />}
                 hint={copy.kpi.paidHint}
-                tone="success"
                 href="/finance/payments?tab=paid"
               />
-              <DashboardKpiCard
+              <FinKpi
                 label={copy.kpi.pending}
                 value={<MoneyText minor={s.totals.pendingMinor} locale={locale} compact copy={copy} />}
                 hint={copy.kpi.pendingHint}
-                tone="warning"
                 href="/finance/payments?tab=pending"
               />
-              <DashboardKpiCard
+              <FinKpi
                 label={copy.kpi.remaining}
                 value={<MoneyText minor={s.totals.remainingMinor} locale={locale} compact copy={copy} />}
                 hint={copy.kpi.remainingHint}
-                tone={over ? "critical" : "neutral"}
                 active={over}
                 onClick={() => url.set({ over: over ? null : "1" })}
                 ariaLabel={`${copy.kpi.remaining}: ${s.totals.remainingMinor === null ? copy.money.unavailable : formatLkr(s.totals.remainingMinor, locale)}. ${copy.kpi.filter}`}
               />
             </>
           ) : null}
-        </DashboardKpiGrid>
+        </div>
         {s?.truncated ? <p className="ctr-small">{fill(copy.dashboard.table.truncated, { n: 500 })}</p> : null}
 
-        <section className="sp-surface ctr-panel" aria-label={copy.dashboard.quadrant.title}>
+        <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.dashboard.quadrant.title}>
           <div className="ctr-bar"><h2>{copy.dashboard.quadrant.title}</h2>
             <button type="button" className="ctr-btn" onClick={() => setView(view === "chart" ? "table" : "chart")}>{view === "chart" ? copy.dashboard.quadrant.toTable : copy.dashboard.quadrant.toChart}</button></div>
           {plot.isLoading ? <p className="ctr-small" role="status">{copy.common.loading}</p> : view === "chart" ? <SpendQuadrant rows={plot.data?.rows ?? []} copy={copy} onSelect={setSelected} selectedId={selected} /> : <p className="ctr-small">{copy.dashboard.table.title}: {plot.data?.total ?? 0}</p>}
         </section>
 
-        <section className="sp-surface ctr-panel" aria-label={copy.dashboard.table.title}>
+        <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.dashboard.table.title}>
           <h2>{copy.dashboard.table.title}</h2>
           <form className="ctr-filter-row" onSubmit={(e) => { e.preventDefault(); url.set({ q: search }); }} aria-label={copy.dashboard.table.title}>
             <div className="ctr-field is-wide"><label htmlFor="pt-q">{copy.dashboard.table.search}</label><input id="pt-q" className="ctr-input" value={search} maxLength={80} onChange={(e) => setSearch(e.target.value)} onBlur={() => url.set({ q: search })} /></div>
@@ -264,10 +249,10 @@ export function FinanceDashboard() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id}>
-                      <td><Link href={`/projects/${r.id}/finance`} style={{ fontWeight: 700 }}><span className="ctr-code">{r.code}</span> {r.title}</Link><div className="ctr-small">{statusLabel(r.status)}</div></td>
+                      <td><Link href={`/projects/${r.id}/finance`} style={{ fontWeight: 700 }}><span className="font-medium tabular-nums">{r.code}</span> {r.title}</Link><div className="ctr-small">{statusLabel(r.status)}</div></td>
                       <td>{r.contractor ?? "—"}</td>
                       <td className="fin-right"><MoneyText minor={r.budgetMinor} locale={locale} compact copy={copy} /></td><td className="fin-right"><MoneyText minor={r.committedMinor} locale={locale} compact copy={copy} /></td><td className="fin-right"><MoneyText minor={r.paidMinor} locale={locale} compact copy={copy} /></td>
-                      <td><span className="fin-bar" style={{ width: "6rem" }} role="img" aria-label={percentFromBp(r.utilizationBp)}><b className="is-fin" style={{ width: `${Math.min(100, (r.utilizationBp ?? 0) / 100)}%`, background: (r.utilizationBp ?? 0) > 10000 ? "var(--infra-maroon)" : undefined }} /></span> <span className="ctr-num ctr-small">{percentFromBp(r.utilizationBp)}</span></td>
+                      <td><span className="fin-bar" style={{ width: "6rem" }} role="img" aria-label={percentFromBp(r.utilizationBp)}><b className="is-fin" style={{ width: `${Math.min(100, (r.utilizationBp ?? 0) / 100)}%`, background: (r.utilizationBp ?? 0) > 10000 ? "var(--status-danger-fg)" : undefined }} /></span> <span className="ctr-num ctr-small">{percentFromBp(r.utilizationBp)}</span></td>
                       <td><DualBar financialBp={r.financialBp} physicalBp={r.physicalBp} basis={r.basis} copy={copy} /></td>
                       <td><div className="ctr-chips">{r.flags.slice(0, 2).map((f) => <Chip key={f.code} tone={f.severity === "HIGH" ? "critical" : f.severity === "MEDIUM" ? "pending" : "neutral"}>{copy.flags.code[f.code].label}</Chip>)}{r.flags.length > 2 ? <span className="ctr-tag">{fill(copy.dashboard.table.moreFlags, { n: r.flags.length - 2 })}</span> : null}</div></td>
                     </tr>
@@ -286,7 +271,7 @@ export function FinanceDashboard() {
         </section>
 
         <div className="ctr-cols">
-          <section className="sp-surface ctr-panel" aria-label={copy.dashboard.topFlags.title}>
+          <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.dashboard.topFlags.title}>
             <h2>{copy.dashboard.topFlags.title}</h2>
             {s && s.topFlags.length === 0 ? <p className="ctr-small">{copy.flags.none}</p> : null}
             {s?.topFlags.map((t) => {
@@ -299,12 +284,12 @@ export function FinanceDashboard() {
               );
             })}
           </section>
-          <section className="sp-surface ctr-panel" aria-label={copy.dashboard.recent.title}>
+          <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.dashboard.recent.title}>
             <h2>{copy.dashboard.recent.title}</h2>
             {s && s.recent.length === 0 ? <p className="ctr-small">{copy.dashboard.recent.empty}</p> : null}
             {s?.recent.map((r) => (
               <div key={`${r.kind}-${r.id}`} className="ctr-match">
-                <span className="ctr-code">{r.number ?? r.id.slice(-6)}</span><span>{r.projectCode}</span><MoneyText minor={r.amountMinor} locale={locale} />
+                <span className="font-medium tabular-nums">{r.number ?? r.id.slice(-6)}</span><span>{r.projectCode}</span><MoneyText minor={r.amountMinor} locale={locale} />
                 {r.kind === "payment" ? <PaymentChip status={r.status as PaymentStatus} copy={copy} /> : <ExpenseChip status={r.status as ExpenseStatus} copy={copy} />}
                 <Link className="ctr-btn is-ghost" href={r.kind === "payment" ? "/finance/payments?tab=all" : "/finance/expenses?tab=all"}>{copy.common.view}</Link>
               </div>
@@ -312,7 +297,7 @@ export function FinanceDashboard() {
           </section>
         </div>
       </div>
-      </DashboardCanvas>
+      </div>
       {hasApprover && inboxTotal > 0 ? <div className="fin-sticky-bar"><Link className="ctr-btn is-primary" href={s?.inbox.payments ? "/finance/payments?tab=mine" : s?.inbox.expenses ? "/finance/expenses?tab=needs" : `/projects/${s?.inbox.revisionProjects[0]?.projectId ?? ""}/finance?tab=budget`}>{fill(copy.dashboard.reviewBar, { n: inboxTotal })}</Link></div> : null}
       <ProjectDrawer row={selectedRow} copy={copy} locale={locale} onClose={() => setSelected(null)} />
     </StaffWorkspaceShell>
