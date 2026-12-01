@@ -1,15 +1,11 @@
 "use client";
 
-import type { RiskFactorCategory, RiskOverviewDto } from "@/lib/risk/types";
-import { CATEGORY_LABELS } from "@/lib/risk/view";
+import { useMemo } from "react";
 
-const ORDERED_CATEGORIES: RiskFactorCategory[] = [
-  "DELAY",
-  "PROGRESS",
-  "BUDGET",
-  "SCHEDULE",
-  "COORDINATION",
-];
+import { ChartCard } from "@/components/charts/chart-card";
+import { BarChart } from "@/components/charts/lazy";
+import { buildCategoryRows } from "@/lib/risk/category-data";
+import type { RiskOverviewDto } from "@/lib/risk/types";
 
 export function CategoryBreakdown({
   overview,
@@ -22,55 +18,46 @@ export function CategoryBreakdown({
   onSelectCategory: (cat?: string) => void;
   className?: string;
 }) {
-  const categories: Partial<Record<RiskFactorCategory, { highPlusCount?: number }>> =
-    overview?.categories ?? {};
-  const totalAssessed = overview?.counts?.assessed || 1;
+  const rows = useMemo(() => buildCategoryRows(overview), [overview]);
 
   return (
-    <div
-      className={`rounded-lg border border-border bg-surface p-4  space-y-3 ${className}`}
+    <ChartCard
+      className={className}
+      title="Category Risk Exposure"
+      description="Projects flagged High or above, by risk category"
+      status={overview ? "ready" : "unavailable"}
+      unavailableText="Category exposure is not available yet."
     >
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-text-primary">
-          Category Risk Exposure
-        </h3>
-        <span className="text-xs text-text-muted">≥ High Flagged Projects</span>
-      </div>
-
-      <div className="space-y-2.5">
-        {ORDERED_CATEGORIES.map((cat) => {
-          const count = categories[cat]?.highPlusCount ?? 0;
-          const pct = Math.min(100, Math.round((count / totalAssessed) * 100));
-          const label = CATEGORY_LABELS[cat] ?? cat;
-          const isSelected = selectedCategory === cat;
-
+      <BarChart
+        data={rows}
+        xKey="label"
+        xLabel="Risk category"
+        series={[{ key: "count", label: "Flagged projects (High or above)", color: "var(--status-danger-fg)" }]}
+        orientation="rows"
+        labelKey="text"
+        ariaLabel="Projects flagged High or above for each risk category"
+        height={Math.max(220, rows.length * 44)}
+        showLegend={false}
+      />
+      <div role="group" aria-label="Filter projects by risk category" className="mt-3 flex flex-wrap gap-2">
+        {rows.map((row) => {
+          const selected = selectedCategory === row.key;
           return (
             <button
-              key={cat}
+              key={row.key}
               type="button"
-              onClick={() => onSelectCategory(isSelected ? undefined : cat)}
-              className={`w-full text-left rounded p-1.5 transition-colors hover:bg-surface-muted focus:outline-none focus:ring-1 focus:ring-ring ${
-                isSelected ? "bg-surface-muted ring-1 ring-status-selected-border" : ""
+              aria-pressed={selected}
+              onClick={() => onSelectCategory(selected ? undefined : row.key)}
+              title={row.label}
+              className={`type-label max-w-[16rem] truncate rounded-md border px-2.5 py-1 text-text-secondary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring ${
+                selected ? "border-status-selected-border bg-surface-muted text-text" : "border-border bg-surface"
               }`}
             >
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="font-medium text-text-secondary">{label}</span>
-                <span className="tabular-nums text-text-primary">
-                  {count} ({pct}%)
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-border">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    count > 0 ? "bg-status-danger-fg" : "bg-border"
-                  }`}
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+              {row.label} · {row.text}
             </button>
           );
         })}
       </div>
-    </div>
+    </ChartCard>
   );
 }
