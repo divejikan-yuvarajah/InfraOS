@@ -1,10 +1,10 @@
 # Deploying INFRAOS to Render
 
-Two Render **Web Services** from one GitHub repository (npm workspaces): the **API** (Express) and the **web app** (Next.js). The database stays on **MongoDB Atlas**. The optional **AI service** (FastAPI, `infraos-ai` in `render.yaml`) is described in the section at the end of this guide.
+Three Render **Web Services** from one GitHub repository (`render.yaml`): the **API** (`infraos-api`, Express), the **web app** (`infraos-web`, Next.js), and the **AI service** (`infraos-ai`, FastAPI). The database stays on **MongoDB Atlas** (with GridFS for file uploads); vector search uses **Qdrant Cloud** when `infraos-ai` is wired.
 
 ```text
-Browser ──► infraos-web (Next.js)  ──► infraos-api (Express) ──► MongoDB Atlas
-              onrender.com               onrender.com               (GridFS stores files)
+Browser ──► infraos-web (Next.js) ──► infraos-api (Express) ──► MongoDB Atlas (GridFS)
+              onrender.com              onrender.com        └──► infraos-ai (FastAPI) ──► Qdrant Cloud / OpenRouter
 ```
 
 > Demo and seed data is synthetic. This guide is for a demo or staging deployment. It is not a production-readiness sign-off.
@@ -32,32 +32,38 @@ git push origin <your-branch>
 
 1. Render dashboard, then **New**, then **Blueprint**.
 2. Connect the repository and choose the branch.
-3. Render reads `render.yaml` and shows two services: `infraos-api` and `infraos-web`.
+3. Render reads `render.yaml` and shows **three** services: `infraos-api`, `infraos-web`, and `infraos-ai`.
 4. Fill in the prompted values (`sync: false` ones):
 
 | Service | Variable | Value |
 |---|---|---|
 | infraos-api | `MONGODB_URI` | your Atlas connection string |
 | infraos-api | `MONGODB_DB_NAME` | for example `infraos_dev` |
-| infraos-api | `FRONTEND_ORIGIN` | the web URL (you will not know it yet: enter a placeholder such as `https://infraos-web.onrender.com`, then fix it in step 5) |
+| infraos-api | `FRONTEND_ORIGIN` | the web URL (placeholder `https://infraos-web.onrender.com`, then fix in step 5) |
+| infraos-api | `AI_BASE_URL` | `infraos-ai` origin (optional; leave empty if AI is disabled, or fix in step 5) |
+| infraos-api | `AI_INTERNAL_SECRET` | random 48+ byte secret; must match `infraos-ai` |
 | infraos-web | `NEXT_PUBLIC_API_BASE_URL` | the API URL (placeholder `https://infraos-api.onrender.com`, fix in step 5) |
+| infraos-ai | `AI_INTERNAL_SECRET` | same secret as `infraos-api` |
+| infraos-ai | `OPENROUTER_API_KEY` | OpenRouter API key (optional if AI disabled) |
+| infraos-ai | `QDRANT_URL` | Qdrant Cloud HTTPS cluster URL |
+| infraos-ai | `QDRANT_API_KEY` | Qdrant Cloud API key |
 
 `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET` are generated for you. They are different random values.
 
-5. Click **Apply**. Both services build.
+5. Click **Apply**. All three services build.
 
 ### Manual alternative (no Blueprint)
 
-Create two Web Services from the same repo with these settings:
+Create three Web Services from the same repo with these settings:
 
-| Setting | API | Web |
-|---|---|---|
-| Root directory | *(empty)* | *(empty)* |
-| Runtime | Node | Node |
-| Build command | `npm ci` | `npm ci && npm run build -w @infraos/web` |
-| Start command | `npm run start -w @infraos/api` | `npm run start -w @infraos/web` |
-| Health check path | `/api/v1/health` | *(none)* |
-| Instance type | Free is fine | **Starter or larger** (Next.js build runs out of memory on 512 MB) |
+| Setting | API (`infraos-api`) | Web (`infraos-web`) | AI (`infraos-ai`) |
+|---|---|---|---|
+| Root directory | *(empty)* | *(empty)* | `apps/ai-service` |
+| Runtime | Node (`22`) | Node (`22`) | Python (`3.12.7`) |
+| Build command | `npm ci` | `npm ci && npm run build -w @infraos/web` | `pip install .` |
+| Start command | `npm run start -w @infraos/api` | `npm run start -w @infraos/web` | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/api/v1/health` | *(none)* | `/health` |
+| Instance type | Free is fine | **Starter or larger** (Next.js build runs out of memory on 512 MB) | Free (sleeps when idle) |
 
 Add the environment variables from section 4.
 
@@ -77,8 +83,23 @@ Add the environment variables from section 4.
 | `REFRESH_TOKEN_SECRET` | random, 32+ characters, **different** from the access secret |
 | `ACCESS_TOKEN_TTL` / `REFRESH_TOKEN_TTL` | `15m` / `7d` |
 | `LOG_LEVEL` | `info` |
-| `STORAGE_PROVIDER` | leave empty (GridFS) |
-| `DOCUMENT_MAX_FILE_MB` | optional, for example `10` |
+| `STORAGE_PROVIDER` | optional (`gridfs`, `r2`, or `local`; leave empty for GridFS) |
+| `AI_BASE_URL` / `AI_INTERNAL_SECRET` | optional; set both to enable `infraos-ai` integration |
+| `AI_INTERNAL_SECRET_PREVIOUS` | optional; zero-downtime secret rotation |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURE`, `ADMIN_APPROVAL_EMAIL` | optional; email delivery & approval alerts |
+| `RISK_SCHEDULE_ENABLED`, `RISK_SCHEDULE_HOUR`, `RISK_MAX_PROJECTS_PER_RUN` | optional; daily risk job tuning |
+
+**infraos-ai**
+
+| Key | Value |
+|---|---|
+| `PYTHON_VERSION` | `3.12.7` |
+| `APP_ENV` | `production` |
+| `AI_EMBED_MODEL` | `baai/bge-m3` |
+| `AI_INTERNAL_SECRET` | same 48+ byte secret as `infraos-api` |
+| `OPENROUTER_API_KEY` | OpenRouter API key |
+| `QDRANT_URL` / `QDRANT_API_KEY` | Qdrant Cloud HTTPS URL and key |
+| `AI_CHAT_MODEL`, `AI_CHAT_MODEL_STRONG`, `AI_VISION_MODEL`, `AI_INTERNAL_SECRET_PREVIOUS` | optional; fail closed when unset |
 
 **infraos-web** (these are baked in at **build** time)
 
@@ -91,13 +112,14 @@ Add the environment variables from section 4.
 
 Never put database, JWT or storage secrets into a `NEXT_PUBLIC_*` variable.
 
-## 5. Wire the two services together
+## 5. Wire the three services together (first-deploy order)
 
-Cross-site cookies need exact origins, so do this once both URLs exist:
+Cross-site cookies need exact origins, so do this once all assigned URLs exist:
 
-1. Open `infraos-api` and `infraos-web` and note their URLs (`https://infraos-api.onrender.com`, `https://infraos-web.onrender.com`, or whatever Render assigned).
-2. `infraos-api`: set `FRONTEND_ORIGIN` to the **web** URL. Save (Render redeploys).
-3. `infraos-web`: set `NEXT_PUBLIC_API_BASE_URL` to the **API** URL. Then **Manual Deploy**, then **Clear build cache & deploy** so the value is built in.
+1. Note the assigned URLs for `infraos-ai`, `infraos-api`, and `infraos-web`.
+2. `infraos-ai`: confirm `AI_INTERNAL_SECRET`, `OPENROUTER_API_KEY`, `QDRANT_URL`, and `QDRANT_API_KEY` are set (and `/health` returns `200`).
+3. `infraos-api`: set `FRONTEND_ORIGIN` to the exact **web** URL (and `AI_BASE_URL` to the `infraos-ai` URL + matching `AI_INTERNAL_SECRET`). Save (Render redeploys).
+4. `infraos-web`: set `NEXT_PUBLIC_API_BASE_URL` to the exact **API** URL. Then **Manual Deploy** -> **Clear build cache & deploy** so the value is compiled into the Next.js bundle.
 
 The refresh cookie is `HttpOnly; Secure; SameSite=None`, so both services must be served over HTTPS (Render does this by default).
 
