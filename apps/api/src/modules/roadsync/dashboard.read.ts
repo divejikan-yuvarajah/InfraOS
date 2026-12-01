@@ -17,7 +17,9 @@ import { Candidate } from "./models/candidate.model.js";
 import { ConflictRecord } from "./models/conflict-record.model.js";
 import { CoordinationRequest } from "./models/coordination.model.js";
 import { Amendment, Resolution } from "./models/resolution.model.js";
+import { WorkRequest } from "./models/work-request.model.js";
 import { approvalsSummary } from "./resolution.read.js";
+import type { ScanCoverage } from "./detection.service.js";
 
 const oid = (id: string) => new mongoose.Types.ObjectId(id);
 const d = (v: unknown): Date | null => (v ? new Date(v as Date) : null);
@@ -99,15 +101,28 @@ async function overviewCached(w: Who, q: DashQuery, range: Range, bypass: boolea
 
 const SEV = { critical: 0, warning: 1, info: 2 } as const;
 export async function dashboardOverview(w: Who, q: DashQuery, range: Range, canWrite: boolean) {
-  const [{ value, cached: hit, generatedAt }, rec, coord, appr] = await Promise.all([
-    overviewCached(w, q, range, Boolean(q.refresh && w.national)), recordSummary(w), coordinationSummary(w, canWrite), approvalsSummary(w),
+  const wrScope = w.national ? {} : { agencyId: { $in: [...w.scopeIds].map(oid) } };
+  const [{ value, cached: hit, generatedAt }, rec, coord, appr, truncatedWrCount, scannedWrCount] = await Promise.all([
+    overviewCached(w, q, range, Boolean(q.refresh && w.national)),
+    recordSummary(w),
+    coordinationSummary(w, canWrite),
+    approvalsSummary(w),
+    WorkRequest.countDocuments({ ...wrScope, "detection.counts.truncated": true }),
+    WorkRequest.countDocuments({ ...wrScope, "detection.status": "completed" }),
   ]);
   const signals: Signal[] = [...value.signals as Signal[]];
   if (appr.overdue) signals.push({ code: "approvals_overdue", severity: "warning", params: { count: appr.overdue }, drilldown: { page: "approvals", query: { overdue: "true" } } });
   signals.sort((a, b) => SEV[a.severity] - SEV[b.severity]);
+  const scanCoverage: ScanCoverage = {
+    partial: truncatedWrCount > 0,
+    scanned: scannedWrCount,
+    available: scannedWrCount,
+    ...(truncatedWrCount > 0 ? { capReason: "detection_truncated" } : {}),
+  };
   return {
     scope: { level: w.national ? "national" : "agency", ...(w.national ? {} : { agencyId: w.actor.agencyId }) },
     range: { key: q.range, start: range.start.toISOString(), end: range.end.toISOString(), days: range.days }, generatedAt, cached: hit, ...value,
+    scanCoverage,
     signals: signals.slice(0, DASH.SIGNALS_MAX),
     attention: {
       needsMyAck: rec.needsMyAck, needsMyResponse: coord.needsMyResponse, needsMyApproval: appr.pending, startingSoon: rec.startingIn14d,

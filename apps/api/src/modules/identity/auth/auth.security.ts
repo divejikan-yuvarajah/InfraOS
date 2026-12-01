@@ -3,37 +3,17 @@ import rateLimit from "express-rate-limit";
 
 import { env } from "../../../config/env.js";
 import { failure } from "../../../shared/http/envelope.js";
+import { isAllowedOrigin } from "../../../shared/http/origin.js";
 
 export function isAllowedAuthOrigin(req: Request): boolean {
-  const allowed = env.FRONTEND_ORIGIN;
-  if (!allowed || allowed === "*") return false;
   const origin = req.header("origin");
   if (origin) {
-    if (origin === allowed) return true;
-    if (env.NODE_ENV === "development") {
-      if (
-        (allowed === "http://localhost:3000" && origin === "http://127.0.0.1:3000") ||
-        (allowed === "http://127.0.0.1:3000" && origin === "http://localhost:3000")
-      ) {
-        return true;
-      }
-    }
-    return false;
+    return isAllowedOrigin(origin);
   }
   const referer = req.header("referer");
   if (!referer) return false;
   try {
-    const parsedOrigin = new URL(referer).origin;
-    if (parsedOrigin === allowed) return true;
-    if (env.NODE_ENV === "development") {
-      if (
-        (allowed === "http://localhost:3000" && parsedOrigin === "http://127.0.0.1:3000") ||
-        (allowed === "http://127.0.0.1:3000" && parsedOrigin === "http://localhost:3000")
-      ) {
-        return true;
-      }
-    }
-    return false;
+    return isAllowedOrigin(new URL(referer).origin);
   } catch {
     return false;
   }
