@@ -87,7 +87,7 @@ export function ModelCatalogEditor({
       ) : null}
 
       {probeResult ? (
-        <div className="ctr-panel" style={{ background: "rgba(37, 99, 235, 0.04)", display: "grid", gap: "0.5rem" }}>
+        <div className="ctr-panel" style={{ background: "var(--status-info-bg)", display: "grid", gap: "0.5rem" }}>
           <div className="ctr-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.4rem" }}>
             <strong style={{ fontSize: "0.86rem" }}>{copy.settings.probeResultTitle}</strong>
             <span

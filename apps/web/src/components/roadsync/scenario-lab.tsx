@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AlertTriangleIcon, FlaskConicalIcon, Loader2Icon, PlusIcon, SaveIcon, Trash2Icon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader } from "@/components/common/civic-atlas-primitives";
+import { StatusBadge } from "@/components/common/status-badge";
 import { ApiError } from "@/lib/api/client";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
 import { BAND_COLOR, fmt } from "@/lib/roadsync/assessment";
@@ -131,19 +131,21 @@ export function ScenarioLab({ id, prefill }: { id: string; prefill?: Handoff | n
 
 function Shell({ copy, id, no, children }: { copy: SimCopy; id: string; no?: string; children: React.ReactNode }) {
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader><div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
-      <CommandHeader
-        eyebrow={`RoadSync · Scenario Lab${no ? ` · ${no}` : ""}`}
-        title={copy.title}
-        subtitle={copy.subtitle}
-        sourceKind="demo"
-        sourceLabel="Simulation sandbox"
-        secondaryActions={
-          <Link className="cac-header-btn" href={`/roadsync/conflicts/${id}?tab=resolution`}>
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.subtitle}
+      wide
+      context={<div className="flex flex-wrap items-center gap-2"><StatusBadge variant="neutral" size="sm" label="Simulation sandbox" /></div>}
+      actions={
+        <>
+          <Link className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" href={`/roadsync/conflicts/${id}?tab=resolution`}>
             {copy.back}{no ? ` ${no}` : ""}
           </Link>
-        }
-      />
+
+        </>
+      }
+    >
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-gutter-desktop py-4 pb-10">
       <div className="rz sl">
         <p className="rs-help">{copy.demoNote}</p>
         {children}

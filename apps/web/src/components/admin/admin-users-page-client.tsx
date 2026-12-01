@@ -1,11 +1,12 @@
 "use client";
 
+import { BadgeCheckIcon, DownloadIcon, GavelIcon, ListFilterIcon, ShieldCheckIcon, UserCheckIcon, UserPlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { DataSourceBadge } from "@/components/common/civic-atlas-primitives";
+import { KpiCard } from "@/components/common/kpi-card";
 import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { ApiError } from "@/lib/api/client";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
@@ -210,7 +211,7 @@ export function AdminUsersPageClient() {
     const users = listQuery.data?.users ?? [];
     const payload = {
       exportedAt: new Date().toISOString(),
-      module: "CORE-03.09 Staff Identity Registry",
+      module: "Staff registry",
       total: listQuery.data?.total ?? users.length,
       users,
     };
@@ -263,53 +264,33 @@ export function AdminUsersPageClient() {
   const isSuperAdmin = actor?.roleKey === "SUPER_ADMIN";
 
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader>
-      <div className="p-4 sm:p-gutter-desktop max-w-[1600px] mx-auto w-full flex flex-col gap-space-lg">
-        {/* Page Header & Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-sm border-b border-outline-variant/30">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 bg-primary-container text-primary-fixed font-mono text-[11px] font-semibold tracking-wider rounded">
-                CORE-03.09 &amp; 03.14
-              </span>
-              <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary">
-                SOVEREIGN IDENTITY &amp; INSTITUTIONAL SCOPING
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              {copy.title} &amp; Assignment Studio
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-              {copy.subtitle}
-            </p>
-          </div>
-          <div className="flex items-center gap-space-sm shrink-0">
-            <Link
-              href="/admin/registrations"
-              className="h-10 px-4 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 font-label-md text-label-md hover:bg-amber-500/20 transition-colors flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
-              <span>Pending Registrations</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleExportRegistry}
-              className="h-10 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[18px]">download</span>
-              <span>Export Registry</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowProvisionDrawer((prev) => !prev)}
-              className="h-10 px-4 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container transition-colors flex items-center gap-2 shadow-2xs"
-            >
-              <span className="material-symbols-outlined text-[18px]">person_add</span>
-              <span>Provision Staff Account</span>
-            </button>
-          </div>
-        </div>
-
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.subtitle}
+      wide
+      breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: copy.title }]}
+      actions={
+        <>
+          <Link href="/admin/registrations" className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted">
+            <UserCheckIcon className="size-4" aria-hidden="true" />
+            <span>Pending Registrations</span>
+          </Link>
+          <button type="button" onClick={handleExportRegistry} className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted">
+            <DownloadIcon className="size-4" aria-hidden="true" />
+            <span>Export Registry</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowProvisionDrawer((prev) => !prev)}
+            className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
+          >
+            <UserPlusIcon className="size-4" aria-hidden="true" />
+            <span>Provision Staff Account</span>
+          </button>
+        </>
+      }
+    >
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
         {locale !== "en" ? <p className="text-xs text-slate-600">{copy.nativeReview}</p> : null}
 
         <p role="note" className="rounded border bg-amber-50 p-3 text-sm text-amber-950">
@@ -325,84 +306,17 @@ export function AdminUsersPageClient() {
             <button
               type="button"
               onClick={() => setFeedback(null)}
-              className="text-xs font-mono uppercase text-on-surface-variant hover:text-on-surface"
+              className="text-xs font-mono text-on-surface-variant hover:text-on-surface"
             >
               Dismiss
             </button>
           </div>
         ) : null}
 
-        {/* 4-Card Quick Stat Barometer */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Total Staff Accounts
-              </span>
-              <span className="material-symbols-outlined text-outline text-[20px]">group</span>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-on-surface font-mono">
-                {data.total}
-              </span>
-              <span className="font-body-sm text-body-sm text-emerald-700 font-medium">
-                Page {data.page} ({data.users.length} shown)
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Active &amp; Scoped
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-on-surface font-mono">
-                {activeCount}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant">
-                Verified Agency Bindings
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Disabled / Held
-              </span>
-              <span className="material-symbols-outlined text-error text-[20px]">block</span>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-error font-mono">
-                {disabledCount}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-error-container bg-error-container px-1.5 py-0.5 rounded font-mono text-[11px]">
-                Token Revoked
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                MFA Hardware Attested
-              </span>
-              <span className="material-symbols-outlined text-secondary text-[20px]">
-                verified_user
-              </span>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-on-surface font-mono">
-                100%
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant font-mono text-[11px]">
-                GovPKI FIDO2
-              </span>
-            </div>
-          </div>
+        <div role="group" aria-label={copy.title} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <KpiCard label="Total staff accounts" value={data.total} helperText={`Page ${data.page} (${data.users.length} shown)`} />
+          <KpiCard label="Active and scoped" value={activeCount} helperText="On this page" />
+          <KpiCard label="Disabled or suspended" value={disabledCount} helperText="On this page" />
         </div>
 
         {/* Provision Pending Staff Form (Always accessible in DOM for tests & quick provisioning) */}
@@ -480,16 +394,14 @@ export function AdminUsersPageClient() {
           </div>
         </form>
 
-        {/* Main Split Workspace: CORE-03.09 Staff Identity Registry (Left 7 Cols) + CORE-03.14 Assignment Studio (Right 5 Cols) */}
+        {/* Main split workspace: staff registry (left) and assignment studio (right) */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
-          {/* LEFT 7 COLUMNS: CORE-03.09 Staff Identity Registry */}
+          {/* Left: staff registry */}
           <div className="xl:col-span-7 bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-2xs flex flex-col overflow-hidden">
             {/* Filter & Search Toolbar */}
             <div className="p-space-md border-b border-outline-variant/30 bg-surface-container-low/40 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
               <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">
-                  filter_list
-                </span>
+                <ListFilterIcon className="size-4.5 absolute left-3 top-2.5 text-outline" aria-hidden="true" />
                 <input
                   type="search"
                   aria-label={copy.search}
@@ -528,7 +440,7 @@ export function AdminUsersPageClient() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+                    <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
                       <th className="py-3 px-4">Staff Identity &amp; Email</th>
                       <th className="py-3 px-3">Role Authority</th>
                       <th className="py-3 px-3">Agency Scope</th>
@@ -554,13 +466,13 @@ export function AdminUsersPageClient() {
                               <span className="font-label-md text-label-md text-on-surface">
                                 {u.displayName}
                               </span>
-                              <span className="font-mono text-[11px] text-on-surface-variant">
+                              <span className="font-mono text-xs text-on-surface-variant">
                                 {u.email}
                               </span>
                             </div>
                           </td>
                           <td className="py-3 px-3">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-primary-container text-primary-fixed font-mono text-[11px] font-semibold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-primary-container text-primary-fixed font-mono text-xs font-semibold">
                               {u.roleKey}
                             </span>
                           </td>
@@ -571,7 +483,7 @@ export function AdminUsersPageClient() {
                           </td>
                           <td className="py-3 px-3">
                             <span
-                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-sm text-[11px] ${
+                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-sm text-xs ${
                                 u.status === "ACTIVE"
                                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                   : u.status === "DISABLED" || u.status === "SUSPENDED"
@@ -598,7 +510,7 @@ export function AdminUsersPageClient() {
                                 e.stopPropagation();
                                 selectUser(u);
                               }}
-                              className={`px-2.5 py-1 rounded font-label-sm text-[11px] uppercase tracking-wider ${
+                              className={`px-2.5 py-1 rounded font-label-sm text-xs ${
                                 isRowSelected
                                   ? "bg-secondary text-on-secondary"
                                   : "border border-outline-variant/60 bg-surface-container-lowest text-on-surface hover:bg-surface-container"
@@ -641,7 +553,7 @@ export function AdminUsersPageClient() {
             </div>
           </div>
 
-          {/* RIGHT 5 COLUMNS: CORE-03.14 Institutional Assignment & Lifecycle Studio (Mobile Drawer / Desktop Side Panel) */}
+          {/* Right: assignment studio (mobile drawer / desktop side panel) */}
           <div
             className={
               selected
@@ -655,10 +567,6 @@ export function AdminUsersPageClient() {
                 <div className="bg-primary-container text-surface-container-lowest p-space-md flex items-center justify-between">
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="px-1.5 py-0.5 rounded bg-secondary text-on-secondary font-mono text-[10px] font-bold">
-                        CORE-03.14
-                      </span>
-                      <DataSourceBadge kind="live" />
                     </div>
                     <h2 className="font-title-lg text-title-lg text-surface-container-lowest mt-1">
                       Institutional Role &amp; Agency Reassignment
@@ -674,9 +582,7 @@ export function AdminUsersPageClient() {
                         Close
                       </button>
                     )}
-                    <span className="material-symbols-outlined text-secondary-fixed text-[24px]">
-                      admin_panel_settings
-                    </span>
+                    <ShieldCheckIcon className="size-6 text-secondary-fixed" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -695,7 +601,7 @@ export function AdminUsersPageClient() {
                       </span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-label-sm text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-label-sm text-xs">
                     {activeSelected.status}
                   </span>
                 </div>
@@ -704,7 +610,7 @@ export function AdminUsersPageClient() {
                 <div className="p-space-md flex flex-col gap-space-md">
                   {/* Edit Staff Name Section */}
                   <div className="flex flex-col gap-2 pb-3 border-b border-outline-variant/30">
-                    <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+                    <span className="font-label-sm text-label-sm text-on-surface-variant">
                       1. Identity Name Record
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -744,12 +650,12 @@ export function AdminUsersPageClient() {
 
                   {/* Current vs Target Scope Diff */}
                   <div className="flex flex-col gap-2">
-                    <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+                    <span className="font-label-sm text-label-sm text-on-surface-variant">
                       2. Institutional Assignment Transition Diff
                     </span>
                     <div className="p-3 rounded-lg bg-surface-container border border-outline-variant/50 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-[10px] font-mono uppercase text-on-surface-variant block">
+                        <span className="text-xs font-mono text-on-surface-variant block">
                           Current Binding
                         </span>
                         <span className="font-mono font-bold text-on-surface">
@@ -757,7 +663,7 @@ export function AdminUsersPageClient() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono uppercase text-secondary block">
+                        <span className="text-xs font-mono text-secondary block">
                           Proposed Target
                         </span>
                         <span className="font-mono font-bold text-secondary">
@@ -817,9 +723,7 @@ export function AdminUsersPageClient() {
                     </label>
 
                     <div className="p-2.5 rounded bg-amber-50 border border-amber-200 flex items-start gap-2 text-amber-950 text-xs">
-                      <span className="material-symbols-outlined text-amber-700 text-[16px] shrink-0 mt-0.5">
-                        gavel
-                      </span>
+                      <GavelIcon className="size-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
                         <strong>SoD &amp; Session Renewal:</strong> Committing an assignment transition increments credential epoch, revokes active refresh tokens, and records an immutable audit event.
                       </span>
@@ -836,7 +740,7 @@ export function AdminUsersPageClient() {
                           }}
                           className="h-9 px-4 rounded bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary-container transition-colors flex items-center gap-1.5 shadow-2xs"
                         >
-                          <span className="material-symbols-outlined text-[16px]">verified</span>
+                          <BadgeCheckIcon className="size-4" aria-hidden="true" />
                           <span>Confirm Reassignment</span>
                         </button>
                       </div>
@@ -849,7 +753,7 @@ export function AdminUsersPageClient() {
                       <span className="font-label-md text-label-md text-error">
                         Account Lifecycle Control
                       </span>
-                      <span className="text-[11px] text-on-surface-variant">
+                      <span className="text-xs text-on-surface-variant">
                         Immediately revokes active JWT &amp; refresh tokens
                       </span>
                     </div>

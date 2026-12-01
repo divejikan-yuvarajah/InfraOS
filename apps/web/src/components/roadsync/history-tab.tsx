@@ -91,7 +91,7 @@ export function HistoryTab({ conflictId, conflictNo, locale }: { conflictId: str
               : <EntryRow key={it.seq} e={it} open={open === it.seq} onToggle={() => setOpen(open === it.seq ? null : it.seq)} locale={locale} />)}
         </ol>
       )}
-      <p className="rs-help">{fmt(h.total, { n: data?.total ?? 0 })}</p>
+      {data ? <p className="rs-help">{fmt(h.total, { n: data.total })}</p> : null}
       {next !== null ? <button type="button" className="rs-btn" disabled={more} onClick={() => void loadMore()}>{more ? <Loader2Icon aria-hidden="true" className="animate-spin" /> : null}{h.loadMore}</button> : null}
     </div>
   );

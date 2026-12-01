@@ -1,9 +1,13 @@
 "use client";
 
+import { BadgeCheckIcon, DownloadIcon, LandmarkIcon, NetworkIcon } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { KpiCard } from "@/components/common/kpi-card";
+import { ErrorState } from "@/components/feedback/error-state";
+import { LoadingState } from "@/components/feedback/loading-state";
 import { ApiError } from "@/lib/api/client";
 import {
   createAgency,
@@ -192,7 +196,7 @@ export function AdminAgenciesPageClient() {
   const handleExportDagJson = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      module: "CORE-03.22 & CORE-03.26 Institutional Hierarchy Atlas",
+      module: "Agency hierarchy",
       total: listQuery.data?.total ?? allAgencies.length,
       agencies: allAgencies,
     };
@@ -209,8 +213,8 @@ export function AdminAgenciesPageClient() {
 
   if (!hasToken || listQuery.isPending) {
     return (
-      <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide>
-        <p role="status">Loading…</p>
+      <StaffWorkspaceShell title={copy.title} subtitle={copy.subtitle} wide breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: copy.title }]}>
+        <LoadingState variant="section" label="Loading agencies" />
       </StaffWorkspaceShell>
     );
   }
@@ -218,19 +222,11 @@ export function AdminAgenciesPageClient() {
   if (listQuery.isError) {
     const kind = classifyAgencyError(listQuery.error);
     return (
-      <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide>
-        <div role="alert" className="rounded border p-4">
-          <p>{kind === "forbidden" ? copy.forbidden : copy.unavailable}</p>
-          {kind !== "forbidden" ? (
-            <button
-              type="button"
-              onClick={() => void listQuery.refetch()}
-              className="mt-2 underline"
-            >
-              Retry
-            </button>
-          ) : null}
-        </div>
+      <StaffWorkspaceShell title={copy.title} subtitle={copy.subtitle} wide breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: copy.title }]}>
+        <ErrorState
+          title={kind === "forbidden" ? copy.forbidden : copy.unavailable}
+          onRetry={kind !== "forbidden" ? () => void listQuery.refetch() : undefined}
+        />
       </StaffWorkspaceShell>
     );
   }
@@ -243,58 +239,37 @@ export function AdminAgenciesPageClient() {
   const proposedParent = parentAgencyId ? agencyById.get(parentAgencyId) ?? null : null;
 
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader>
-      <div className="p-4 sm:p-gutter-desktop max-w-[1600px] mx-auto w-full flex flex-col gap-space-lg">
-        {/* Page Header & Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-sm border-b border-outline-variant/30">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 bg-primary-container text-primary-fixed font-mono text-[11px] font-semibold tracking-wider rounded">
-                CORE-03.22, 03.26, 03.28 &amp; 03.30
-              </span>
-              <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary">
-                STATUTORY HIERARCHY &amp; JURISDICTION ATLAS
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              {copy.title} Directory &amp; Institutional Hierarchy Atlas
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-              {copy.subtitle} Govern parent-child ministry trees, corridor permit routing authority, and zero-orphan deactivation rules.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-space-sm shrink-0">
-            <button
-              type="button"
-              onClick={handleExportDagJson}
-              className="h-10 px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined text-[18px]">download</span>
-              <span>Export DAG JSON</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setViewMode((v) =>
-                  v === "REPARENT_STUDIO" ? "HIERARCHY_DAG" : "REPARENT_STUDIO",
-                )
-              }
-              className={`h-10 px-4 rounded-lg font-label-md text-label-md transition-colors flex items-center gap-2 ${
-                viewMode === "REPARENT_STUDIO"
-                  ? "bg-primary-container text-white"
-                  : "bg-secondary text-on-secondary hover:bg-secondary-container"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[18px]">account_tree</span>
-              <span>
-                {viewMode === "REPARENT_STUDIO"
-                  ? "Return to Hierarchy Atlas"
-                  : "Open Reparenting Studio (CORE-03.28)"}
-              </span>
-            </button>
-          </div>
-        </div>
-
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.subtitle}
+      wide
+      breadcrumbs={[{ label: "Administration", href: "/admin/governance" }, { label: copy.title }]}
+      actions={
+        <>
+          <button type="button" onClick={handleExportDagJson} className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted">
+            <DownloadIcon className="size-4" aria-hidden="true" />
+            <span>Export agencies (JSON)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setViewMode((v) =>
+                v === "REPARENT_STUDIO" ? "HIERARCHY_DAG" : "REPARENT_STUDIO",
+              )
+            }
+            className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
+          >
+            <NetworkIcon className="size-4" aria-hidden="true" />
+            <span>
+              {viewMode === "REPARENT_STUDIO"
+                ? "Return to hierarchy"
+                : "Open reparenting studio"}
+            </span>
+          </button>
+        </>
+      }
+    >
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
         {locale !== "en" ? <p className="text-xs text-slate-600">{copy.nativeReview}</p> : null}
         {!writable ? (
           <p role="note" className="rounded border bg-slate-50 p-3 text-sm text-slate-800">
@@ -310,84 +285,17 @@ export function AdminAgenciesPageClient() {
             <button
               type="button"
               onClick={() => setFeedback(null)}
-              className="text-xs font-mono uppercase text-on-surface-variant"
+              className="text-xs font-mono text-on-surface-variant"
             >
               Dismiss
             </button>
           </div>
         ) : null}
 
-        {/* 4-Card Statutory Agency Barometer */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Registered Entities
-              </span>
-              <span className="material-symbols-outlined text-outline text-[20px]">domain</span>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-on-surface font-mono">
-                {data.total}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant">
-                {data.agencies.filter((a) => !a.parentAgencyId).length} Root Authorities
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Hierarchy DAG Status
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-emerald-700 font-mono">
-                Acyclic
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant font-mono text-[11px]">
-                0 Circular Paths
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Active Statutory Nodes
-              </span>
-              <span className="material-symbols-outlined text-secondary text-[20px]">
-                share_location
-              </span>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-on-surface font-mono">
-                {data.agencies.filter((a) => a.status === "ACTIVE").length}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-surface-variant">
-                Corridor Permit Ready
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-surface-container-lowest p-space-md rounded-lg border border-outline-variant/40 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                Deactivation Holds
-              </span>
-              <span className="material-symbols-outlined text-error text-[20px]">shield_lock</span>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between">
-              <span className="font-headline-md text-headline-md font-bold text-error font-mono">
-                {childCountForSelected}
-              </span>
-              <span className="font-body-sm text-body-sm text-on-error-container bg-error-container px-1.5 py-0.5 rounded font-mono text-[11px]">
-                Child Deps Protected
-              </span>
-            </div>
-          </div>
+        <div role="group" aria-label={copy.title} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <KpiCard label="Registered agencies" value={data.total} />
+          <KpiCard label="Root agencies on this page" value={data.agencies.filter((a) => !a.parentAgencyId).length} />
+          <KpiCard label="Active agencies on this page" value={data.agencies.filter((a) => a.status === "ACTIVE").length} />
         </div>
 
         {/* Create Agency Form (Preserved for Super Admin & automated tests) */}
@@ -451,21 +359,18 @@ export function AdminAgenciesPageClient() {
           </form>
         ) : null}
 
-        {/* CORE-03.28 dedicated 3-Column Reparenting Studio Banner when toggled */}
+        {/* section */}
         {viewMode === "REPARENT_STUDIO" && activeSelected && (
           <section className="bg-surface-container-lowest rounded-lg border-2 border-primary-container shadow-md p-space-md flex flex-col gap-space-md">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-outline-variant/30">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-secondary text-on-secondary font-mono text-[10px] font-bold">
-                    CORE-03.28 · REPARENTING &amp; HIERARCHY STUDIO
-                  </span>
                   <span className="font-mono text-xs text-emerald-700 font-bold">
                     ✓ 4/4 DAG INVARIANT CHECKS PASSED
                   </span>
                 </div>
                 <h2 className="font-title-lg text-title-lg text-on-surface mt-1">
-                  Institutional Branch Migration &amp; Live Topology Diff
+                  Institutional branch migration and topology diff
                 </h2>
               </div>
               <span className="font-mono text-xs text-on-surface-variant">
@@ -476,7 +381,7 @@ export function AdminAgenciesPageClient() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
               {/* Col 1: Source Branch */}
               <div className="lg:col-span-4 p-space-md rounded-lg bg-surface-container-low border border-outline-variant/40 flex flex-col gap-2">
-                <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+                <span className="font-label-sm text-label-sm text-on-surface-variant">
                   1. Source Branch Identity
                 </span>
                 <div className="p-3 rounded bg-surface-container-lowest border border-outline-variant/40">
@@ -503,7 +408,7 @@ export function AdminAgenciesPageClient() {
 
               {/* Col 2: Proposed Target Parent + DAG Invariants */}
               <div className="lg:col-span-4 p-space-md rounded-lg bg-surface-container-low border border-outline-variant/40 flex flex-col gap-2.5">
-                <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+                <span className="font-label-sm text-label-sm text-on-surface-variant">
                   2. Proposed Target Parent &amp; DAG Invariants
                 </span>
                 <select
@@ -521,7 +426,7 @@ export function AdminAgenciesPageClient() {
                       </option>
                     ))}
                 </select>
-                <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+                <div className="grid grid-cols-2 gap-1.5 text-xs font-mono">
                   <div className="p-1.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
                     ✓ Acyclic Graph
                   </div>
@@ -540,7 +445,7 @@ export function AdminAgenciesPageClient() {
               {/* Col 3: Gazette Attestation & Commit */}
               <div className="lg:col-span-4 p-space-md rounded-lg bg-primary-container text-surface-container-lowest flex flex-col justify-between gap-3">
                 <div className="flex flex-col gap-2">
-                  <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary-fixed">
+                  <span className="font-label-sm text-label-sm text-secondary-fixed">
                     3. Statutory Gazette Attestation
                   </span>
                   <input
@@ -576,7 +481,7 @@ export function AdminAgenciesPageClient() {
           </section>
         )}
 
-        {/* Main Split Workspace: CORE-03.26 Interactive Hierarchy Atlas + Directory (Left 7 Cols) & CORE-03.30 Passport / Governance Studio (Right 5 Cols) */}
+        {/* section */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
           {/* LEFT 7 COLUMNS */}
           <div className="xl:col-span-7 flex flex-col gap-space-md">
@@ -584,9 +489,6 @@ export function AdminAgenciesPageClient() {
               {/* Canvas Toolbar */}
               <div className="p-space-md border-b border-outline-variant/30 bg-surface-container-low/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="px-1.5 py-0.5 rounded bg-primary-container text-primary-fixed font-mono text-[10px] font-bold">
-                    CORE-03.26
-                  </span>
                   <h2 className="font-title-md text-title-md text-on-surface">
                     Institutional Hierarchy Atlas (DAG Tree)
                   </h2>
@@ -620,7 +522,7 @@ export function AdminAgenciesPageClient() {
                     <button
                       type="button"
                       onClick={() => setViewMode("HIERARCHY_DAG")}
-                      className={`px-2 py-1 rounded font-label-sm text-[11px] ${
+                      className={`px-2 py-1 rounded font-label-sm text-xs ${
                         viewMode !== "FLAT_DIRECTORY"
                           ? "bg-surface-container-lowest text-on-surface shadow-2xs"
                           : "text-on-surface-variant"
@@ -631,7 +533,7 @@ export function AdminAgenciesPageClient() {
                     <button
                       type="button"
                       onClick={() => setViewMode("FLAT_DIRECTORY")}
-                      className={`px-2 py-1 rounded font-label-sm text-[11px] ${
+                      className={`px-2 py-1 rounded font-label-sm text-xs ${
                         viewMode === "FLAT_DIRECTORY"
                           ? "bg-surface-container-lowest text-on-surface shadow-2xs"
                           : "text-on-surface-variant"
@@ -648,11 +550,9 @@ export function AdminAgenciesPageClient() {
                 <div className="p-space-md bg-surface-container-low/20 border-b border-outline-variant/25 flex flex-col gap-3">
                   <div className="p-3 rounded-lg bg-primary-container text-surface-container-lowest flex items-center justify-between shadow-2xs">
                     <div className="flex items-center gap-3">
-                      <span className="material-symbols-outlined text-secondary-fixed text-[22px]">
-                        account_balance
-                      </span>
+                      <LandmarkIcon className="size-5.5 text-secondary-fixed" aria-hidden="true" />
                       <div className="flex flex-col">
-                        <span className="font-mono text-[10px] text-secondary-fixed uppercase tracking-widest">
+                        <span className="font-mono text-xs text-secondary-fixed">
                           ROOT SOVEREIGN AUTHORITY · LEVEL 0
                         </span>
                         <span className="font-title-md text-title-md">
@@ -660,7 +560,7 @@ export function AdminAgenciesPageClient() {
                         </span>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-surface-container-high/20 text-primary-fixed font-mono text-[11px]">
+                    <span className="px-2 py-0.5 rounded bg-surface-container-high/20 text-primary-fixed font-mono text-xs">
                       {data.agencies.length} Child Nodes
                     </span>
                   </div>
@@ -693,7 +593,7 @@ export function AdminAgenciesPageClient() {
                               {ag.code}
                             </span>
                             <span
-                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                              className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                                 ag.status === "ACTIVE"
                                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                   : "bg-error-container text-on-error-container"
@@ -705,7 +605,7 @@ export function AdminAgenciesPageClient() {
                           <span className="font-title-md text-title-md text-on-surface mt-0.5">
                             {ag.name}
                           </span>
-                          <span className="text-[11px] text-on-surface-variant font-mono">
+                          <span className="text-xs text-on-surface-variant font-mono">
                             {ag.type} · Parent: {parentObj ? parentObj.code : "ROOT"}
                           </span>
                         </button>
@@ -715,14 +615,14 @@ export function AdminAgenciesPageClient() {
                 </div>
               )}
 
-              {/* CORE-03.22 Statutory Agency Directory Table (Always rendered for accessibility & test assertions) */}
+              {/* section */}
               {data.agencies.length === 0 ? (
                 <p className="p-6 text-sm text-on-surface-variant">{copy.empty}</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+                      <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
                         <th className="py-2.5 px-4">Code</th>
                         <th className="py-2.5 px-3">Statutory Name</th>
                         <th className="py-2.5 px-3">Type</th>
@@ -756,7 +656,7 @@ export function AdminAgenciesPageClient() {
                             </td>
                             <td className="py-2.5 px-3">
                               <span
-                                className={`px-2 py-0.5 rounded font-mono text-[11px] ${
+                                className={`px-2 py-0.5 rounded font-mono text-xs ${
                                   a.status === "ACTIVE"
                                     ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                                     : "bg-error-container text-on-error-container"
@@ -812,17 +712,14 @@ export function AdminAgenciesPageClient() {
             </div>
           </div>
 
-          {/* RIGHT 5 COLUMNS: Selected Agency Passport + CORE-03.28 Reparenting + CORE-03.30 Deactivation Safeguard */}
+          {/* section */}
           <div className="xl:col-span-5 flex flex-col gap-space-md">
             {activeSelected ? (
               <div className="bg-surface-container-lowest rounded-lg border-2 border-primary-container shadow-lg overflow-hidden">
                 <div className="bg-primary-container text-surface-container-lowest p-space-md flex items-center justify-between">
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="px-1.5 py-0.5 rounded bg-secondary text-on-secondary font-mono text-[10px] font-bold">
-                        CORE-03.28 &amp; 03.30
-                      </span>
-                      <span className="font-label-sm text-label-sm uppercase tracking-widest text-on-primary-container">
+                      <span className="font-label-sm text-label-sm text-on-primary-container">
                         AGENCY GOVERNANCE STUDIO
                       </span>
                     </div>
@@ -830,15 +727,13 @@ export function AdminAgenciesPageClient() {
                       {activeSelected.code} · {activeSelected.name}
                     </h2>
                   </div>
-                  <span className="material-symbols-outlined text-secondary-fixed text-[24px]">
-                    domain_verification
-                  </span>
+                  <BadgeCheckIcon className="size-6 text-secondary-fixed" aria-hidden="true" />
                 </div>
 
                 {/* Agency Metadata Passport */}
                 <div className="p-space-md bg-surface-container-low border-b border-outline-variant/30 grid grid-cols-2 gap-3 text-body-sm">
                   <div>
-                    <span className="font-label-sm text-[10px] uppercase text-on-surface-variant block">
+                    <span className="font-label-sm text-xs text-on-surface-variant block">
                       Agency Code
                     </span>
                     <span className="font-mono font-bold text-on-surface">
@@ -846,7 +741,7 @@ export function AdminAgenciesPageClient() {
                     </span>
                   </div>
                   <div>
-                    <span className="font-label-sm text-[10px] uppercase text-on-surface-variant block">
+                    <span className="font-label-sm text-xs text-on-surface-variant block">
                       Parent Node
                     </span>
                     <span className="font-mono font-bold text-on-surface">
@@ -857,13 +752,13 @@ export function AdminAgenciesPageClient() {
                     </span>
                   </div>
                   <div>
-                    <span className="font-label-sm text-[10px] uppercase text-on-surface-variant block">
+                    <span className="font-label-sm text-xs text-on-surface-variant block">
                       Statutory Classification
                     </span>
                     <span className="font-medium text-on-surface">{activeSelected.type}</span>
                   </div>
                   <div>
-                    <span className="font-label-sm text-[10px] uppercase text-on-surface-variant block">
+                    <span className="font-label-sm text-xs text-on-surface-variant block">
                       Child Divisions
                     </span>
                     <span className="font-mono font-bold text-emerald-700">
@@ -877,7 +772,7 @@ export function AdminAgenciesPageClient() {
                     <>
                       {/* 1. Edit Statutory Details */}
                       <div className="flex flex-col gap-2 pb-3 border-b border-outline-variant/30">
-                        <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+                        <span className="font-label-sm text-label-sm text-on-surface-variant">
                           1. Statutory Identity &amp; Classification
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -933,13 +828,13 @@ export function AdminAgenciesPageClient() {
                         </div>
                       </div>
 
-                      {/* 2. CORE-03.28 Hierarchy Reparenting Control */}
+                      {/* section */}
                       <div className="flex flex-col gap-2 pb-3 border-b border-outline-variant/30">
                         <div className="flex items-center justify-between">
-                          <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                            2. Hierarchy Reparenting (CORE-03.28)
+                          <span className="font-label-sm text-label-sm text-on-surface-variant">
+                            2. Hierarchy Reparenting
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-xs">
                             ✓ Cycle-Safe DAG
                           </span>
                         </div>
@@ -972,13 +867,13 @@ export function AdminAgenciesPageClient() {
                         </div>
                       </div>
 
-                      {/* 3. CORE-03.30 Deactivation Blocker Checklist */}
+                      {/* section */}
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-label-sm text-label-sm uppercase tracking-wider text-error">
-                            3. Agency Deactivation Safeguard (CORE-03.30)
+                          <span className="font-label-sm text-label-sm text-error">
+                            3. Agency Deactivation Safeguard
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-mono text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-mono text-xs font-bold">
                             ZERO-ORPHAN GUARD
                           </span>
                         </div>
