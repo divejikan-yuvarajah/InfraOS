@@ -6,9 +6,11 @@ import { BarChart3Icon, ExternalLinkIcon, Table2Icon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { BarChart } from "@/components/charts/lazy";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
 import { fetchAgencyAiUsage } from "@/lib/ai-admin/api";
 import { getAiAdminCopy } from "@/lib/ai-admin/messages";
+import { buildUsageRows } from "@/lib/ai-admin/usage-chart-data";
 import type { AiFeatureKey } from "@/lib/ai-admin/types";
 import { fillTemplate, formatCurrencyMinor, formatNumber } from "@/lib/ai-admin/view";
 import type { AuthLocale } from "@/lib/auth/types";
@@ -16,14 +18,15 @@ import type { AuthLocale } from "@/lib/auth/types";
 import "@/styles/ai-copilot.css";
 import "@/styles/contractors.css";
 
+// Palette tokens from the chart kit. Seven features, so the last one uses a muted text colour.
 const FEATURE_COLORS: Record<AiFeatureKey, string> = {
-  qa: "var(--status-info-fg)",
-  summary: "var(--status-success-fg)",
-  extraction: "var(--primary)",
-  riskNarrative: "var(--status-warning-fg)",
-  vision: "var(--status-danger-fg)",
-  copilot: "var(--status-success-border)",
-  embedding: "var(--status-neutral-fg)",
+  qa: "var(--chart-1)",
+  summary: "var(--chart-2)",
+  extraction: "var(--chart-3)",
+  riskNarrative: "var(--chart-4)",
+  vision: "var(--chart-5)",
+  copilot: "var(--chart-6)",
+  embedding: "var(--text-muted)",
 };
 
 function isoDaysAgo(days: number): string {
@@ -70,18 +73,7 @@ export function UsageCharts({
 
   const data = usageQuery.data ?? null;
 
-  const maxDayTotal = useMemo(() => {
-    if (!data?.dailyChart?.length) return 1;
-    let max = 1;
-    for (const row of data.dailyChart) {
-      let sum = 0;
-      for (const f of AI_FEATURE_KEYS) {
-        sum += Number(row[f] ?? 0);
-      }
-      if (sum > max) max = sum;
-    }
-    return max;
-  }, [data]);
+  const usageRows = useMemo(() => buildUsageRows(data?.dailyChart ?? []), [data]);
 
   return (
     <div className="gov-grid">
@@ -201,74 +193,16 @@ export function UsageCharts({
             {data.dailyChart.length === 0 ? (
               <p className="ctr-small" style={{ margin: 0 }}>{copy.agencyUsage.noChartData}</p>
             ) : viewMode === "chart" ? (
-              <div>
-                <svg
-                  className="gov-chart-svg"
-                  viewBox={`0 0 ${Math.max(480, data.dailyChart.length * 46)} 210`}
-                  role="img"
-                  aria-label={copy.agencyUsage.dailyChartTitle}
-                >
-                  {data.dailyChart.map((row, idx) => {
-                    const x = 18 + idx * 44;
-                    const chartBottom = 175;
-                    const chartHeight = 150;
-                    const segments = AI_FEATURE_KEYS.reduce<Array<{ key: AiFeatureKey; val: number; y: number; h: number }>>(
-                      (acc, fk) => {
-                        const val = Number(row[fk] ?? 0);
-                        if (val <= 0) return acc;
-                        const prevTop = acc.length ? acc[acc.length - 1]!.y : chartBottom;
-                        const h = Math.max(2, (val / maxDayTotal) * chartHeight);
-                        acc.push({ key: fk, val, y: prevTop - h, h });
-                        return acc;
-                      },
-                      [],
-                    );
-                    return (
-                      <g key={row.day}>
-                        {segments.map((seg) => (
-                          <rect
-                            key={seg.key}
-                            x={x}
-                            y={seg.y}
-                            width={26}
-                            height={seg.h}
-                            rx={2}
-                            fill={FEATURE_COLORS[seg.key]}
-                          >
-                            <title>{`${row.day} · ${copy.features[seg.key]}: ${seg.val}`}</title>
-                          </rect>
-                        ))}
-                        <text
-                          x={x + 13}
-                          y={195}
-                          textAnchor="middle"
-                          fontSize="10"
-                          fill="currentColor"
-                        >
-                          {row.day.slice(5)}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-                <div className="ctr-row" style={{ gap: "0.75rem", flexWrap: "wrap", marginTop: "0.4rem", fontSize: "0.78rem" }}>
-                  {AI_FEATURE_KEYS.map((fk) => (
-                    <span key={fk} className="ctr-row" style={{ gap: "0.3rem" }}>
-                      <span
-                        style={{
-                          width: "0.65rem",
-                          height: "0.65rem",
-                          borderRadius: "2px",
-                          background: FEATURE_COLORS[fk],
-                          display: "inline-block",
-                        }}
-                        aria-hidden="true"
-                      />
-                      <span>{copy.features[fk]}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <BarChart
+                data={usageRows}
+                xKey="label"
+                xLabel={copy.audit.timestamp}
+                series={AI_FEATURE_KEYS.map((fk) => ({ key: fk, label: copy.features[fk], color: FEATURE_COLORS[fk] }))}
+                stacked
+                ariaLabel={copy.agencyUsage.dailyChartTitle}
+                formatValue={(v) => formatNumber(v, locale)}
+                height={260}
+              />
             ) : (
               <div className="ctr-table-wrap">
                 <table className="ctr-table" style={{ width: "100%", fontSize: "0.84rem" }}>

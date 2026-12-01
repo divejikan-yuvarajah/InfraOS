@@ -293,6 +293,22 @@
   --shell-sidebar-focus: #ffffff;
   --shell-canvas: #faf8f4;
   --shell-focus-on-canvas: #b63d00;
+
+  /* Chart kit (Phase 4d). Categorical palette: colour-blind-safe, each >= 3:1 on white.
+     Status colours stay reserved for status meaning. Never rely on colour alone. */
+  --chart-1: #1f6fb2;
+  --chart-2: #c4540a;
+  --chart-3: #1b8a63;
+  --chart-4: #7b4fb5;
+  --chart-5: #a67c00;
+  --chart-6: #5a6872;
+  --chart-grid: #e2e8f0;
+  --chart-axis-line: #cbd5e1;
+  --chart-axis-text: #5b6672;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #cbd5e1;
+  --chart-tooltip-text: #0f172a;
+  --chart-area-opacity: 0.12;
 }
 
 [data-app-shell] :focus-visible {

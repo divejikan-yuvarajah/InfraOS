@@ -4,11 +4,13 @@ import { InfoIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { LineAreaChart, BarChart } from "@/components/charts/lazy";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { AuthLocale } from "@/lib/auth/types";
 import { fill, formatDate, percent } from "@/lib/contractors/format";
 import type { Copy } from "@/lib/contractors/messages";
+import { buildAdherenceRows, buildDelayRows } from "@/lib/contractors/performance-chart-data";
 import type { EvidenceRef, Indicator, Performance, RiskFlag } from "@/lib/contractors/types";
 
 import { BandChip, EvidenceMeter, SeverityBadge } from "./contractor-badges";
@@ -76,40 +78,38 @@ function IndicatorCard({ ind, copy, onEvidence }: { ind: Indicator; copy: Copy; 
   );
 }
 
-const W = 320, H = 120, PAD = 22;
-
-/** Plain SVG, drawn only when there are at least 3 real points. Each bar is one completed project's delay in days. */
+/** Each bar is one completed project's delay in days. Drawn only when there are at least 3 real points. */
 function DelayBars({ points, copy }: { points: Performance["series"]["delay"]; copy: Copy }) {
-  const max = Math.max(1, ...points.map((p) => p.delayDays));
-  const bw = (W - PAD * 2) / points.length;
+  const rows = buildDelayRows(points);
   return (
-    <svg className="ctr-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fill(copy.performance.charts.delayAria, { n: points.length })}>
-      <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="currentColor" opacity="0.3" />
-      {points.map((p, i) => {
-        const h = ((H - PAD * 2) * p.delayDays) / max;
-        return (
-          <g key={`${p.projectCode}:${i}`}>
-            <rect x={PAD + i * bw + 4} y={H - PAD - h} width={Math.max(4, bw - 8)} height={Math.max(h, 1)} rx="2" fill="currentColor" opacity={p.delayDays === 0 ? 0.25 : 0.85}><title>{`${p.projectCode}: ${fill(copy.performance.charts.daysLabel, { n: p.delayDays })}`}</title></rect>
-            <text x={PAD + i * bw + bw / 2} y={H - 6} textAnchor="middle">{p.delayDays}</text>
-          </g>
-        );
-      })}
-    </svg>
+    <BarChart
+      data={rows}
+      xKey="projectCode"
+      xLabel={copy.performance.title}
+      series={[{ key: "delayDays", label: copy.performance.charts.delayTitle, color: "var(--chart-2)" }]}
+      ariaLabel={fill(copy.performance.charts.delayAria, { n: points.length })}
+      formatValue={(v) => fill(copy.performance.charts.daysLabel, { n: v })}
+      height={220}
+      showLegend={false}
+    />
   );
 }
 
 /** Running on-time share after each completed project, in finish order. */
 function AdherenceLine({ points, copy }: { points: Performance["series"]["delay"]; copy: Copy }) {
-  const run = points.map((_, i) => (points.slice(0, i + 1).filter((p) => p.delayDays === 0).length / (i + 1)) * 100);
-  const x = (i: number) => PAD + (i * (W - PAD * 2)) / Math.max(1, run.length - 1);
-  const y = (v: number) => H - PAD - ((H - PAD * 2) * v) / 100;
+  const rows = buildAdherenceRows(points);
   return (
-    <svg className="ctr-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={copy.performance.charts.scheduleAria}>
-      <line x1={PAD} y1={y(100)} x2={W - PAD} y2={y(100)} stroke="currentColor" opacity="0.15" /><line x1={PAD} y1={y(0)} x2={W - PAD} y2={y(0)} stroke="currentColor" opacity="0.3" />
-      <polyline fill="none" stroke="currentColor" strokeWidth="2" points={run.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
-      {run.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3.5" fill="currentColor"><title>{`${points[i]!.projectCode}: ${percent(Math.round(v * 10) / 10)}`}</title></circle>)}
-      <text x={2} y={y(100) + 4}>100%</text><text x={2} y={y(0)}>0%</text>
-    </svg>
+    <LineAreaChart
+      data={rows}
+      xKey="projectCode"
+      xLabel={copy.performance.title}
+      series={[{ key: "onTimePct", label: copy.performance.charts.scheduleTitle, color: "var(--chart-1)" }]}
+      ariaLabel={copy.performance.charts.scheduleAria}
+      formatValue={(v) => percent(Math.round(v * 10) / 10)}
+      yDomain={[0, 100]}
+      height={220}
+      showLegend={false}
+    />
   );
 }
 

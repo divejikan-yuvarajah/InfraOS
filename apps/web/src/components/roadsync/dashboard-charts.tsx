@@ -3,36 +3,27 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AlertOctagonIcon, AlertTriangleIcon, CheckCircle2Icon, ClockIcon, ShieldAlertIcon, ThumbsUpIcon } from "lucide-react";
 
+import { BarChart, DonutChart, Sparkline as ChartSparkline } from "@/components/charts/lazy";
 import { BAND_COLOR, fmt, type Band } from "@/lib/roadsync/assessment";
+import { buildAgingRows, compareBarPct, donutTotal, hasSparkline, realSparkPoints } from "@/lib/roadsync/dashboard-chart-data";
 import { BAND_ORDER, type CalDay, type FunnelStage, type Health, type MapBin, type TrendPoint } from "@/lib/roadsync/dashboard";
 import type { DashCopy } from "@/lib/roadsync/dashboard-copy";
 
-/** Hand-built SVG/CSS charts. No chart library. Series are told apart by shape or pattern as well as colour. */
+/** Hand-built SVG/CSS charts (gauge, funnel, flow, exposure, calendar, bubble map); sparkline, donut, aging and compare bars use the chart kit. Series are told apart by shape or pattern as well as colour. */
 
-const NAVY = "#0b1f3a";
-const TEAL = "#0e7490";
+const NAVY = "var(--chart-1)";
+const TEAL = "var(--chart-3)";
 const fmtDay = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
 export function Sparkline({ values, label, w = 96, h = 28 }: { values: (number | null)[]; label: string; w?: number; h?: number }) {
-  const pts = values.map((v, i) => (v === null ? null : { i, v }));
-  const real = pts.filter((p): p is { i: number; v: number } => p !== null);
-  if (real.length < 2) return <span className="dc-spark-empty" aria-hidden="true">—</span>;
-  const lo = Math.min(...real.map((p) => p.v)), hi = Math.max(...real.map((p) => p.v));
-  const x = (i: number) => (i / Math.max(1, values.length - 1)) * (w - 4) + 2;
-  const y = (v: number) => (hi === lo ? h / 2 : h - 3 - ((v - lo) / (hi - lo)) * (h - 6));
-  const d = real.map((p, k) => `${k === 0 ? "M" : "L"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
-  const last = real[real.length - 1]!;
-  return (
-    <svg className="dc-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={`${label}: ${real[0]!.v} → ${last.v}`}>
-      <path d={d} fill="none" stroke={TEAL} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="dc-draw" />
-      <rect x={x(last.i) - 3} y={y(last.v) - 3} width="6" height="6" fill={TEAL} transform={`rotate(45 ${x(last.i)} ${y(last.v)})`} />
-    </svg>
-  );
+  if (!hasSparkline(values)) return <span className="dc-spark-empty" aria-hidden="true">—</span>;
+  const real = realSparkPoints(values);
+  return <ChartSparkline values={values} label={`${label}: ${real[0]!.v} → ${real[real.length - 1]!.v}`} w={w} h={h} />;
 }
 
 // ---------- gauge ----------
 const GRADE_ICON = { excellent: ThumbsUpIcon, good: CheckCircle2Icon, needs_attention: AlertTriangleIcon, at_risk: AlertOctagonIcon } as const;
-const GRADE_COLOR = { excellent: "#16603a", good: "#3E9B7A", needs_attention: "#c2760a", at_risk: "#8d153a" } as const;
+const GRADE_COLOR = { excellent: "var(--status-success-fg)", good: "var(--status-success-border)", needs_attention: "var(--status-warning-fg)", at_risk: "var(--status-danger-fg)" } as const;
 const polar = (cx: number, cy: number, r: number, deg: number) => { const a = ((deg - 90) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const; };
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number) => { const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1); return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`; };
 
@@ -47,9 +38,9 @@ export function HealthGauge({ health, copy }: { health: Health; copy: DashCopy }
   return (
     <figure className="dc-gauge">
       <svg viewBox="0 0 220 170" role="img" aria-label={score === null ? fmt(copy.health.insufficient, { n: 5 }) : fmt(copy.health.scoreOf, { s: score, g: health.grade ? copy.health.grade[health.grade] : "" })}>
-        <defs><pattern id="dc-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#fff" opacity="0.5" /></pattern></defs>
+        <defs><pattern id="dc-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--surface)" opacity="0.5" /></pattern></defs>
         {segs.map((s) => <path key={s.g} d={arc(cx, cy, r, at(s.from) + 1, at(s.to) - 1)} fill="none" stroke={GRADE_COLOR[s.g]} strokeWidth="14" opacity={score !== null && score >= s.from && score <= s.to ? 1 : 0.35} />)}
-        <path d={arc(cx, cy, r + 12, start, start + span)} fill="none" stroke="#cbd5e1" strokeWidth="1" />
+        <path d={arc(cx, cy, r + 12, start, start + span)} fill="none" stroke="var(--chart-axis-line)" strokeWidth="1" />
         {score !== null ? <path d={arc(cx, cy, r - 12, start, at(score))} fill="none" stroke={NAVY} strokeWidth="5" strokeLinecap="round" className="dc-draw" /> : null}
         <line x1={cx} y1={cy} x2={nx} y2={ny} stroke={NAVY} strokeWidth="3" strokeLinecap="round" /><circle cx={cx} cy={cy} r="6" fill={NAVY} />
         <text x={cx} y={cy + 40} textAnchor="middle" className="dc-gauge-num">{score ?? "—"}</text>
@@ -104,12 +95,12 @@ export function FlowChart({ points, copy, locale }: { points: TrendPoint[]; copy
   const net = nets.map((v, k) => `${k === 0 ? "M" : "L"}${gx(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   return (
     <ChartShell title={copy.flow.title} summary={fmt(copy.flow.summary, { n: points.reduce((a, p) => a + p.created, 0), r: points.reduce((a, p) => a + p.resolved, 0), d: points.length })} copy={copy}
-      legend={[{ shape: "sq", label: copy.flow.created, color: NAVY }, { shape: "hatch", label: copy.flow.resolved, color: TEAL }, { shape: "line", label: copy.flow.net, color: "#c2760a" }]}
+      legend={[{ shape: "sq", label: copy.flow.created, color: NAVY }, { shape: "hatch", label: copy.flow.resolved, color: TEAL }, { shape: "line", label: copy.flow.net, color: "var(--chart-5)" }]}
       table={{ head: [copy.flow.date, copy.flow.created, copy.flow.resolved, copy.flow.net], rows: points.map((p) => [fmtDay(p.date, locale), p.created, p.resolved, p.created - p.resolved]) }}
       tip={i === null ? null : { title: fmtDay(points[i]!.date, locale), rows: [[copy.flow.created, points[i]!.created], [copy.flow.resolved, points[i]!.resolved], [copy.flow.net, nets[i]!]] }}>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={copy.flow.title} onMouseLeave={() => setI(null)}>
-        <defs><pattern id={`${id}h`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff" /><rect width="2.5" height="5" fill={TEAL} /></pattern></defs>
-        <line x1={ML} x2={W - MR} y1={y(0)} y2={y(0)} stroke="#94a3b8" strokeWidth="1" />
+        <defs><pattern id={`${id}h`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--surface)" /><rect width="2.5" height="5" fill={TEAL} /></pattern></defs>
+        <line x1={ML} x2={W - MR} y1={y(0)} y2={y(0)} stroke="var(--chart-axis-line)" strokeWidth="1" />
         <text x={ML - 6} y={MT + 8} textAnchor="end" className="dc-axis">{hi}</text><text x={ML - 6} y={y(0) + 4} textAnchor="end" className="dc-axis">0</text>
         {points.map((p, k) => (
           <g key={p.date} tabIndex={0} role="img" aria-label={`${fmtDay(p.date, locale)}: ${copy.flow.created} ${p.created}, ${copy.flow.resolved} ${p.resolved}`} className="dc-pt" data-on={i === k} onMouseEnter={() => setI(k)} onFocus={() => setI(k)} onKeyDown={keys}>
@@ -119,8 +110,8 @@ export function FlowChart({ points, copy, locale }: { points: TrendPoint[]; copy
             {points.length <= 31 && k % Math.ceil(points.length / 8) === 0 ? <text x={gx(k)} y={H - 8} textAnchor="middle" className="dc-axis">{fmtDay(p.date, locale)}</text> : null}
           </g>
         ))}
-        <path d={net} fill="none" stroke="#c2760a" strokeWidth="2" strokeDasharray="5 3" />
-        {points.map((p, k) => <path key={`n${p.date}`} d={`M${gx(k) - 3.5},${y(nets[k]!)} l3.5,-3.5 l3.5,3.5 l-3.5,3.5 z`} fill="#c2760a" />)}
+        <path d={net} fill="none" stroke="var(--chart-5)" strokeWidth="2" strokeDasharray="5 3" />
+        {points.map((p, k) => <path key={`n${p.date}`} d={`M${gx(k) - 3.5},${y(nets[k]!)} l3.5,-3.5 l3.5,3.5 l-3.5,3.5 z`} fill="var(--chart-5)" />)}
         {i !== null ? <line x1={gx(i)} x2={gx(i)} y1={MT} y2={H - MB} stroke={NAVY} strokeWidth="1" strokeDasharray="3 3" /> : null}
       </svg>
     </ChartShell>
@@ -141,7 +132,7 @@ export function ExposureChart({ points, copy, locale }: { points: TrendPoint[]; 
       tip={i === null ? null : { title: fmtDay(points[i]!.date, locale), rows: [[copy.flow.exposure, points[i]!.exposure], [copy.flow.open, points[i]!.open]] }}>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={copy.flow.exposureTitle} onMouseLeave={() => setI(null)}>
         <text x={ML - 6} y={MT + 8} textAnchor="end" className="dc-axis">{hi}</text><text x={ML - 6} y={H - MB + 4} textAnchor="end" className="dc-axis">0</text>
-        <line x1={ML} x2={W - MR} y1={H - MB} y2={H - MB} stroke="#94a3b8" />
+        <line x1={ML} x2={W - MR} y1={H - MB} y2={H - MB} stroke="var(--chart-axis-line)" />
         {points.length > 1 ? <path d={`${line} L${gx(points.length - 1)},${H - MB} L${gx(0)},${H - MB} Z`} fill={TEAL} opacity="0.16" /> : null}
         <path d={line} fill="none" stroke={TEAL} strokeWidth="2.5" className="dc-draw" />
         {points.map((p, k) => (
@@ -172,39 +163,52 @@ function ChartShell({ title, summary, copy, children, legend, table, tip, help }
 
 // ---------- aging ----------
 export function AgingBars({ buckets, copy, onPick }: { buckets: { fromDays: number; toDays: number | null; count: number; byBand: Record<string, number> }[]; copy: DashCopy; onPick: (b: { fromDays: number; toDays: number | null }, band: Band) => void }) {
-  const max = Math.max(1, ...buckets.map((b) => b.count));
   const label = (b: { fromDays: number; toDays: number | null }) => (b.toDays === null ? fmt(copy.aging.bucketOpen, { from: b.fromDays }) : fmt(copy.aging.bucket, { from: b.fromDays, to: b.toDays }));
+  const rows = buildAgingRows(buckets, label);
+  const series = BAND_ORDER.map((band) => ({ key: band, label: band, color: BAND_COLOR[band] }));
   return (
-    <ul className="dc-aging" aria-label={copy.aging.title}>
-      {buckets.map((b) => (
-        <li key={b.fromDays}>
-          <span className="dc-aging-l">{label(b)}</span>
-          <span className="dc-aging-track" style={{ width: `${(b.count / max) * 100}%` }}>
-            {BAND_ORDER.filter((band) => b.byBand[band]).map((band) => <button key={band} type="button" className="dc-seg" data-band={band} style={{ flex: b.byBand[band], ["--c" as string]: BAND_COLOR[band] }} onClick={() => onPick(b, band)} aria-label={`${label(b)}: ${band} ${b.byBand[band]}`}>{b.byBand[band]}</button>)}
-          </span>
-          <strong>{b.count}</strong>
-        </li>
-      ))}
-    </ul>
+    <div aria-label={copy.aging.title}>
+      <BarChart
+        data={rows}
+        xKey="label"
+        xLabel={copy.aging.title}
+        series={series}
+        orientation="rows"
+        stacked
+        ariaLabel={copy.aging.title}
+        height={Math.max(220, buckets.length * 44)}
+        onBarClick={(d, key) => {
+          const b = buckets.find((x) => x.fromDays === d.fromDays);
+          if (b) onPick(b, key as Band);
+        }}
+      />
+      {/* Keyboard and screen reader access to the same filters the bars offer. */}
+      <ul className="dc-aging-actions">
+        {buckets.map((b) => (
+          <li key={b.fromDays}>
+            <span>{label(b)}</span>
+            {BAND_ORDER.filter((band) => b.byBand[band]).map((band) => (
+              <button key={band} type="button" className="rs-btn" onClick={() => onPick(b, band)} aria-label={`${label(b)}: ${band} ${b.byBand[band]}`}>
+                {band} {b.byBand[band]}
+              </button>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 // ---------- donut ----------
-const PAL = ["#0b1f3a", "#0e7490", "#c2760a", "#16603a", "#8d153a"];
 export function Donut({ items, copy, label }: { items: { key: string; label: string; n: number }[]; copy: DashCopy; label: string }) {
-  const total = items.reduce((a, b) => a + b.n, 0);
+  const total = donutTotal(items);
   if (!total) return <p className="rs-help">{copy.outcomes.empty}</p>;
-  const r = 38, c = 2 * Math.PI * r;
-  const starts = items.map((_, k) => items.slice(0, k).reduce((a, b) => a + (b.n / total) * c, 0));
   return (
-    <div className="dc-donut">
-      <svg viewBox="0 0 100 100" role="img" aria-label={`${label}: ${total}`}>
-        <defs>{PAL.map((col, k) => <pattern key={k} id={`dc-dp${k}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform={`rotate(${k * 36})`}><rect width="6" height="6" fill={col} /><rect width={k % 2 ? 2 : 0} height="6" fill="#fff" opacity="0.55" /></pattern>)}</defs>
-        {items.map((it, k) => { const len = (it.n / total) * c; return <circle key={it.key} cx="50" cy="50" r={r} fill="none" stroke={`url(#dc-dp${k % PAL.length})`} strokeWidth="16" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-starts[k]!} transform="rotate(-90 50 50)" />; })}
-        <text x="50" y="55" textAnchor="middle" className="dc-donut-n">{total}</text>
-      </svg>
-      <ul>{items.map((it, k) => <li key={it.key}><i className="dc-swatch" style={{ ["--k" as string]: PAL[k % PAL.length] }} data-alt={k % 2} aria-hidden="true" />{it.label}: <b>{it.n}</b> ({Math.round((it.n / total) * 100)}%)</li>)}</ul>
-    </div>
+    <DonutChart
+      data={items.map((it) => ({ key: it.key, label: it.label, value: it.n }))}
+      ariaLabel={`${label}: ${total}`}
+      shareRounding="integer"
+    />
   );
 }
 
@@ -255,8 +259,8 @@ export function BubbleMap({ bins, copy, onOpen }: { bins: MapBin[]; copy: DashCo
     <div className="dc-map">
       <svg viewBox="0 0 640 380" role="group" aria-label={copy.map.title}>
         <defs>
-          <pattern id="dc-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e2e8f0" strokeWidth="1" /></pattern>
-          <pattern id="dc-ring" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#fff" opacity="0.6" /></pattern>
+          <pattern id="dc-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--chart-grid)" strokeWidth="1" /></pattern>
+          <pattern id="dc-ring" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--surface)" opacity="0.6" /></pattern>
         </defs>
         <rect width="640" height="380" fill="url(#dc-grid)" rx="10" />
         {bins.map((b, k) => {
@@ -265,9 +269,9 @@ export function BubbleMap({ bins, copy, onOpen }: { bins: MapBin[]; copy: DashCo
           return (
             <g key={k} transform={`translate(${px(b.center[0]).toFixed(1)} ${py(b.center[1]).toFixed(1)})`} tabIndex={0} role="button" aria-pressed={sel === k} aria-label={`${fmt(copy.map.cell, { n: b.count })}, ${b.maxBand}: ${b.topConflictNos.join(", ")}`} className="dc-bub" onClick={() => setSel(sel === k ? null : k)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(sel === k ? null : k); } }}>
               {b.maxBand === "critical" ? <circle r={rad + 6} fill={col} opacity="0.25" className="dc-pulse" /> : null}
-              <circle r={rad} fill={col} opacity="0.85" stroke="#fff" strokeWidth="2" />
+              <circle r={rad} fill={col} opacity="0.85" stroke="var(--surface)" strokeWidth="2" />
               {b.maxBand === "high" || b.maxBand === "medium" ? <circle r={rad} fill="url(#dc-ring)" /> : null}
-              {b.maxBand === "low" || b.maxBand === "info" ? <circle r={rad - 4} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="2 3" /> : null}
+              {b.maxBand === "low" || b.maxBand === "info" ? <circle r={rad - 4} fill="none" stroke="var(--surface)" strokeWidth="2" strokeDasharray="2 3" /> : null}
               <text y="4" textAnchor="middle" className="dc-bub-n">{b.count}</text>
             </g>
           );
@@ -288,11 +292,29 @@ export function BubbleMap({ bins, copy, onOpen }: { bins: MapBin[]; copy: DashCo
 export function CompareBars({ metrics, rows }: { metrics: { key: string; label: string; max: number; fmt: (v: number | null) => string }[]; rows: { id: string; name: string; values: Record<string, number | null> }[] }) {
   return (
     <div className="dc-compare">
-      {metrics.map((m) => (
-        <div key={m.key} className="dc-cmp-row"><span className="dc-cmp-l">{m.label}</span>
-          <div>{rows.map((r, k) => { const v = r.values[m.key] ?? null; return <div key={r.id} className="dc-cmp-bar"><i style={{ width: `${v === null ? 0 : Math.min(100, (v / (m.max || 1)) * 100)}%`, ["--k" as string]: PAL[k] }} data-alt={k % 2} /><span>{r.name}: <b>{m.fmt(v)}</b></span></div>; })}</div>
-        </div>
-      ))}
+      {metrics.map((m) => {
+        const data = rows.map((r) => {
+          const v = r.values[m.key] ?? null;
+          return { id: r.id, name: r.name, pct: compareBarPct(v, m.max), text: `${m.fmt(v)}` };
+        });
+        return (
+          <div key={m.key} className="dc-cmp-row">
+            <span className="dc-cmp-l">{m.label}</span>
+            <BarChart
+              data={data}
+              xKey="name"
+              xLabel={m.label}
+              series={[{ key: "pct", label: m.label, color: "var(--chart-1)" }]}
+              orientation="rows"
+              labelKey="text"
+              valueDomain={[0, 100]}
+              ariaLabel={m.label}
+              height={Math.max(220, rows.length * 56)}
+              showLegend={false}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }
