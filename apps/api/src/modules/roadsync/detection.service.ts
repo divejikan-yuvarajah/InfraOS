@@ -27,7 +27,17 @@ export const INFRA_OF_WORK: Record<string, string> = {
   ROAD_RESURFACING: "ROAD", ROAD_EXCAVATION: "ROAD", PIPELINE_INSTALLATION: "WATER", ELECTRIC_CABLE_WORK: "ELECTRICITY",
   TELECOM_CABLE_WORK: "TELECOM", DRAINAGE_WORK: "DRAINAGE", BRIDGE_WORK: "BRIDGE", UTILITY_REPAIR: "OTHER", OTHER: "OTHER",
 };
-const SOURCE_FETCH_CAP = 1000;
+
+export type ScanCoverage = {
+  partial: boolean;
+  scanned: number;
+  available: number;
+  capReason?: string;
+};
+
+export type CollectCaps = {
+  sourceFetchCap?: number;
+};
 
 /** A normalized item from any detection source. */
 export type SourceItem = {
@@ -86,11 +96,16 @@ const oid = (id: string) => new mongoose.Types.ObjectId(id);
 const scheduleOf = (item: SourceItem): ScheduleSide | null =>
   item.start && item.end ? { start: item.start, end: item.end, workingHours: item.workingHours, flexibleDays: 0, isEmergency: false } : null;
 
-async function fetchWorkRequests(area: unknown, excludeId: string | null): Promise<SourceItem[]> {
+type SourceFetchResult = { items: SourceItem[]; available: number; capped: boolean };
+
+async function fetchWorkRequests(area: unknown, excludeId: string | null, fetchCap: number): Promise<SourceFetchResult> {
   const filter: Record<string, unknown> = { status: { $in: [...DETECTION_ACTIVE_WORK_STATUSES] }, geometry: { $geoIntersects: { $geometry: area } } };
   if (excludeId) filter._id = { $ne: oid(excludeId) };
-  const rows = await WorkRequest.find(filter).select("agencyId projectId workType status priority plannedStart plannedEnd schedule isEmergency geometry updatedAt").limit(SOURCE_FETCH_CAP).lean();
-  return rows.map((r) => workItem(r as unknown as WorkRow));
+  const rows = await WorkRequest.find(filter).select("agencyId projectId workType status priority plannedStart plannedEnd schedule isEmergency geometry updatedAt").sort({ _id: 1 }).limit(fetchCap + 1).lean();
+  const capped = rows.length > fetchCap;
+  const kept = capped ? rows.slice(0, fetchCap) : rows;
+  const available = capped ? await WorkRequest.countDocuments(filter) : kept.length;
+  return { items: kept.map((r) => workItem(r as unknown as WorkRow)), available, capped };
 }
 type WorkRow = { _id: Oid; agencyId: Oid; projectId: Oid; workType: string; status: string; priority: string; plannedStart: Date; plannedEnd: Date; schedule?: { workingHours?: WorkingHours } | null; isEmergency?: boolean; geometry: AnyGeometry; updatedAt?: Date };
 export function workItem(r: WorkRow): SourceItem {
@@ -102,14 +117,17 @@ export function workItem(r: WorkRow): SourceItem {
   };
 }
 
-async function fetchProjects(area: unknown, excludeProjectId: string | null): Promise<SourceItem[]> {
+async function fetchProjects(area: unknown, excludeProjectId: string | null, fetchCap: number): Promise<SourceFetchResult> {
   const filter: Record<string, unknown> = {
     status: { $in: [...DETECTION_ACTIVE_PROJECT_STATUSES] }, startDate: { $ne: null }, plannedEndDate: { $ne: null },
     geometry: { $geoIntersects: { $geometry: area } },
   };
   if (excludeProjectId) filter._id = { $ne: oid(excludeProjectId) };
-  const rows = await Project.find(filter).select("projectCode title description projectType agencyId status startDate plannedEndDate geometry updatedAt").limit(SOURCE_FETCH_CAP).lean();
-  return rows.map((r) => projectItem(r as unknown as ProjectRow));
+  const rows = await Project.find(filter).select("projectCode title description projectType agencyId status startDate plannedEndDate geometry updatedAt").sort({ _id: 1 }).limit(fetchCap + 1).lean();
+  const capped = rows.length > fetchCap;
+  const kept = capped ? rows.slice(0, fetchCap) : rows;
+  const available = capped ? await Project.countDocuments(filter) : kept.length;
+  return { items: kept.map((r) => projectItem(r as unknown as ProjectRow)), available, capped };
 }
 type ProjectRow = { _id: Oid; projectCode: string; title: string; description?: string; projectType: string; agencyId: Oid; status: string; startDate: Date; plannedEndDate: Date; geometry: AnyGeometry; updatedAt?: Date };
 function projectItem(r: ProjectRow): SourceItem {
@@ -119,9 +137,13 @@ function projectItem(r: ProjectRow): SourceItem {
   };
 }
 
-async function fetchAssets(area: unknown): Promise<SourceItem[]> {
-  const rows = await Asset.find({ geometry: { $geoIntersects: { $geometry: area } }, agencyId: { $ne: null } }).select("name assetType agencyId condition geometry updatedAt").limit(SOURCE_FETCH_CAP).lean();
-  return rows.map((r) => assetItem(r as unknown as AssetRow));
+async function fetchAssets(area: unknown, fetchCap: number): Promise<SourceFetchResult> {
+  const filter = { geometry: { $geoIntersects: { $geometry: area } }, agencyId: { $ne: null } };
+  const rows = await Asset.find(filter).select("name assetType agencyId condition geometry updatedAt").sort({ _id: 1 }).limit(fetchCap + 1).lean();
+  const capped = rows.length > fetchCap;
+  const kept = capped ? rows.slice(0, fetchCap) : rows;
+  const available = capped ? await Asset.countDocuments(filter) : kept.length;
+  return { items: kept.map((r) => assetItem(r as unknown as AssetRow)), available, capped };
 }
 type AssetRow = { _id: Oid; name: string; assetType: string; agencyId: Oid; condition: string; geometry: AnyGeometry; updatedAt?: Date };
 function assetItem(r: AssetRow): SourceItem {
@@ -171,21 +193,53 @@ const SEQUENCE_SPATIAL = ["intersecting", "footprint_overlap", "adjacent"];
 const isCandidateOf = (s: SpatialResult, t: TemporalResult) =>
   s.relation !== "none" && (TIMED_RELATIONS.includes(t.relation) || !t.applicable || Boolean(t.sequenceRisk && SEQUENCE_SPATIAL.includes(s.relation)));
 
-export async function collect(subject: SubjectInput, radius: number, limit: number) {
+const compareDistanceUnique = (x: PairResult, y: PairResult) =>
+  x.spatial.distanceMeters - y.spatial.distanceMeters ||
+  x.item.type.localeCompare(y.item.type) ||
+  x.item.id.localeCompare(y.item.id);
+
+function severityTierOf(p: PairResult): number {
+  if (!p.isCandidate) return 3;
+  const priority = typeof p.item.detail.priority === "string" ? p.item.detail.priority : null;
+  if (p.item.isEmergency || priority === "CRITICAL") return 0;
+  if (priority === "HIGH" || p.spatial.relation === "intersecting" || p.spatial.relation === "footprint_overlap") return 1;
+  return 2;
+}
+
+/** Deterministic sort + severity-preserving slice so critical/high candidates are never dropped before lower ones. */
+export function prioritizePairs<T extends PairResult>(pairs: readonly T[], limit: number): { kept: T[]; sliced: boolean } {
+  if (pairs.length <= limit) {
+    return { kept: [...pairs].sort(compareDistanceUnique), sliced: false };
+  }
+  const ranked = [...pairs].sort(
+    (x, y) => severityTierOf(x) - severityTierOf(y) || compareDistanceUnique(x, y),
+  );
+  return { kept: ranked.slice(0, limit).sort(compareDistanceUnique), sliced: true };
+}
+
+export async function collect(subject: SubjectInput, radius: number, limit: number, caps?: CollectCaps) {
+  const fetchCap = caps?.sourceFetchCap ?? DETECTION.SOURCE_FETCH_CAP;
   const area = searchPolygon(subject.geometry, subject.bufferMeters + radius);
   const sources: SourceCheck[] = [];
   const items: SourceItem[] = [];
-  const run = async (source: SourceType, load: () => Promise<SourceItem[]>) => {
+  let sourceScanned = 0;
+  let sourceAvailable = 0;
+  let sourceCapped = false;
+  const run = async (source: SourceType, load: () => Promise<SourceFetchResult>) => {
     try {
-      items.push(...(await load()));
+      const res = await load();
+      items.push(...res.items);
+      sourceScanned += res.items.length;
+      sourceAvailable += res.available;
+      if (res.capped) sourceCapped = true;
       sources.push({ source, ok: true });
     } catch {
       sources.push({ source, ok: false, error: "unavailable" });
     }
   };
-  await run("work_request", () => fetchWorkRequests(area, subject.id));
-  await run("project", () => fetchProjects(area, subject.projectId));
-  await run("asset", () => fetchAssets(area));
+  await run("work_request", () => fetchWorkRequests(area, subject.id, fetchCap));
+  await run("project", () => fetchProjects(area, subject.projectId, fetchCap));
+  await run("asset", () => fetchAssets(area, fetchCap));
   const pairs: (PairResult & { subjectIsA: boolean })[] = [];
   for (const item of items) {
     const subjectIsA = item.type !== "work_request" || subject.id === null || pairRef(subject.id, item.id).a === subject.id;
@@ -193,8 +247,22 @@ export async function collect(subject: SubjectInput, radius: number, limit: numb
     if (spatial.relation === "none") continue;
     pairs.push({ item, spatial, temporal, isCandidate: isCandidateOf(spatial, temporal), subjectIsA });
   }
-  pairs.sort((x, y) => x.spatial.distanceMeters - y.spatial.distanceMeters || x.item.id.localeCompare(y.item.id));
-  return { sources, nearby: pairs.length, pairs: pairs.slice(0, limit), truncated: pairs.length > limit };
+  const { kept, sliced } = prioritizePairs(pairs, limit);
+  const partial = sourceCapped || sliced;
+  const capReason = sourceCapped && sliced
+    ? "source_and_candidate_cap"
+    : sourceCapped
+      ? "source_fetch_cap"
+      : sliced
+        ? "candidate_cap"
+        : undefined;
+  const scanCoverage: ScanCoverage = {
+    partial,
+    scanned: sourceCapped ? sourceScanned : kept.length,
+    available: sourceCapped ? sourceAvailable : pairs.length,
+    ...(capReason ? { capReason } : {}),
+  };
+  return { sources, nearby: pairs.length, pairs: kept, truncated: partial, scanCoverage };
 }
 
 // ---------- orientation and redaction ----------
@@ -340,7 +408,7 @@ export async function runDetectionPreview(actor: AuthenticatedActor, input: Prev
     incompleteInputs: [...incomplete],
     ruleVersion: RULE_VERSION,
   };
-  return { summary: { ...summarize(candidates, found.nearby), assessment }, candidates: withAssessment, sourcesChecked: found.sources, truncated: found.truncated };
+  return { summary: { ...summarize(candidates, found.nearby), assessment }, candidates: withAssessment, sourcesChecked: found.sources, truncated: found.truncated, scanCoverage: found.scanCoverage };
 }
 
 export function summarize(views: NearbyView[], nearby: number) {
@@ -481,7 +549,7 @@ export type DetectionQuery = {
 };
 
 export async function loadPairViews(actor: AuthenticatedActor, requestId: string) {
-  const docs = await Candidate.find({ status: "active", $or: [{ aType: "work_request", aId: oid(requestId) }, { bType: "work_request", bId: oid(requestId) }] }).limit(DETECTION.MAX_CANDIDATES_PERSISTED * 2).lean();
+  const docs = await Candidate.find({ status: "active", $or: [{ aType: "work_request", aId: oid(requestId) }, { bType: "work_request", bId: oid(requestId) }] }).sort({ _id: 1 }).limit(DETECTION.PERSISTED_READ_CAP).lean();
   const refs = docs.map((d) => {
     const subjectIsA = d.aType === "work_request" && String(d.aId) === requestId;
     return { d, subjectIsA, other: subjectIsA ? { type: d.bType as SourceType, id: String(d.bId) } : { type: d.aType as SourceType, id: String(d.aId) } };
@@ -527,9 +595,11 @@ export async function getDetection(actor: AuthenticatedActor, requestId: string,
   };
 }
 
-const MAP_CAP = 200;
 export async function getDetectionMap(actor: AuthenticatedActor, requestId: string, radius: number) {
-  const views = (await loadPairViews(actor, requestId)).filter((v) => v.isCandidate && v.spatial.distanceMeters <= radius).sort(SORTS.distance).slice(0, MAP_CAP);
+  const matching = (await loadPairViews(actor, requestId))
+    .filter((v) => v.isCandidate && v.spatial.distanceMeters <= radius)
+    .sort((a, b) => SORTS.distance(a, b) || a.key.localeCompare(b.key));
+  const views = matching.slice(0, DETECTION.MAP_CAP);
   const features: unknown[] = [];
   for (const v of views) {
     features.push({
@@ -544,5 +614,13 @@ export async function getDetectionMap(actor: AuthenticatedActor, requestId: stri
       features.push({ type: "Feature", geometry: { type: "LineString", coordinates: v.spatial.closestPoints }, properties: { kind: "connector", candidateId: v.candidateId, distanceMeters: v.spatial.distanceMeters } });
     }
   }
-  return { type: "FeatureCollection" as const, features: features.slice(0, MAP_CAP) };
+  const sliced = features.slice(0, DETECTION.MAP_CAP);
+  const partial = matching.length > DETECTION.MAP_CAP || features.length > DETECTION.MAP_CAP;
+  const scanCoverage: ScanCoverage = {
+    partial,
+    scanned: views.length,
+    available: matching.length,
+    ...(partial ? { capReason: "map_cap" } : {}),
+  };
+  return { type: "FeatureCollection" as const, features: sliced, scanCoverage };
 }

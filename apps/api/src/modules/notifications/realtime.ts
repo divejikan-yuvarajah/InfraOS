@@ -3,7 +3,7 @@ import { Server as SocketIOServer } from "socket.io";
 
 import { assertAuthSecretsReady, verifyAccessToken } from "../identity/auth/jwt.js";
 import { User } from "../identity/models/user.model.js";
-import { env } from "../../config/env.js";
+import { createCorsOriginValidator, isAllowedOrigin } from "../../shared/http/origin.js";
 import { logger } from "../../shared/logger.js";
 
 let io: SocketIOServer | null = null;
@@ -18,16 +18,26 @@ function extractBearer(raw: unknown): string | null {
   return trimmed;
 }
 
-export function initRealtime(httpServer: HttpServer): SocketIOServer | null {
-  if (process.env.NODE_ENV === "test") return null;
+export function initRealtime(
+  httpServer: HttpServer,
+  opts?: { allowInTest?: boolean },
+): SocketIOServer | null {
+  if (process.env.NODE_ENV === "test" && !opts?.allowInTest) return null;
   if (io) return io;
 
-  const origins = env.FRONTEND_ORIGIN.split(",").map((s: string) => s.trim()).filter(Boolean);
   io = new SocketIOServer(httpServer, {
     path: "/socket.io",
     cors: {
-      origin: origins.length > 0 ? origins : true,
+      origin: createCorsOriginValidator({ allowMissingOrigin: false }),
       credentials: true,
+    },
+    allowRequest: (req, callback) => {
+      const origin = req.headers.origin;
+      if (!isAllowedOrigin(typeof origin === "string" ? origin : undefined)) {
+        callback("ORIGIN_NOT_ALLOWED", false);
+        return;
+      }
+      callback(null, true);
     },
   });
 
