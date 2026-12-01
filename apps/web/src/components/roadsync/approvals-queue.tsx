@@ -42,7 +42,7 @@ export function ApprovalsQueue() {
     <StaffWorkspaceShell title={copy.approvals.title} description={copy.approvals.subtitle} wide>
       <div className="rz rz-page space-y-4">
         <div className="cac-card p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
             <div className="rz-chipset" role="tablist" aria-label={a.title}>
               {TABS.map((t) => (
                 <button
@@ -75,7 +75,7 @@ export function ApprovalsQueue() {
         </div>
         {q.isPending ? <p className="rs-help" role="status">{copy.loading}</p>
           : q.isError ? <div className="cac-card rz-state p-8" role="alert"><p>{status === 403 ? copy.forbidden : copy.error}</p><button type="button" className="rs-btn" onClick={() => void q.refetch()}>{copy.retry}</button></div>
-          : q.data.items.length === 0 ? <div className="cac-card rz-state p-10"><InboxIcon aria-hidden="true" className="size-7 text-slate-400" /><p className="font-medium text-slate-700">{tab === "mine" && !step && !overdue ? a.empty : a.emptyOther}</p></div>
+          : q.data.items.length === 0 ? <div className="cac-card rz-state p-10"><InboxIcon aria-hidden="true" className="size-7 text-text-muted" /><p className="font-medium text-text-secondary">{tab === "mine" && !step && !overdue ? a.empty : a.emptyOther}</p></div>
           : (
             <ul className="rz-list">
               {q.data.items.map((r) => (

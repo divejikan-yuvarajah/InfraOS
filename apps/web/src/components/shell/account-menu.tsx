@@ -11,9 +11,12 @@ import {
 import { DropdownMenu } from "radix-ui";
 
 import { initialsOf } from "@/components/auth/workspace-nav";
+import type { AuthLocale } from "@/lib/auth/types";
 import type { ShellCopy } from "./shell-copy";
+import { THEME_SWITCH_COPY, ThemeSwitch } from "./theme-switch";
 
 export function AccountMenu({
+  locale = "en",
   displayName,
   roleLabel,
   agencyLabel,
@@ -22,6 +25,7 @@ export function AccountMenu({
   onSignOut,
   copy,
 }: {
+  locale?: AuthLocale;
   displayName: string;
   roleLabel: string;
   agencyLabel?: string;
@@ -102,6 +106,18 @@ export function AccountMenu({
                 ) : null}
               </Link>
             </DropdownMenu.Item>
+          </div>
+
+          <DropdownMenu.Separator className="my-1 h-px bg-border" />
+
+          <div
+            className="px-2 py-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-1.5 px-1 text-[11px] font-medium text-text-muted">
+              {(THEME_SWITCH_COPY[locale] ?? THEME_SWITCH_COPY.en).groupLabel}
+            </div>
+            <ThemeSwitch locale={locale} compact />
           </div>
 
           <DropdownMenu.Separator className="my-1 h-px bg-border" />

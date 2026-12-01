@@ -40,7 +40,7 @@ export function RiskHistoryTimeline({
           <button
             type="button"
             onClick={() => onCompare(selectedForCompare[0]!, selectedForCompare[1]!)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <span>Compare Selected Snapshots</span>
             <ArrowRightIcon className="size-3.5" />

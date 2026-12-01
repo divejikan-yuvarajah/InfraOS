@@ -26,6 +26,42 @@ export const FOUNDATION_COLORS = {
   },
 } as const;
 
+export const DARK_FOUNDATION_COLORS = {
+  background: "#0f1720",
+  surface: "#16212d",
+  surfaceMuted: "#1b2836",
+  border: "#263444",
+  borderStrong: "#3a4c60",
+  text: "#e6ebf1",
+  textSecondary: "#c2cdd9",
+  textMuted: "#9aa7b6",
+  primary: "#ff7a33",
+  primaryForeground: "#0f1720",
+  linkForeground: "#ff9457",
+  focusRing: "#ff8c4c",
+  destructive: "#b32633",
+  destructiveForeground: "#ffffff",
+  sidebarBg: "#0b1118",
+  sidebarText: "#e6ebf1",
+  sidebarTextMuted: "#9aa7b6",
+  status: {
+    success: { bg: "#102a1d", fg: "#6ee7a0", border: "#2e7d52" },
+    warning: { bg: "#2c220e", fg: "#fcd36a", border: "#9a7218" },
+    danger: { bg: "#32161b", fg: "#fca5ad", border: "#9e3542" },
+    info: { bg: "#13243b", fg: "#93c5fd", border: "#2c5d99" },
+    neutral: { bg: "#1e2b38", fg: "#cbd5e1", border: "#475569" },
+  },
+  chart: {
+    series: ["#5ba8e6", "#ff8c4c", "#45c492", "#b28cf0", "#e6b83a", "#9aa7b6"],
+    grid: "#263444",
+    axisLine: "#3a4c60",
+    axisText: "#9aa7b6",
+    tooltipBg: "#1b2836",
+    tooltipBorder: "#3a4c60",
+    tooltipText: "#e6ebf1",
+  },
+} as const;
+
 export const FONT_STACK = {
   sans: "var(--font-family-sans)",
   mono: "var(--font-family-mono)",

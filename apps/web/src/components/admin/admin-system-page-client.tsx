@@ -110,16 +110,16 @@ export function AdminSystemPageClient() {
         {saveMessage && (
           <div
             role="status"
-            className="bg-emerald-950 text-emerald-100 border border-emerald-500/40 rounded-lg px-4 py-3 flex items-center justify-between text-xs"
+            className="bg-status-success-bg text-status-success-fg border border-status-success-border rounded-lg px-4 py-3 flex items-center justify-between text-xs"
           >
             <div className="flex items-center gap-2">
-              <BadgeCheckIcon className="size-4.5 text-emerald-400" aria-hidden="true" />
+              <BadgeCheckIcon className="size-4.5 text-status-success-fg" aria-hidden="true" />
               <span>{saveMessage}</span>
             </div>
             <button
               type="button"
               onClick={() => setSaveMessage(null)}
-              className="text-emerald-300 hover:text-white font-mono text-xs"
+              className="text-status-success-fg hover:underline font-mono text-xs"
             >
               Dismiss
             </button>
@@ -204,13 +204,13 @@ export function AdminSystemPageClient() {
                       onClick={() => setHardwareAttestationEnabled((v) => !v)}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded border font-mono text-xs font-bold ${
                         hardwareAttestationEnabled
-                          ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                          ? "bg-status-success-bg border-status-success-border text-status-success-fg"
                           : "bg-surface-container border-outline-variant text-on-surface-variant"
                       }`}
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          hardwareAttestationEnabled ? "bg-emerald-600" : "bg-outline"
+                          hardwareAttestationEnabled ? "bg-status-success-fg" : "bg-outline"
                         }`}
                       />
                       {hardwareAttestationEnabled ? "ENABLED (FIDO2)" : "OPTIONAL"}
@@ -254,13 +254,13 @@ export function AdminSystemPageClient() {
                       onClick={() => setDualCustodyRequired((v) => !v)}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded border font-mono text-xs font-bold ${
                         dualCustodyRequired
-                          ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                          ? "bg-status-success-bg border-status-success-border text-status-success-fg"
                           : "bg-surface-container border-outline-variant text-on-surface-variant"
                       }`}
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          dualCustodyRequired ? "bg-emerald-600" : "bg-outline"
+                          dualCustodyRequired ? "bg-status-success-fg" : "bg-outline"
                         }`}
                       />
                       {dualCustodyRequired ? "STRICT (2-KEY)" : "SINGLE-KEY"}

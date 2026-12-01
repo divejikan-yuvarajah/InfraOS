@@ -12,7 +12,7 @@ type Props = {
 export function Pagination({ page, totalPages, total, onPageChange }: Props) {
   const safeTotalPages = Math.max(1, totalPages);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-text-secondary">
       <span className="tabular-nums">
         Page {page} of {safeTotalPages} ({total} total)
       </span>

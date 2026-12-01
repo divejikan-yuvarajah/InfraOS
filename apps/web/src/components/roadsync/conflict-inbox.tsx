@@ -187,14 +187,14 @@ function Inbox() {
       context={<div className="flex flex-wrap items-center gap-2"><StatusBadge variant="neutral" size="sm" label={national ? "National Scope" : "Agency Scope"} /></div>}
       actions={
         <>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label={copy.title}>
+          <div className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5" role="group" aria-label={copy.title}>
                 {(["inbox", "board", "map"] as const).map((v) => (
                   <button
                     key={v}
                     type="button"
                     aria-pressed={view === v}
                     onClick={() => setParams({ view: v === "inbox" ? null : v })}
-                    className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${view === v ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900"}`}
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${view === v ? "bg-surface text-text shadow-2xs" : "text-text-secondary hover:text-text"}`}
                   >
                     {copy.views[v]}
                   </button>

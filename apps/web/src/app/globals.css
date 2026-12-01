@@ -14,7 +14,7 @@
 @import "../styles/civic-atlas-command.css";
 @import "../styles/ai-copilot.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-app-theme="dark"] *));
 
 @theme inline {
   --color-infra-orange: var(--infra-orange);
@@ -274,12 +274,53 @@
     z-index: var(--z-toast);
   }
 
+  .motion-fast {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  .motion-base,
   .motion-standard {
     transition-property: color, background-color, border-color, box-shadow,
       opacity, transform;
-    transition-duration: var(--motion-duration-normal);
-    transition-timing-function: var(--motion-ease-standard);
+    transition-duration: var(--motion-base);
+    transition-timing-function: var(--motion-ease);
   }
+
+  .motion-slow {
+    transition-property: color, background-color, border-color, box-shadow,
+      opacity, transform;
+    transition-duration: var(--motion-slow);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  .motion-card {
+    transition-property: border-color, background-color;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  .table-scroll-hint {
+    background-image:
+      linear-gradient(to right, var(--surface) 30%, transparent),
+      linear-gradient(to left, var(--surface) 30%, transparent),
+      radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--text) 14%, transparent), transparent),
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--text) 14%, transparent), transparent);
+    background-position: left center, right center, left center, right center;
+    background-repeat: no-repeat;
+    background-size: 20px 100%, 20px 100%, 10px 100%, 10px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -292,6 +333,10 @@
     scroll-behavior: auto !important;
   }
 
+  .motion-fast,
+  .motion-base,
+  .motion-slow,
+  .motion-card,
   .motion-standard {
     transition: none !important;
   }

@@ -134,7 +134,7 @@ export function NarrativePanel({
                 type="button"
                 onClick={() => handleGenerate(Boolean(narrative))}
                 disabled={isGenerating}
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 <RefreshCwIcon className={`size-3.5 ${isGenerating ? "animate-spin" : ""}`} />
                 <span>

@@ -291,9 +291,9 @@ export function AdminUsersPageClient() {
       }
     >
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
-        {locale !== "en" ? <p className="text-xs text-slate-600">{copy.nativeReview}</p> : null}
+        {locale !== "en" ? <p className="text-xs text-text-secondary">{copy.nativeReview}</p> : null}
 
-        <p role="note" className="rounded border bg-amber-50 p-3 text-sm text-amber-950">
+        <p role="note" className="rounded border bg-status-warning-bg p-3 text-sm text-status-warning-fg">
           {copy.activationBlocked}
         </p>
 
@@ -387,7 +387,7 @@ export function AdminUsersPageClient() {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+              className="rounded bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {copy.create}
             </button>
@@ -485,19 +485,19 @@ export function AdminUsersPageClient() {
                             <span
                               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-label-sm text-xs ${
                                 u.status === "ACTIVE"
-                                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                  ? "bg-status-success-bg text-status-success-fg border border-status-success-border"
                                   : u.status === "DISABLED" || u.status === "SUSPENDED"
                                     ? "bg-error-container text-on-error-container"
-                                    : "bg-amber-50 text-amber-900 border border-amber-200"
+                                    : "bg-status-warning-bg text-status-warning-fg border border-status-warning-border"
                               }`}
                             >
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${
                                   u.status === "ACTIVE"
-                                    ? "bg-emerald-600"
+                                    ? "bg-status-success-fg"
                                     : u.status === "DISABLED" || u.status === "SUSPENDED"
                                       ? "bg-error"
-                                      : "bg-amber-500"
+                                      : "bg-status-warning-fg"
                                 }`}
                               />
                               {u.status}
@@ -557,7 +557,7 @@ export function AdminUsersPageClient() {
           <div
             className={
               selected
-                ? "fixed inset-0 z-50 bg-slate-900/50 p-4 overflow-y-auto flex items-start justify-center xl:static xl:z-auto xl:bg-transparent xl:p-0 xl:block xl:col-span-5"
+                ? "fixed inset-0 z-50 bg-text p-4 overflow-y-auto flex items-start justify-center xl:static xl:z-auto xl:bg-transparent xl:p-0 xl:block xl:col-span-5"
                 : "hidden xl:flex xl:col-span-5 flex-col gap-space-md"
             }
           >
@@ -577,7 +577,7 @@ export function AdminUsersPageClient() {
                       <button
                         type="button"
                         onClick={() => setSelected(null)}
-                        className="xl:hidden rounded bg-white/10 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                        className="xl:hidden rounded bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text hover:bg-surface-hover"
                       >
                         Close
                       </button>
@@ -601,7 +601,7 @@ export function AdminUsersPageClient() {
                       </span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-label-sm text-xs">
+                  <span className="px-2 py-0.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border font-label-sm text-xs">
                     {activeSelected.status}
                   </span>
                 </div>
@@ -641,7 +641,7 @@ export function AdminUsersPageClient() {
                           saveMutation.mutate();
                         }}
                         disabled={saveMutation.isPending}
-                        className="h-8 px-3 rounded bg-primary-container text-white font-label-sm text-label-sm hover:bg-primary transition-colors"
+                        className="h-8 px-3 rounded bg-primary text-primary-foreground font-label-sm text-label-sm hover:bg-primary transition-colors"
                       >
                         {copy.save}
                       </button>
@@ -722,8 +722,8 @@ export function AdminUsersPageClient() {
                       />
                     </label>
 
-                    <div className="p-2.5 rounded bg-amber-50 border border-amber-200 flex items-start gap-2 text-amber-950 text-xs">
-                      <GavelIcon className="size-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="p-2.5 rounded bg-status-warning-bg border border-status-warning-border flex items-start gap-2 text-status-warning-fg text-xs">
+                      <GavelIcon className="size-4 text-status-warning-fg shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
                         <strong>SoD &amp; Session Renewal:</strong> Committing an assignment transition increments credential epoch, revokes active refresh tokens, and records an immutable audit event.
                       </span>
@@ -777,7 +777,7 @@ export function AdminUsersPageClient() {
                             if (!selected) selectUser(activeSelected);
                             setConfirmMode("enable");
                           }}
-                          className="px-3 py-1.5 rounded border border-emerald-700 bg-emerald-50 text-emerald-900 font-label-sm text-label-sm hover:bg-emerald-100 transition-colors"
+                          className="px-3 py-1.5 rounded border border-status-success-border bg-status-success-bg text-status-success-fg font-label-sm text-label-sm hover:bg-status-success-bg transition-colors"
                         >
                           {copy.enable}
                         </button>
@@ -798,7 +798,7 @@ export function AdminUsersPageClient() {
                         <button
                           type="button"
                           onClick={() => statusMutation.mutate(confirmMode)}
-                          className="rounded bg-red-700 px-3 py-1 text-xs font-semibold text-white"
+                          className="rounded bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground"
                         >
                           Confirm
                         </button>

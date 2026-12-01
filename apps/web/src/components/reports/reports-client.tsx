@@ -144,7 +144,7 @@ export function ReportsClient() {
               type="button"
               disabled={exporting}
               onClick={() => void handleExportCsv()}
-              className="rounded-lg bg-[#c43d00] px-4 py-2 text-xs font-semibold text-white hover:bg-[#802a00] disabled:opacity-50 print:hidden"
+              className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 print:hidden"
             >
               {exporting ? "Exporting..." : `${copy.exportCsv} (${exportKind})`}
             </button>
@@ -153,7 +153,7 @@ export function ReportsClient() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/15 print:hidden"
+              className="rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text hover:bg-surface-muted print:hidden"
             >
               {copy.printPdf}
             </button>
@@ -168,8 +168,8 @@ export function ReportsClient() {
               onClick={() => setTab(t)}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 tab === t
-                  ? "bg-[#111827] text-white shadow-2xs"
-                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-primary text-primary-foreground shadow-2xs"
+                  : "border border-border-strong bg-surface text-text-secondary hover:bg-background"
               }`}
             >
               {t}
@@ -197,22 +197,22 @@ export function ReportsClient() {
               }}
             />
           </div>
-          <label className="text-xs text-slate-600">
+          <label className="text-xs text-text-secondary">
             From
             <input
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="mt-1 block rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+              className="mt-1 block rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-xs text-text"
             />
           </label>
-          <label className="text-xs text-slate-600">
+          <label className="text-xs text-text-secondary">
             To
             <input
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="mt-1 block rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+              className="mt-1 block rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-xs text-text"
             />
           </label>
         </div>
@@ -275,8 +275,8 @@ export function ReportsClient() {
                 <div className="space-y-2">
                   {(projectsQ.data?.byDistrict ?? []).map((d) => (
                     <div key={d.district} className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-slate-700">{d.district}</span>
-                      <span className="font-mono font-semibold text-slate-900">{d.count}</span>
+                      <span className="font-medium text-text-secondary">{d.district}</span>
+                      <span className="font-mono font-semibold text-text">{d.count}</span>
                     </div>
                   ))}
                 </div>
@@ -286,9 +286,9 @@ export function ReportsClient() {
         ) : null}
 
         {tab === "projects" && projectsQ.data ? (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left font-semibold text-slate-600">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-background text-left font-semibold text-text-secondary">
                 <tr>
                   <th className="px-4 py-2.5">Code</th>
                   <th className="px-4 py-2.5">Title</th>
@@ -299,11 +299,11 @@ export function ReportsClient() {
                   <th className="px-4 py-2.5">Progress</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-border">
                 {projectsQ.data.items.map((p) => (
                   <tr key={p.id}>
                     <td className="px-4 py-2 font-mono">{p.projectCode}</td>
-                    <td className="px-4 py-2 font-medium text-slate-900">{p.title}</td>
+                    <td className="px-4 py-2 font-medium text-text">{p.title}</td>
                     <td className="px-4 py-2">{p.agencyCode ?? "—"}</td>
                     <td className="px-4 py-2">{p.district}</td>
                     <td className="px-4 py-2">{p.status}</td>
@@ -317,9 +317,9 @@ export function ReportsClient() {
         ) : null}
 
         {tab === "agencies" && agenciesQ.data ? (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left font-semibold text-slate-600">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-background text-left font-semibold text-text-secondary">
                 <tr>
                   <th className="px-4 py-2.5">Code</th>
                   <th className="px-4 py-2.5">Agency</th>
@@ -330,11 +330,11 @@ export function ReportsClient() {
                   <th className="px-4 py-2.5">Avg Progress</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-border">
                 {agenciesQ.data.items.map((a) => (
                   <tr key={a.agencyId}>
                     <td className="px-4 py-2 font-mono">{a.code}</td>
-                    <td className="px-4 py-2 font-medium text-slate-900">{a.name}</td>
+                    <td className="px-4 py-2 font-medium text-text">{a.name}</td>
                     <td className="px-4 py-2">{a.projectCount}</td>
                     <td className="px-4 py-2">{a.activeCount}</td>
                     <td className="px-4 py-2">{formatLkr(a.budgetMinor)}</td>
@@ -348,9 +348,9 @@ export function ReportsClient() {
         ) : null}
 
         {tab === "budgets" && budgetsQ.data ? (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left font-semibold text-slate-600">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-background text-left font-semibold text-text-secondary">
                 <tr>
                   <th className="px-4 py-2.5">Code</th>
                   <th className="px-4 py-2.5">Project</th>
@@ -360,11 +360,11 @@ export function ReportsClient() {
                   <th className="px-4 py-2.5">Utilization</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-border">
                 {budgetsQ.data.items.map((b) => (
                   <tr key={b.projectId}>
                     <td className="px-4 py-2 font-mono">{b.projectCode}</td>
-                    <td className="px-4 py-2 font-medium text-slate-900">{b.title}</td>
+                    <td className="px-4 py-2 font-medium text-text">{b.title}</td>
                     <td className="px-4 py-2">{formatLkr(b.budgetMinor)}</td>
                     <td className="px-4 py-2">{formatLkr(b.paidMinor)}</td>
                     <td className="px-4 py-2">{formatLkr(b.pendingMinor)}</td>
@@ -377,9 +377,9 @@ export function ReportsClient() {
         ) : null}
 
         {tab === "contractors" && contractorsQ.data ? (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left font-semibold text-slate-600">
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="min-w-full divide-y divide-border text-xs">
+              <thead className="bg-background text-left font-semibold text-text-secondary">
                 <tr>
                   <th className="px-4 py-2.5">Reg No</th>
                   <th className="px-4 py-2.5">Contractor</th>
@@ -389,11 +389,11 @@ export function ReportsClient() {
                   <th className="px-4 py-2.5">Paid</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-border">
                 {contractorsQ.data.items.map((c) => (
                   <tr key={c.contractorId}>
                     <td className="px-4 py-2 font-mono">{c.registrationNumber ?? "—"}</td>
-                    <td className="px-4 py-2 font-medium text-slate-900">{c.name}</td>
+                    <td className="px-4 py-2 font-medium text-text">{c.name}</td>
                     <td className="px-4 py-2">{c.category ?? "—"}</td>
                     <td className="px-4 py-2">{c.status ?? "—"}</td>
                     <td className="px-4 py-2">{c.assignmentCount}</td>

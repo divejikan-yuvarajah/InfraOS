@@ -117,6 +117,7 @@ export function Topbar({
         />
 
         <AccountMenu
+          locale={locale}
           displayName={displayName}
           roleLabel={roleLabel}
           agencyLabel={agencyLabel}
