@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>INFRAOS V2 — Three Original Design Concept Boards (Synthetic Demo Data)</title>
+  <style>
+    :root { --font-sans: "Public Sans", system-ui, -apple-system, sans-serif; --font-mono: ui-monospace, "Cascadia Mono", monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-sans); background: #f1f5f9; color: #0f172a; line-height: 1.45; }
+    .top { padding: 20px 28px; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .top h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .pill { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #fff7ed; color: #b63d00; border: 1px solid #fed7aa; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; padding: 24px 28px; max-width: 1520px; margin: 0 auto; }
+    .board { border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; background: #fff; display: flex; flex-direction: column; }
+    .board.rec { border: 2px solid #ff5b00; }
+    .board-head { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .board-head h2 { margin: 0; font-size: 15px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .tag-rec { background: #ff5b00; color: #111827; }
+    .tag-alt { background: #e2e8f0; color: #334155; }
+    .preview { padding: 14px; min-height: 310px; display: flex; gap: 10px; }
+    .meta { padding: 12px 16px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #475569; background: #f8fafc; }
+    .swatches { display: flex; gap: 6px; margin-bottom: 8px; }
+    .sw { width: 22px; height: 22px; border-radius: 5px; border: 1px solid rgba(0,0,0,.15); }
+    .mini-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .mini-kpi { padding: 7px 8px; border-radius: 6px; }
+    .mini-kpi .v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+    .mini-kpi .l { font-size: 10px; opacity: .75; }
+    .mini-row { display: flex; justify-content: space-between; font-size: 11px; padding: 5px 7px; border-radius: 4px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>INFRAOS V2 — Phase 01 Design Concept Boards</h1>
+      <div style="font-size:12px;color:#475569;margin-top:2px;">Isolated static exploration • Clearly labeled synthetic demo data • Zero app source changes</div>
+    </div>
+    <span class="pill">SYNTHETIC DEMO DATA • PLANNING ARTIFACT</span>
+  </header>
+
+  <main class="grid">
+    <!-- CONCEPT A -->
+    <section class="board rec">
+      <div class="board-head">
+        <h2>Concept A — Civic Atlas Enterprise</h2>
+        <span class="tag tag-rec">Recommended (49.5/50)</span>
+      </div>
+      <div class="preview" style="background:#F6F7F9;color:#111827;">
+        <aside style="width:92px;background:#14202D;color:#E6EBF1;border-radius:8px;padding:10px 8px;font-size:11px;flex-shrink:0;">
+          <div style="font-weight:700;margin-bottom:10px;color:#fff;">INFRAOS</div>
+          <div style="background:#1F2F40;border-left:3px solid #FF5B00;padding:4px 6px;border-radius:4px;margin-bottom:4px;">Overview</div>
+          <div style="opacity:.75;padding:4px 6px;">Projects</div>
+          <div style="opacity:.75;padding:4px 6px;">RoadSync</div>
+          <div style="opacity:.75;padding:4px 6px;">InfraMap</div>
+          <div style="opacity:.75;padding:4px 6px;">Finance</div>
+        </aside>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">PM Delivery Overview</strong>
+            <span style="font-size:10px;background:#FF5B00;color:#111827;font-weight:700;padding:3px 7px;border-radius:5px;">+ New Update</span>
+          </div>
+          <div class="mini-kpis">
+            <div class="mini-kpi" style="background:#fff;border:1px solid #E2E8F0;"><div class="l">Overdue</div><div class="v" style="color:#8C1F28;">3</div></div>
+            <div class="mini-kpi" style="background:#fff;border:1px solid #E2E8F0;"><div class="l">Conflicts</div><div class="v" style="color:#6C5311;">2</div></div>
+            <div class="mini-kpi" style="background:#fff;border:1px solid #E2E8F0;"><div class="l">Verified</div><div class="v" style="color:#166B30;">68%</div></div>
+          </div>
+          <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:8px;">
+            <div style="font-size:11px;font-weight:600;margin-bottom:4px;">Active Corridor Projects (Demo)</div>
+            <div class="mini-row" style="background:#F0F2F5;"><span>INF-ROAD-0041 • Kelani Bridge</span><span style="font-family:var(--font-mono);color:#166B30;">ON TRACK</span></div>
+            <div class="mini-row"><span>INF-WATR-0019 • Kandy Mainline</span><span style="font-family:var(--font-mono);color:#8C1F28;">CLASH</span></div>
+            <div class="mini-row"><span>INF-ROAD-0088 • Galle Coastal</span><span style="font-family:var(--font-mono);color:#6C5311;">REVIEW</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="swatches">
+          <span class="sw" style="background:#F6F7F9" title="Canvas"></span>
+          <span class="sw" style="background:#FFFFFF" title="Surface"></span>
+          <span class="sw" style="background:#14202D" title="Graphite"></span>
+          <span class="sw" style="background:#FF5B00" title="Brand Orange"></span>
+          <span class="sw" style="background:#166B30" title="Verified"></span>
+        </div>
+        Linear + Vercel + Stripe + ArcGIS clarity. Light neutral operational canvas, crisp 1px borders, tabular mono figures, full dark theme parity.
+      </div>
+    </section>
+
+    <!-- CONCEPT B -->
+    <section class="board">
+      <div class="board-head">
+        <h2>Concept B — Infrastructure Mission Control</h2>
+        <span class="tag tag-alt">Alternative (39.0/50)</span>
+      </div>
+      <div class="preview" style="background:#0B1018;color:#F1F5F9;">
+        <aside style="width:82px;background:#111824;border:1px solid #243040;border-radius:8px;padding:10px 8px;font-size:11px;flex-shrink:0;">
+          <div style="font-weight:700;color:#FF7A33;margin-bottom:10px;">OPS</div>
+          <div style="background:#1B2838;padding:4px 6px;border-radius:4px;margin-bottom:4px;">Command</div>
+          <div style="opacity:.65;padding:4px 6px;">GIS Map</div>
+          <div style="opacity:.65;padding:4px 6px;">Telemetry</div>
+          <div style="opacity:.65;padding:4px 6px;">Alerts</div>
+        </aside>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">National Corridor Command</strong>
+            <span style="font-size:10px;border:1px solid #FF7A33;color:#FF9A62;padding:2px 6px;border-radius:4px;">SYNCED 00:55</span>
+          </div>
+          <div class="mini-kpis">
+            <div class="mini-kpi" style="background:#141C27;border:1px solid #2D3948;"><div class="l">CRITICAL</div><div class="v" style="color:#F08A92;">04</div></div>
+            <div class="mini-kpi" style="background:#141C27;border:1px solid #2D3948;"><div class="l">ACTIVE</div><div class="v" style="color:#F3C94D;">29</div></div>
+            <div class="mini-kpi" style="background:#141C27;border:1px solid #2D3948;"><div class="l">CLEAR</div><div class="v" style="color:#6FCF8A;">91%</div></div>
+          </div>
+          <div style="background:#141C27;border:1px solid #2D3948;border-radius:8px;padding:8px;">
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:4px;">Spatial Overlap Feed (Demo)</div>
+            <div class="mini-row" style="background:#1B2532;"><span>WR-8821 × WR-8840</span><span style="font-family:var(--font-mono);color:#F08A92;">12m • 9d</span></div>
+            <div class="mini-row"><span>WR-8790 × AST-104</span><span style="font-family:var(--font-mono);color:#F3C94D;">0m • PIPE</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="swatches">
+          <span class="sw" style="background:#0B1018"></span>
+          <span class="sw" style="background:#141C27"></span>
+          <span class="sw" style="background:#2D3948"></span>
+          <span class="sw" style="background:#FF7A33"></span>
+          <span class="sw" style="background:#F08A92"></span>
+        </div>
+        Palantir + Datadog dark-first command room. Strong for GIS/NOC rooms, but causes daylight fatigue for finance clerks and long SI/TA reading.
+      </div>
+    </section>
+
+    <!-- CONCEPT C -->
+    <section class="board">
+      <div class="board-head">
+        <h2>Concept C — Intelligent Business Workspace</h2>
+        <span class="tag tag-alt">Alternative (36.0/50)</span>
+      </div>
+      <div class="preview" style="background:#FFFFFF;color:#111827;">
+        <aside style="width:42px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 4px;text-align:center;font-size:10px;color:#475569;flex-shrink:0;">
+          <div style="font-weight:700;color:#FF5B00;margin-bottom:10px;">IO</div>
+          <div style="padding:5px 0;background:#fff;border-radius:5px;border:1px solid #E2E8F0;">■</div>
+          <div style="padding:5px 0;">▤</div>
+          <div style="padding:5px 0;">◎</div>
+          <div style="padding:5px 0;">✦</div>
+        </aside>
+        <div style="flex:1;min-width:0;display:grid;grid-template-columns:1fr 110px;gap:8px;">
+          <div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;">
+            <div style="font-size:11px;font-weight:600;border-bottom:1px solid #E2E8F0;padding-bottom:4px;margin-bottom:6px;">Projects / All Records</div>
+            <div class="mini-row" style="background:#F8FAFC;"><span>Kelani Bridge</span><span>68%</span></div>
+            <div class="mini-row"><span>Kandy Mainline</span><span>42%</span></div>
+            <div class="mini-row"><span>Galle Coastal</span><span>85%</span></div>
+          </div>
+          <div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px;background:#FAFAFA;font-size:10px;">
+            <div style="font-weight:700;margin-bottom:4px;">Inspector</div>
+            <div style="color:#475569;">Agency: RDA</div>
+            <div style="color:#475569;margin-top:3px;">Budget: LKR 142M</div>
+            <div style="margin-top:8px;padding:4px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:4px;color:#B63D00;">Copilot Ready</div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="swatches">
+          <span class="sw" style="background:#FFFFFF"></span>
+          <span class="sw" style="background:#F8FAFC"></span>
+          <span class="sw" style="background:#E2E8F0"></span>
+          <span class="sw" style="background:#111827"></span>
+          <span class="sw" style="background:#FF5B00"></span>
+        </div>
+        Attio + Notion + Supabase split-pane workspace. Sleek for power users, but icon-only rail & 3-pane splits struggle on mobile and SI/TA labels.
+      </div>
+    </section>
+  </main>
+</body>
+</html>

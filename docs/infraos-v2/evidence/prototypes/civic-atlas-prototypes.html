@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>INFRAOS V2 — Concept A (Civic Atlas Enterprise) Interactive Prototypes</title>
+  <style>
+    :root {
+      --bg: #F6F7F9; --surface: #FFFFFF; --muted: #F0F2F5; --border: #E2E8F0;
+      --text: #111827; --text-sec: #475569; --sidebar: #14202D; --sidebar-txt: #E6EBF1;
+      --primary: #FF5B00; --primary-fg: #111827; --link: #B63D00;
+      --ok-bg: #ECFDF3; --ok-fg: #166B30; --ok-bd: #BBF7D0;
+      --warn-bg: #FFF8E6; --warn-fg: #6C5311; --warn-bd: #FDE68A;
+      --err-bg: #FDECEE; --err-fg: #8C1F28; --err-bd: #FECDD3;
+      --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1018; --surface: #141C27; --muted: #1B2532; --border: #2D3948;
+      --text: #F1F5F9; --text-sec: #CBD5E1; --sidebar: #0B1018; --sidebar-txt: #F1F5F9;
+      --primary: #FF7A33; --primary-fg: #0B1018; --link: #FF9A62;
+      --ok-bg: #102A1D; --ok-fg: #6FCF8A; --ok-bd: #2E7D52;
+      --warn-bg: #2C220E; --warn-fg: #F3C94D; --warn-bd: #9A7218;
+      --err-bg: #32161B; --err-fg: #F08A92; --err-bd: #9E3542;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--text); }
+    .proto-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab { border: 1px solid var(--border); background: var(--muted); color: var(--text-sec); padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .shell { display: grid; grid-template-columns: 232px 1fr; min-height: calc(100vh - 54px); }
+    .rail { background: var(--sidebar); color: var(--sidebar-txt); padding: 16px 12px; border-right: 1px solid var(--border); }
+    .rail .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; background: #FF5B00; display: inline-block; }
+    .nav-item { padding: 8px 10px; border-radius: 7px; font-size: 13px; margin-bottom: 2px; opacity: .82; }
+    .nav-item.on { background: rgba(255,255,255,.10); opacity: 1; font-weight: 600; border-left: 3px solid #FF5B00; }
+    .main { padding: 22px 26px; max-width: 1280px; width: 100%; }
+    .hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .hdr h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .sub { font-size: 13px; color: var(--text-sec); margin-top: 3px; }
+    .btn { background: var(--primary); color: var(--primary-fg); border: 0; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi-v { font-family: var(--font-mono); font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-l { font-size: 12px; color: var(--text-sec); font-weight: 500; }
+    .split { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .gis { display: grid; grid-template-columns: 240px 1fr 290px; gap: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; color: var(--text-sec); padding: 9px 10px; background: var(--muted); border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid var(--border); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-bd); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); }
+    .b-err { background: var(--err-bg); color: var(--err-fg); border: 1px solid var(--err-bd); }
+    .banner { padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); font-size: 12px; margin-bottom: 14px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .map-box { background: #102030; color: #cbd5e1; border-radius: 10px; min-height: 360px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--border); }
+    @media (max-width: 960px) { .shell { grid-template-columns: 1fr; } .rail { display: none; } .kpis { grid-template-columns: repeat(2, 1fr); } .split, .gis { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-s="pm">PM Dashboard</button>
+      <button class="tab" data-s="gov">Gov Admin</button>
+      <button class="tab" data-s="projects">Project Registry</button>
+      <button class="tab" data-s="roadsync">RoadSync Conflicts</button>
+      <button class="tab" data-s="inframap">InfraMap GIS</button>
+      <button class="tab" data-s="finance">Finance Ledger</button>
+      <button class="tab" data-s="docs">DocTrace &amp; AI</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="badge b-warn">SYNTHETIC DEMO DATA</span>
+      <button class="tab" id="themeBtn">Toggle Dark / Light</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand"><span class="dot"></span>INFRAOS <span style="font-size:11px;opacity:.6;font-weight:400;">V2 Prototype</span></div>
+      <div class="nav-item on">Overview</div>
+      <div class="nav-item">Projects</div>
+      <div class="nav-item">RoadSync</div>
+      <div class="nav-item">InfraMap</div>
+      <div class="nav-item">Inspections</div>
+      <div class="nav-item">Finance</div>
+      <div class="nav-item">Contractors</div>
+      <div class="nav-item">Assets &amp; Maint.</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Risk &amp; Reports</div>
+      <div class="nav-item">Administration</div>
+    </aside>
+
+    <main class="main">
+      <!-- 1. PM DASHBOARD -->
+      <section class="screen active" id="s-pm">
+        <div class="hdr">
+          <div><h1>Project Manager — Delivery Overview</h1><div class="sub">Scope: Road Development Authority (Western) • As of 2026-12-02 00:50 IST (Synthetic)</div></div>
+          <button class="btn">+ Submit Progress</button>
+        </div>
+        <div class="kpis">
+          <div class="card"><div class="kpi-l">Overdue Milestones</div><div class="kpi-v" style="color:var(--err-fg)">3</div></div>
+          <div class="card"><div class="kpi-l">Active Projects</div><div class="kpi-v">12</div></div>
+          <div class="card"><div class="kpi-l">Open RoadSync Clashes</div><div class="kpi-v" style="color:var(--warn-fg)">2</div></div>
+          <div class="card"><div class="kpi-l">Verified Progress</div><div class="kpi-v" style="color:var(--ok-fg)">68.4%</div></div>
+        </div>
+        <div class="split">
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:10px;">Assigned Projects (12)</div>
+            <table>
+              <thead><tr><th>Code</th><th>Project</th><th>Status</th><th>Verified</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">INF-ROAD-0041</td><td>Kelani Valley Resurfacing</td><td><span class="badge b-ok">ACTIVE</span></td><td class="mono">74%</td></tr>
+                <tr><td class="mono">INF-ROAD-0088</td><td>Galle Coastal Culvert Upgrade</td><td><span class="badge b-warn">DELAYED</span></td><td class="mono">51%</td></tr>
+                <tr><td class="mono">INF-BRDG-0012</td><td>Mahaweli Approach Span</td><td><span class="badge b-err">CLASH</span></td><td class="mono">39%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:10px;">Action Queue (4)</div>
+            <div style="font-size:13px;display:grid;gap:10px;">
+              <div><strong>Milestone M4 overdue</strong><div class="sub">INF-ROAD-0088 • Due 2d ago</div></div>
+              <div><strong>Inspection revision requested</strong><div class="sub">INS-2026-000118 • Surface test</div></div>
+              <div><strong>Conflict acknowledgement</strong><div class="sub">CF-2026-0042 • NWSDB water line</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GOV ADMIN -->
+      <section class="screen" id="s-gov">
+        <div class="hdr">
+          <div><h1>Government Administrator — National Portfolio</h1><div class="sub">Scope: National (All Active Agencies) • Synthetic Demo Data</div></div>
+          <button class="btn">Review Escalations</button>
+        </div>
+        <div class="kpis">
+          <div class="card"><div class="kpi-l">Active National Projects</div><div class="kpi-v">148</div></div>
+          <div class="card"><div class="kpi-l">Critical Clashes</div><div class="kpi-v" style="color:var(--err-fg)">7</div></div>
+          <div class="card"><div class="kpi-l">Pending Approvals</div><div class="kpi-v" style="color:var(--warn-fg)">11</div></div>
+          <div class="card"><div class="kpi-l">Disbursed FY26 (LKR)</div><div class="kpi-v" style="font-size:20px;">4,280,500,000</div></div>
+        </div>
+        <div class="split">
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:10px;">Agency Delivery Summary</div>
+            <table>
+              <thead><tr><th>Agency</th><th>Active</th><th>Critical Clashes</th><th>Verified Avg</th></tr></thead>
+              <tbody>
+                <tr><td>Road Development Authority</td><td class="mono">54</td><td class="mono">3</td><td class="mono">66%</td></tr>
+                <tr><td>NWSDB (Water Supply)</td><td class="mono">41</td><td class="mono">2</td><td class="mono">71%</td></tr>
+                <tr><td>Ceylon Electricity Board</td><td class="mono">32</td><td class="mono">2</td><td class="mono">62%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:10px;">Escalated Decisions</div>
+            <div class="sub">• CF-2026-0039 Colombo Fort trenching clash (14d overdue)<br><br>• PAY-2026-00412 Milestone 3 release (LKR 18,450,000.00)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PROJECTS -->
+      <section class="screen" id="s-projects">
+        <div class="hdr">
+          <div><h1>Project Registry</h1><div class="sub">Filterable portfolio table • Sticky header • 11-tab record workspace on click</div></div>
+          <button class="btn">+ Create Project</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Code</th><th>Title</th><th>Agency</th><th>Status</th><th style="text-align:right">Budget (LKR)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">INF-ROAD-0041</td><td>Kelani Valley Resurfacing</td><td>RDA</td><td><span class="badge b-ok">ACTIVE</span></td><td class="mono" style="text-align:right">142,500,000.00</td></tr>
+              <tr><td class="mono">INF-WATR-0019</td><td>Kandy Mainline Replacement</td><td>NWSDB</td><td><span class="badge b-warn">ON HOLD</span></td><td class="mono" style="text-align:right">88,200,000.00</td></tr>
+              <tr><td class="mono">INF-ELEC-0033</td><td>Gampaha Grid Undergrounding</td><td>CEB</td><td><span class="badge b-ok">APPROVED</span></td><td class="mono" style="text-align:right">210,000,000.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. ROADSYNC -->
+      <section class="screen" id="s-roadsync">
+        <div class="hdr">
+          <div><h1>RoadSync — Conflict Intelligence</h1><div class="sub">Local Tabs: Overview • Work Requests • Conflicts • Coordination • Approvals • History</div></div>
+          <button class="btn">+ New Work Request</button>
+        </div>
+        <div class="banner" role="alert"><strong>Partial scan:</strong> Some RoadSync detection scans reached their candidate or source cap. Critical and high-severity conflicts were prioritized.</div>
+        <div class="split">
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:10px;">Ranked Conflict Queue (Demo)</div>
+            <table>
+              <thead><tr><th>Conflict</th><th>Severity</th><th>Overlap</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">CF-2026-0042</td><td><span class="badge b-err">CRITICAL</span></td><td class="mono">0m • 14 days</td><td>NEGOTIATING</td></tr>
+                <tr><td class="mono">CF-2026-0045</td><td><span class="badge b-warn">HIGH</span></td><td class="mono">18m • 6 days</td><td>OPEN</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:8px;">Conflict Dossier — CF-2026-0042</div>
+            <div class="sub">RDA resurfacing overlaps NWSDB pipeline excavation along A1 corridor. Formal coordination case active (Round 2).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INFRAMAP -->
+      <section class="screen" id="s-inframap">
+        <div class="hdr"><div><h1>InfraMap — Spatial Intelligence</h1><div class="sub">Esri Calcite-inspired map-first shell (280px layer rail • MapLibre canvas • 360px inspector)</div></div></div>
+        <div class="gis">
+          <div class="card"><div style="font-weight:600;margin-bottom:8px;">Layers &amp; Filters</div><div class="sub">☑ Active Projects (148)<br>☑ RoadSync Corridors (34)<br>☑ Water Assets (210)<br>☐ Completed Works</div></div>
+          <div class="map-box"><div style="font-size:12px;">[ MapLibre GL Canvas — Sri Lanka Corridor Vector Layers ]</div><div style="font-size:11px;opacity:.75;">© OpenStreetMap contributors • Accessible list view toggle</div></div>
+          <div class="card"><div style="font-weight:600;margin-bottom:8px;">Feature Inspector</div><div class="mono" style="font-size:12px;color:var(--link)">INF-ROAD-0041</div><div class="sub" style="margin-top:6px;">Kelani Valley Resurfacing<br>Agency: RDA<br>Status: ACTIVE<br>Verified: 74%</div></div>
+        </div>
+      </section>
+
+      <!-- 6. FINANCE -->
+      <section class="screen" id="s-finance">
+        <div class="hdr"><div><h1>Finance — Reconciliation &amp; Payments</h1><div class="sub">Exact minor-unit LKR • Maker-checker approval segregation preserved</div></div><button class="btn">Export CSV</button></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Payment No</th><th>Project</th><th>Stage</th><th style="text-align:right">Amount (LKR)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">PAY-2026-00412</td><td>INF-ROAD-0041</td><td><span class="badge b-warn">PENDING APPROVAL</span></td><td class="mono" style="text-align:right">18,450,000.00</td></tr>
+              <tr><td class="mono">PAY-2026-00399</td><td>INF-WATR-0019</td><td><span class="badge b-ok">PAID</span></td><td class="mono" style="text-align:right">9,125,400.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. DOCTRACE -->
+      <section class="screen" id="s-docs">
+        <div class="hdr"><div><h1>DocTrace &amp; Document AI</h1><div class="sub">Scoped repository • Version history • Grounded citations (fail-closed when AI unavailable)</div></div><button class="btn">Upload Document</button></div>
+        <div class="split">
+          <div class="card">
+            <table>
+              <thead><tr><th>Document</th><th>Type</th><th>Version</th><th>Index</th></tr></thead>
+              <tbody>
+                <tr><td>Kelani_Bridge_BOQ_v3.pdf</td><td>CONTRACT</td><td class="mono">v3</td><td><span class="badge b-ok">INDEXED</span></td></tr>
+                <tr><td>Env_Clearance_2026.pdf</td><td>PERMIT</td><td class="mono">v1</td><td><span class="badge b-warn">PROCESSING</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:8px;">Grounded Citation Preview</div>
+            <div class="sub">“Clause 14.2 requires joint utility relocation clearance 14 days before trench excavation.”<br><br><span class="mono" style="color:var(--link)">Source: Kelani_Bridge_BOQ_v3.pdf • p. 22</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll("#tabs .tab").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#tabs .tab").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("s-" + b.dataset.s).classList.add("active");
+      });
+    });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>
