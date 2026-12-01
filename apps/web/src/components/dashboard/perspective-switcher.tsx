@@ -42,7 +42,7 @@ export function PerspectiveSwitcher({
             <button
               type="button"
               onClick={() => onSelectView(own)}
-              className="min-h-11 px-1 font-medium underline sm:min-h-0"
+              className="min-h-11 rounded-sm px-1 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-0"
             >
               Reset
             </button>
@@ -64,7 +64,7 @@ export function PerspectiveSwitcher({
               aria-pressed={active}
               onClick={() => onSelectView(id)}
               className={cn(
-                "min-h-11 rounded-md border px-3 text-sm transition-colors sm:min-h-9",
+                "min-h-11 rounded-md border px-3 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9",
                 active
                   ? "border-primary bg-surface-muted font-medium text-text"
                   : "border-border bg-surface text-text-secondary hover:bg-surface-muted hover:text-text",

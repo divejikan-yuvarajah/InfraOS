@@ -21,19 +21,19 @@ export function Pagination({ page, totalPages, total, onPageChange }: Props) {
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex h-9 min-w-[44px] items-center justify-center gap-1 rounded-md border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-9 min-w-[44px] items-center justify-center gap-1 rounded-md border border-border bg-surface px-3 text-xs font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ChevronLeftIcon className="h-4 w-4" />
+          <ChevronLeftIcon aria-hidden="true" className="h-4 w-4" />
           Prev
         </button>
         <button
           type="button"
           disabled={page >= safeTotalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex h-9 min-w-[44px] items-center justify-center gap-1 rounded-md border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-9 min-w-[44px] items-center justify-center gap-1 rounded-md border border-border bg-surface px-3 text-xs font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
-          <ChevronRightIcon className="h-4 w-4" />
+          <ChevronRightIcon aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
     </div>
