@@ -17,6 +17,8 @@ import { useId, useMemo, useState } from "react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { createDataTableSelectionColumn } from "@/components/data-table/data-table-selection";
+import { EmptyState } from "@/components/feedback/empty-state";
+import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +35,7 @@ import {
   DEFAULT_PAGE_SIZES,
   type TableQueryState,
 } from "@/lib/data-table/query-state";
+import { useWorkspaceDensity } from "@/lib/i18n/workspace-preferences";
 
 export type DataTableServerState = {
   query: TableQueryState;
@@ -93,6 +96,9 @@ export function DataTable<TData>({
 }) {
   const searchInputId = useId();
   const pageSizeSelectId = useId();
+  const [workspaceDensity] = useWorkspaceDensity();
+  const effectiveDensity: "comfortable" | "compact" =
+    density ?? (workspaceDensity === "dense" ? "compact" : "comfortable");
   const [sorting, setSorting] = useState<TableQueryState["sorting"]>([]);
   const [search, setSearch] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
@@ -184,7 +190,11 @@ export function DataTable<TData>({
   }
 
   return (
-    <div className="grid gap-3" aria-busy={loading || undefined} data-density={density}>
+    <div
+      className="group/table grid gap-3"
+      aria-busy={loading || undefined}
+      data-density={effectiveDensity}
+    >
       {enableSearch ? (
         <div className="flex flex-wrap items-end gap-2">
           <div className="grid max-w-xs flex-1 gap-1">
@@ -288,47 +298,69 @@ function DataTableView<TData>({
       </TableHeader>
       <TableBody>
         {error ? (
-          <TableRow>
-            <TableCell colSpan={columns}>
-              <p>{error}</p>
-              {onRetry ? (
-                <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-                  Retry
-                </Button>
-              ) : null}
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={columns} className="whitespace-normal py-6">
+              <ErrorState title={error} onRetry={onRetry} />
             </TableCell>
           </TableRow>
         ) : loading ? (
-          <TableRow>
-            <TableCell colSpan={columns}>Loading rows…</TableCell>
-          </TableRow>
+          Array.from({ length: 5 }).map((_, rowIdx) => (
+            <TableRow key={`skeleton-${rowIdx}`} className="hover:bg-transparent">
+              {Array.from({ length: Math.max(columns, 1) }).map((__, colIdx) => (
+                <TableCell key={`skeleton-${rowIdx}-${colIdx}`}>
+                  <span
+                    aria-hidden="true"
+                    className="block h-4 w-full max-w-[160px] animate-pulse rounded bg-surface-muted"
+                  />
+                </TableCell>
+              ))}
+            </TableRow>
+          ))
         ) : table.getRowModel().rows.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={columns}>
-              <div className="space-y-2 py-2">
-                <p>
-                  {isFilteredEmpty
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={columns} className="whitespace-normal py-6">
+              <EmptyState
+                variant={isFilteredEmpty ? "no-results" : "empty"}
+                title={
+                  isFilteredEmpty
                     ? "No records match these filters."
                     : isEmptyDataset
                       ? "No records available."
-                      : "No matching rows."}
-                </p>
-                {isFilteredEmpty && onClearFilters ? (
-                  <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
-                    Clear filters
-                  </Button>
-                ) : null}
-              </div>
+                      : "No matching rows."
+                }
+                action={
+                  isFilteredEmpty && onClearFilters ? (
+                    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                      Clear filters
+                    </Button>
+                  ) : undefined
+                }
+              />
             </TableCell>
           </TableRow>
         ) : (
           table.getRowModel().rows.map((row) => (
             <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined}>
-              {row.getVisibleCells().map((cell) => (
-                <TableCell key={cell.id} data-label={(cell.column.columnDef.meta as { label?: string } | undefined)?.label}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
+              {row.getVisibleCells().map((cell) => {
+                const raw = cell.getValue();
+                const isNumeric = typeof raw === "number";
+                const meta = cell.column.columnDef.meta as
+                  | { label?: string; numeric?: boolean }
+                  | undefined;
+                const titleHint =
+                  typeof raw === "string" && raw.length > 42 ? raw : undefined;
+                return (
+                  <TableCell
+                    key={cell.id}
+                    numeric={meta?.numeric ?? isNumeric}
+                    title={titleHint}
+                    data-label={meta?.label}
+                    className={titleHint ? "max-w-[300px] truncate" : undefined}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           ))
         )}

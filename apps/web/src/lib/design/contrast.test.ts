@@ -12,7 +12,7 @@ import {
   meetsWcagAaLargeText,
   meetsWcagAaNormalText,
 } from "./contrast";
-import { FOUNDATION_COLORS } from "./design-tokens";
+import { DARK_FOUNDATION_COLORS, FOUNDATION_COLORS } from "./design-tokens";
 
 describe("INFRAOS color contrast (Step 17)", () => {
   it("primary button uses dark text on brand orange", () => {
@@ -238,5 +238,71 @@ describe("Authenticated shell tokens (Phase 2.1, scoped to [data-app-shell])", (
           ? FOUNDATION_COLORS.textMuted
           : token(fgToken);
     expect(contrastRatio(fg, bg())).toBeGreaterThanOrEqual(min);
+  });
+});
+
+describe("Dark theme foundation contrast (Phase 5b WCAG AA)", () => {
+  const darkSurfaces = [
+    ["background", DARK_FOUNDATION_COLORS.background],
+    ["surface", DARK_FOUNDATION_COLORS.surface],
+    ["surfaceMuted", DARK_FOUNDATION_COLORS.surfaceMuted],
+  ] as const;
+
+  const darkText = [
+    ["text", DARK_FOUNDATION_COLORS.text],
+    ["textSecondary", DARK_FOUNDATION_COLORS.textSecondary],
+    ["textMuted", DARK_FOUNDATION_COLORS.textMuted],
+  ] as const;
+
+  for (const [textName, fg] of darkText) {
+    for (const [surfaceName, bg] of darkSurfaces) {
+      it(`dark ${textName} (${fg}) on ${surfaceName} (${bg}) >= 4.5:1`, () => {
+        expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  it("dark primaryForeground on primary >= 4.5:1", () => {
+    expect(
+      contrastRatio(
+        DARK_FOUNDATION_COLORS.primaryForeground,
+        DARK_FOUNDATION_COLORS.primary,
+      ),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("dark primary, link, and focusRing >= 3:1 (link >= 4.5:1) on dark surface", () => {
+    expect(
+      contrastRatio(DARK_FOUNDATION_COLORS.primary, DARK_FOUNDATION_COLORS.surface),
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      contrastRatio(DARK_FOUNDATION_COLORS.linkForeground, DARK_FOUNDATION_COLORS.surface),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(DARK_FOUNDATION_COLORS.focusRing, DARK_FOUNDATION_COLORS.surface),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each([
+    ["success", DARK_FOUNDATION_COLORS.status.success.fg, DARK_FOUNDATION_COLORS.status.success.bg],
+    ["warning", DARK_FOUNDATION_COLORS.status.warning.fg, DARK_FOUNDATION_COLORS.status.warning.bg],
+    ["danger", DARK_FOUNDATION_COLORS.status.danger.fg, DARK_FOUNDATION_COLORS.status.danger.bg],
+    ["info", DARK_FOUNDATION_COLORS.status.info.fg, DARK_FOUNDATION_COLORS.status.info.bg],
+    ["neutral", DARK_FOUNDATION_COLORS.status.neutral.fg, DARK_FOUNDATION_COLORS.status.neutral.bg],
+  ])("dark status %s fg on bg >= 4.5:1", (_name, fg, bg) => {
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("dark theme tokens match tokens.css [data-app-theme=\"dark\"] block", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/styles/tokens.css"),
+      "utf8",
+    );
+    const darkBlock = css.slice(css.indexOf('[data-app-theme="dark"]'));
+    expect(darkBlock).toContain(`--background: ${DARK_FOUNDATION_COLORS.background};`);
+    expect(darkBlock).toContain(`--surface: ${DARK_FOUNDATION_COLORS.surface};`);
+    expect(darkBlock).toContain(`--text: ${DARK_FOUNDATION_COLORS.text};`);
+    expect(darkBlock).toContain(`--primary: ${DARK_FOUNDATION_COLORS.primary};`);
+    expect(darkBlock).toContain(`--focus-ring: ${DARK_FOUNDATION_COLORS.focusRing};`);
   });
 });
