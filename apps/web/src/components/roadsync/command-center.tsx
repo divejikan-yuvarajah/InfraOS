@@ -21,6 +21,7 @@ import "@/styles/mission-control-roadsync-dashboard.css";
 
 import { useNow } from "./conflict-primitives";
 import { AgingBars, BubbleMap, CalendarStrip, CompareBars, Donut, ExposureChart, FlowChart, FunnelChart, HealthGauge, Sparkline } from "./dashboard-charts";
+import { PartialScanBanner } from "./partial-scan-banner";
 import { useRoadsyncKeys } from "./resolution-tab";
 
 const WIDGET_KEY = "infraos.roadsync.dashboard.widgets";
@@ -153,6 +154,7 @@ export function CommandCenter() {
           <nav className="dc-chips" aria-label={copy.title}>{WIDGETS.filter(show).map((w) => <a key={w} href={`#dc-${w}`}>{copy.widgets[w]}</a>)}</nav>
         </header>
 
+        <PartialScanBanner scanCoverage={data?.scanCoverage} locale={locale} />
         {stale ? <p className="dc-stale" role="status"><AlertTriangleIcon aria-hidden="true" />{copy.updated.stale} <button type="button" className="rz-link" onClick={() => void refresh()}>{copy.updated.refresh}</button></p> : null}
         {failed ? <p className="dc-stale" role="status">{copy.states.error}</p> : null}
         <p className="sr-only" aria-live="polite">{live}</p>

@@ -29,6 +29,7 @@ export type Overview = {
   health: Health; signals: Signal[]; exposure: { index: number; openConflicts: number };
   topLists: { districts: { district: string; open: number; exposure: number }[]; longestOpen: { id: string; conflictNo: string; band: Band; ageDays: number; status: string }[] };
   attention: { needsMyAck: number; needsMyResponse: number; needsMyApproval: number; startingSoon: number; overdue: { acks: number; responses: number; approvals: number }; overdueTotal: number };
+  scanCoverage?: { partial: boolean; scanned: number; available: number; capReason?: string };
 };
 export type MapBin = { center: [number, number]; count: number; maxBand: Band; bandCounts: Record<string, number>; topConflictNos: string[] };
 export type MapOut = { bins: MapBin[]; asOf: string; generatedAt: string; cached: boolean };

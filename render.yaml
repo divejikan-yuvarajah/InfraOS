@@ -1,4 +1,4 @@
-# Render Blueprint for INFRAOS (API + web). See docs/setup/deploy-render.md for the step-by-step guide.
+# Render Blueprint for INFRAOS (API + web + AI service). See docs/setup/deploy-render.md for the step-by-step guide.
 # Values marked `sync: false` are asked for in the Render dashboard on first deploy and are never stored in Git.
 services:
   - type: web
