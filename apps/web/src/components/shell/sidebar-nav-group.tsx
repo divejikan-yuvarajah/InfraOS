@@ -124,7 +124,7 @@ export function SidebarNavGroup({
                     <ChevronDownIcon
                       aria-hidden="true"
                       className={cn(
-                        "size-4 transition-transform duration-150",
+                        "size-4 transition-transform duration-150 motion-reduce:transition-none",
                         isOpen ? "rotate-0" : "-rotate-90",
                       )}
                     />
