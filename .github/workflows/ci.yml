@@ -6,8 +6,16 @@ on:
   pull_request:
     branches: [main, development]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  web:
+    name: Web (type-check, lint, test, build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,24 +28,89 @@ jobs:
       - name: Install workspace dependencies
         run: npm ci
 
-      - name: Type-check web and API
+      - name: Type-check web
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
-        run: npm run type-check
+        run: npm run type-check:web
 
-      - name: Lint web and API
-        run: npm run lint
+      - name: Lint web
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run lint:web
 
       - name: Run web unit tests
         run: npm run test:web
 
+      - name: Build web
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run build:web
+
+      - name: Syntax-check deployed smoke script
+        run: node --check scripts/smoke-deployed.mjs
+
+  api:
+    name: API (type-check, lint, build, integration tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Type-check API
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run type-check:api
+
+      - name: Lint API
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run lint:api
+
       - name: Build API
         run: npm run build:api
 
-      - name: Setup Python for AI service
-        uses: actions/setup-python@v5
+      - name: Run API test suite (in-memory MongoDB)
+        env:
+          NODE_ENV: test
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run test:api
+
+  ai-service:
+    name: AI Service (compile & pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: AI service syntax check
+      - name: Install AI service with test dependencies
+        run: pip install --no-cache-dir -e "apps/ai-service[dev]"
+
+      - name: Syntax check AI service
         run: python -m compileall -q apps/ai-service/app
+
+      - name: Run AI service pytest
+        run: pytest apps/ai-service
+
+  security-audit:
+    name: Dependency Security Audit (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Production dependency audit (high/critical)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
