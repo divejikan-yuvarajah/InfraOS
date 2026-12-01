@@ -10,8 +10,11 @@ import {
   CommandHeader,
   MetricCard,
 } from "@/components/common/civic-atlas-primitives";
+import { ChartCard } from "@/components/charts/chart-card";
+import { BarChart } from "@/components/charts/lazy";
 import { FilterBar } from "@/components/common/filter-bar";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
+import { buildStatusBarRows } from "@/lib/reports/status-chart-data";
 import {
   downloadReportCsv,
   fetchAgenciesReport,
@@ -60,29 +63,18 @@ function formatLkr(minor: number): string {
 }
 
 function StatusBarChart({ data }: { data: Array<{ status: string; count: number }> }) {
-  const max = Math.max(1, ...data.map((d) => d.count));
-  const barHeight = 22;
-  const gap = 8;
-  const height = Math.max(60, data.length * (barHeight + gap) + 12);
-
+  const rows = buildStatusBarRows(data);
   return (
-    <svg viewBox={`0 0 420 ${height}`} className="w-full" role="img" aria-label="Projects by status chart">
-      {data.map((d, i) => {
-        const y = i * (barHeight + gap) + 6;
-        const w = Math.round((d.count / max) * 230);
-        return (
-          <g key={d.status}>
-            <text x={0} y={y + 15} className="fill-slate-700 text-[11px] font-medium">
-              {d.status}
-            </text>
-            <rect x={125} y={y + 2} width={Math.max(4, w)} height={16} rx={3} className="fill-[#c43d00]" />
-            <text x={125 + Math.max(4, w) + 8} y={y + 15} className="fill-slate-800 text-[11px] font-mono font-semibold">
-              {d.count}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <BarChart
+      data={rows}
+      xKey="status"
+      xLabel="Status"
+      series={[{ key: "count", label: "Projects", color: "var(--chart-1)" }]}
+      orientation="rows"
+      ariaLabel="Projects by status chart"
+      height={Math.max(220, rows.length * 40)}
+      showLegend={false}
+    />
   );
 }
 
@@ -265,19 +257,14 @@ export function ReportsClient() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <ChartFrame
+              <ChartCard
                 title="Projects by Status"
-                subtitle="Distribution across statutory lifecycle stages"
-                sourceKind="live"
-                tableHeaders={["Status", "Project Count"]}
-                tableRows={ov.byStatus.map((d) => [d.status, d.count])}
+                description="Distribution across statutory lifecycle stages"
+                status={ov.byStatus.length > 0 ? "ready" : "empty"}
+                emptyText="No projects in scope."
               >
-                {ov.byStatus.length > 0 ? (
-                  <StatusBarChart data={ov.byStatus} />
-                ) : (
-                  <p className="text-xs text-slate-500">No projects in scope.</p>
-                )}
-              </ChartFrame>
+                <StatusBarChart data={ov.byStatus} />
+              </ChartCard>
               <ChartFrame
                 title="Top Districts"
                 subtitle="Geographic concentration of active infrastructure works"

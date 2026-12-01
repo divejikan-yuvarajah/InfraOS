@@ -7,7 +7,9 @@ import { useState, useSyncExternalStore } from "react";
 import { ArrowLeftIcon, CheckCircle2Icon, CircleAlertIcon, InfoIcon, PencilIcon, RefreshCwIcon, SendIcon, Trash2Icon, XCircleIcon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { StatusChip } from "@/components/site-plan/site-plan";
+import { StatusBadge } from "@/components/common/status-badge";
+import type { WorkStatus } from "@infraos/shared-types";
+import { workStatusVisual } from "@/lib/design/semantic-colors";
 import { RouteLines } from "@/components/motif/connected-motif";
 import { cancelWorkRequest, classifyWorkRequestError, deleteWorkRequest, fetchWorkRequest, submitWorkRequest, updateWorkRequest, FAILURE_COPY } from "@/lib/roadsync/api";
 import {
@@ -198,7 +200,7 @@ export function WorkRequestDetailClient({ id }: { id: string }) {
               <div className="rs-hero-top">
                 <WorkTypeIcon type={wr.workType} />
                 <h2>{WORK_TYPE_LABELS[wr.workType]}</h2>
-                <StatusChip domain="work" status={wr.status} />
+                <StatusBadge variant={workStatusVisual(wr.status as WorkStatus)} label={wr.status.replaceAll("_", " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase())} />
                 <PriorityMark priority={wr.priority} />
                 {wr.status !== "DRAFT" ? (
                   <span className="rs-nb-chip" role="status">

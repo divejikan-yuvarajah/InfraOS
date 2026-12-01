@@ -8,7 +8,7 @@ import { CheckIcon, CopyIcon, CrownIcon, DownloadIcon, EyeIcon, LockIcon, Refres
 import { Dialog } from "radix-ui";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { AlignmentTimeline } from "@/components/common/civic-atlas-primitives";
+import { StatusBadge } from "@/components/common/status-badge";
 import { ApiError } from "@/lib/api/client";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
 import { getAuthEpoch, getMemorySession, subscribeAuth } from "@/lib/auth/state";
@@ -203,13 +203,9 @@ function Lifecycle({ d, copy, locale }: { d: Dossier; copy: ConflictCopy; locale
   const curIdx = IMPLEMENTED_LIFECYCLE.indexOf(d.status as (typeof IMPLEMENTED_LIFECYCLE)[number]);
   const alignmentItems = IMPLEMENTED_LIFECYCLE.map((s, idx) => ({
     id: `journey-${s}`,
-    stationCode: `RJ-0${idx + 1}`,
     title: copy.status[s] ?? s,
     subtitle: d.status === s && when ? `${copy.lifecycle.current} · ${when}` : undefined,
-    state: (curIdx > idx ? "completed" : curIdx === idx ? "recorded" : "planned") as
-      | "completed"
-      | "recorded"
-      | "planned",
+    variant: (curIdx > idx ? "success" : curIdx === idx ? "info" : "neutral") as "success" | "info" | "neutral",
     statusLabel: curIdx > idx ? "Done" : curIdx === idx ? copy.lifecycle.current : "Pending",
   }));
 
@@ -219,11 +215,15 @@ function Lifecycle({ d, copy, locale }: { d: Dossier; copy: ConflictCopy; locale
         <ol>{IMPLEMENTED_LIFECYCLE.map((s) => stage(s))}</ol>
         <ol className="cr-exits">{SIDE_EXITS.map((s) => stage(s, true))}</ol>
       </nav>
-      <AlignmentTimeline
-        orientation="horizontal"
-        ariaLabel="Conflict resolution journey"
-        items={alignmentItems}
-      />
+      <ol aria-label="Conflict resolution journey" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {alignmentItems.map((item) => (
+          <li key={item.id} className="flex flex-col gap-1 rounded-lg border border-border bg-surface p-3">
+            <StatusBadge variant={item.variant} size="sm" label={item.statusLabel} />
+            <span className="type-label text-text">{item.title}</span>
+            {item.subtitle ? <span className="text-sm text-text-secondary">{item.subtitle}</span> : null}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

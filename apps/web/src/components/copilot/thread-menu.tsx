@@ -61,7 +61,7 @@ export function ThreadMenu({
           </DropdownMenu.Item>
 
           <DropdownMenu.Separator className="my-1 h-[1px] bg-slate-200" />
-          <div className="px-2.5 py-1 text-[11px] font-semibold text-slate-500">
+          <div className="px-2.5 py-1 text-xs font-semibold text-slate-500">
             {copy.header.historyHeading}
           </div>
 
@@ -76,7 +76,7 @@ export function ThreadMenu({
                 className="flex items-center gap-1 rounded px-1 py-0.5 hover:bg-slate-100"
                 style={
                   activeThreadId === th.threadId
-                    ? { background: "#fff4ed", borderLeft: "2px solid var(--infra-orange)" }
+                    ? { background: "var(--surface-muted)", borderLeft: "2px solid var(--infra-orange)" }
                     : undefined
                 }
               >
@@ -85,7 +85,7 @@ export function ThreadMenu({
                   className="flex-1 min-w-0 px-1.5 py-1.5 text-left cursor-pointer outline-none"
                 >
                   <div className="truncate text-xs font-semibold">{th.title}</div>
-                  <div className="text-[11px] text-slate-500 tabular-nums">
+                  <div className="text-xs text-slate-500 tabular-nums">
                     {copy.header.turnsCount.replace("{n}", String(th.turnsCount))} ·{" "}
                     {formatDateTime(th.lastAt, locale)}
                   </div>

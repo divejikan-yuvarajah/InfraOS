@@ -8,7 +8,7 @@ import { AlertTriangleIcon, ArrowDownRightIcon, ArrowUpRightIcon, CheckCircle2Ic
 import { Popover } from "radix-ui";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader, DashboardCanvas } from "@/components/common/civic-atlas-primitives";
+import { StatusBadge } from "@/components/common/status-badge";
 import { ApiError } from "@/lib/api/client";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
 import { BAND_COLOR, fmt } from "@/lib/roadsync/assessment";
@@ -109,37 +109,32 @@ export function CommandCenter() {
   const stale = Boolean(data?.cached && now - new Date(data.generatedAt).getTime() > STALE_MS);
 
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader>
-      <DashboardCanvas>
-        <CommandHeader
-          eyebrow="ROADSYNC COORDINATION COMMAND"
-          title={copy.title}
-          subtitle={copy.subtitle}
-          scopeLabel={data ? copy.scope[data.scope.level] : undefined}
-          asOf={data ? (ageMin < 1 ? copy.updated.now : fmt(copy.updated.min, { n: ageMin })) : undefined}
-          sourceKind={stale ? "recorded" : "live"}
-          secondaryActions={
-            <>
-              <button type="button" className="cac-header-btn" onClick={() => void refresh()} disabled={busy || !ready}>
-                {busy ? <Loader2Icon aria-hidden="true" className="animate-spin" /> : <RefreshCwIcon aria-hidden="true" />}
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.subtitle}
+      wide
+      context={<div className="flex flex-wrap items-center gap-2">{data ? <StatusBadge variant="neutral" size="sm" label={copy.scope[data.scope.level]} /> : null}{(data ? (ageMin < 1 ? copy.updated.now : fmt(copy.updated.min, { n: ageMin })) : undefined) ? <span className="type-caption text-text-secondary">{data ? (ageMin < 1 ? copy.updated.now : fmt(copy.updated.min, { n: ageMin })) : undefined}</span> : null}{stale ? <StatusBadge variant="warning" size="sm" label="Cached" /> : null}</div>}
+      actions={
+        <>
+          <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" onClick={() => void refresh()} disabled={busy || !ready}>
+                {busy ? <Loader2Icon className="animate-spin size-4" aria-hidden="true" /> : <RefreshCwIcon className="size-4" aria-hidden="true" />}
                 <span>{copy.updated.refresh}</span>
               </button>
-              <button type="button" className="cac-header-btn" disabled={!data} onClick={() => void downloadFile(dashboardCsvPath(qs), "roadsync-dashboard.csv").catch(() => setFailed(true))}>
-                <DownloadIcon aria-hidden="true" />
+              <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" disabled={!data} onClick={() => void downloadFile(dashboardCsvPath(qs), "roadsync-dashboard.csv").catch(() => setFailed(true))}>
+                <DownloadIcon className="size-4" aria-hidden="true" />
                 <span>{copy.actions.export}</span>
               </button>
-              <Link className="cac-header-btn" href={`/roadsync/dashboard/brief?${qs}`}>
-                <PrinterIcon aria-hidden="true" />
+              <Link className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" href={`/roadsync/dashboard/brief?${qs}`}>
+                <PrinterIcon className="size-4" aria-hidden="true" />
                 <span>{copy.actions.brief}</span>
               </Link>
-            </>
-          }
-          primaryAction={
-            <Link className="cac-header-btn-primary" href="/roadsync/conflicts">
+          <Link className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90" href="/roadsync/conflicts">
               {copy.map.openMap}
             </Link>
-          }
-        />
+        </>
+      }
+    >
+      <div>
 
       <div className="dc">
         <header className="dc-band">
@@ -180,7 +175,7 @@ export function CommandCenter() {
           </>
         )}
       </div>
-      </DashboardCanvas>
+      </div>
     </StaffWorkspaceShell>
   );
 }

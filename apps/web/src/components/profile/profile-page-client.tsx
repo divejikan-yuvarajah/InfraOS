@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangleIcon, ArrowRightIcon, CheckCircle2Icon, CheckIcon, LockIcon, LogOutIcon, PencilIcon, RefreshCwIcon, RotateCcwIcon, SaveIcon, SettingsIcon, ShieldCheckIcon, ShieldIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -9,7 +10,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader } from "@/components/common/civic-atlas-primitives";
+import { ErrorState } from "@/components/feedback/error-state";
+import { LoadingState } from "@/components/feedback/loading-state";
 import { ROLE_LABELS, initialsOf } from "@/components/auth/workspace-nav";
 import { logoutWithAuthClient } from "@/lib/auth/client";
 import {
@@ -107,99 +109,31 @@ export function ProfilePageClient({
       section="Personal Workspace"
       breadcrumbs={[{ label: pageTitle }]}
       scopeLabel={profileQuery.data?.agencyName ?? undefined}
-      hidePageHeader
+      actions={
+        mode === "profile" ? (
+          <Link
+            href="/settings"
+            className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
+          >
+            <SettingsIcon className="size-4" aria-hidden="true" />
+            <span>{settingsCopy.title}</span>
+          </Link>
+        ) : (
+          <Link
+            href="/profile"
+            className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
+          >
+            <UserIcon className="size-4" aria-hidden="true" />
+            <span>{settingsCopy.profileLink}</span>
+          </Link>
+        )
+      }
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-gutter-desktop py-6 space-y-6 pb-12">
-        <CommandHeader
-          eyebrow="Personal Workspace"
-          title={pageTitle}
-          subtitle={pageSubtitle}
-          scopeLabel={profileQuery.data?.agencyName ?? undefined}
-          sourceKind="live"
-        />
-        {/* PAGE HEADER & EDITORIAL CONTEXT */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/30 pb-4">
-          <div>
-            <div className="flex items-center gap-2 text-label-sm font-label-sm uppercase text-secondary mb-1.5 flex-wrap">
-              <span className="material-symbols-outlined text-[14px]">
-                verified_user
-              </span>
-              <span>Personal Workspace</span>
-              <span>/</span>
-              <span>
-                {mode === "settings" ? "CORE-01.26 Settings" : "CORE-01.23 Profile"}
-              </span>
-              <span>/</span>
-              <span className="px-1.5 py-0.5 bg-secondary-fixed text-on-secondary-fixed rounded-xs font-mono">
-                [ CERTIFIED RECORD ]
-              </span>
-            </div>
-            <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
-              {mode === "settings"
-                ? settingsCopy.title
-                : "Account Profile & Governance Credentials"}
-            </h1>
-            <p className="text-body-md text-on-surface-variant mt-1 max-w-2xl">
-              {pageSubtitle}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 self-start md:self-end">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/40 text-xs text-on-surface-variant shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
-              <span>Identity Node:</span>
-              <strong className="font-mono text-on-surface">Synced</strong>
-            </div>
-            {mode === "profile" ? (
-              <Link
-                href="/settings"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors shadow-2xs"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  settings
-                </span>
-                <span>{settingsCopy.title}</span>
-              </Link>
-            ) : (
-              <Link
-                href="/profile"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors shadow-2xs"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  person
-                </span>
-                <span>{settingsCopy.profileLink}</span>
-              </Link>
-            )}
-          </div>
-        </div>
-
         {!hasToken || profileQuery.isPending ? (
-          <div
-            className="bg-surface-container-lowest p-8 rounded border border-outline-variant/30 shadow-2xs flex items-center gap-3"
-            role="status"
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-secondary-container animate-ping" />
-            <span className="font-title-md text-title-md text-on-surface">
-              Loading profile…
-            </span>
-          </div>
+          <LoadingState variant="section" label="Loading profile" />
         ) : profileQuery.isError ? (
-          <div
-            className="bg-error-container/25 border border-error/30 rounded p-6 flex items-center justify-between gap-4"
-            role="alert"
-          >
-            <span className="font-semibold text-on-error-container">
-              {copy.loadError}
-            </span>
-            <button
-              type="button"
-              onClick={() => void profileQuery.refetch()}
-              className="px-3.5 py-1.5 rounded bg-secondary text-white text-xs font-semibold"
-            >
-              {copy.reload}
-            </button>
-          </div>
+          <ErrorState title={copy.loadError} onRetry={() => void profileQuery.refetch()} />
         ) : (
           <ProfileWorkspaceGrid
             profile={profileQuery.data}
@@ -360,9 +294,7 @@ function ProfileWorkspaceGrid({
                   className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center ring-2 ring-white"
                   title={copy.verified}
                 >
-                  <span className="material-symbols-outlined text-[12px]">
-                    check
-                  </span>
+                  <CheckIcon className="size-3" aria-hidden="true" />
                 </span>
               </div>
 
@@ -374,11 +306,11 @@ function ProfileWorkspaceGrid({
                   {profile.email}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-container text-white text-[11px] font-bold tracking-wider uppercase font-mono">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-container text-white text-xs font-bold font-mono">
                     <span className="text-secondary-container">●</span>{" "}
                     {profile.roleKey}
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface text-[11px] font-semibold">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface text-xs font-semibold">
                     {roleLabel}
                   </span>
                 </div>
@@ -395,7 +327,7 @@ function ProfileWorkspaceGrid({
                   <div className="text-xs font-semibold text-on-surface">
                     {agencyDisplay}
                   </div>
-                  <div className="text-[11px] text-on-surface-variant font-mono">
+                  <div className="text-xs text-on-surface-variant font-mono">
                     {profile.agencyId ? `ID: ${profile.agencyId}` : "National Scope"}
                   </div>
                 </div>
@@ -405,7 +337,7 @@ function ProfileWorkspaceGrid({
                 <span className="text-xs text-on-surface-variant font-medium">
                   {copy.verified}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs border border-dashed border-emerald-600/50 bg-emerald-50/50 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs border border-dashed border-emerald-600/50 bg-emerald-50/50 text-emerald-800 text-xs font-bold">
                   <span>✓</span> [ {profile.status} · GOV VERIFIED ]
                 </span>
               </div>
@@ -422,11 +354,9 @@ function ProfileWorkspaceGrid({
           </div>
 
           {/* Subtle Bottom Bar */}
-          <div className="px-6 py-3 bg-surface-container-low/60 border-t border-outline-variant/25 flex items-center justify-between text-[11px] text-on-surface-variant">
+          <div className="px-6 py-3 bg-surface-container-low/60 border-t border-outline-variant/25 flex items-center justify-between text-xs text-on-surface-variant">
             <span className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[14px] text-secondary">
-                shield_lock
-              </span>
+              <ShieldIcon className="size-5 text-secondary" aria-hidden="true" />
               <span>RBAC Policy Enforced</span>
             </span>
             <span className="font-mono font-semibold text-on-surface tabular-nums">
@@ -435,7 +365,7 @@ function ProfileWorkspaceGrid({
           </div>
         </section>
 
-        {/* 2. Security & Session Actions Card (CORE-01.26) */}
+        {/* 2. Security & Session Actions Card */}
         <section
           aria-label="Security and Session Controls"
           className="bg-surface-container-lowest rounded border border-outline-variant/30 shadow-2xs overflow-hidden"
@@ -443,9 +373,7 @@ function ProfileWorkspaceGrid({
           <div className="p-5 border-b border-outline-variant/25 flex items-center justify-between">
             <div>
               <h2 className="font-title-md text-title-md text-on-surface flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
-                  security
-                </span>
+                <ShieldIcon className="size-4.5 text-on-surface-variant" aria-hidden="true" />
                 <span>Security &amp; Authentication</span>
               </h2>
               <p className="text-xs text-on-surface-variant mt-0.5">
@@ -461,7 +389,7 @@ function ProfileWorkspaceGrid({
                 <div className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
                   <span>{settingsCopy.passwordReset}</span>
                 </div>
-                <p className="text-[11px] text-on-surface-variant mt-0.5">
+                <p className="text-xs text-on-surface-variant mt-0.5">
                   {settingsCopy.passwordResetBody}
                 </p>
               </div>
@@ -469,9 +397,7 @@ function ProfileWorkspaceGrid({
                 href="/forgot-password"
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs font-semibold text-on-surface hover:bg-surface-container hover:border-outline transition-colors shadow-2xs"
               >
-                <span className="material-symbols-outlined text-[14px] text-secondary">
-                  lock_reset
-                </span>
+                <RotateCcwIcon className="size-5 text-secondary" aria-hidden="true" />
                 <span>Request Reset</span>
               </Link>
             </div>
@@ -483,11 +409,11 @@ function ProfileWorkspaceGrid({
                   <span className="w-2 h-2 rounded-full bg-emerald-600" />
                   <span>Active Command Session</span>
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                   ACTIVE (EPOCH #{epoch})
                 </span>
               </div>
-              <div className="text-[11px] text-on-surface-variant leading-relaxed">
+              <div className="text-xs text-on-surface-variant leading-relaxed">
                 {settingsCopy.demoEmail}
               </div>
             </div>
@@ -501,14 +427,10 @@ function ProfileWorkspaceGrid({
                   className="w-full flex items-center justify-between px-3.5 py-2.5 rounded border border-error/30 bg-error-container/25 hover:bg-error-container/50 text-on-error-container text-xs font-bold transition-colors group"
                 >
                   <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-error">
-                      logout
-                    </span>
+                    <LogOutIcon className="size-4 text-error" aria-hidden="true" />
                     <span>{settingsCopy.signOut}</span>
                   </span>
-                  <span className="material-symbols-outlined text-[16px] text-error group-hover:translate-x-0.5 transition-transform">
-                    arrow_forward
-                  </span>
+                  <ArrowRightIcon className="size-4 text-error group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </button>
               ) : (
                 <div
@@ -518,14 +440,12 @@ function ProfileWorkspaceGrid({
                   aria-label="Confirm session termination"
                 >
                   <div className="flex items-start gap-2">
-                    <span className="material-symbols-outlined text-[16px] text-error mt-0.5">
-                      warning
-                    </span>
+                    <AlertTriangleIcon className="size-4 text-error mt-0.5" aria-hidden="true" />
                     <div>
                       <div className="text-xs font-bold text-on-error-container">
                         Confirm Session Termination?
                       </div>
-                      <p className="text-[11px] text-on-error-container/90 mt-0.5 leading-snug">
+                      <p className="text-xs text-on-error-container/90 mt-0.5 leading-snug">
                         This will revoke your active bearer token and return you to the sovereign sign-in gateway.
                       </p>
                     </div>
@@ -535,7 +455,7 @@ function ProfileWorkspaceGrid({
                       type="button"
                       disabled={signingOut}
                       onClick={() => onConfirmSignOutChange(false)}
-                      className="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant/60 text-[11px] font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
+                      className="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
                     >
                       {copy.cancel}
                     </button>
@@ -543,7 +463,7 @@ function ProfileWorkspaceGrid({
                       type="button"
                       disabled={signingOut}
                       onClick={onSignOut}
-                      className="px-3 py-1 rounded bg-error text-white text-[11px] font-bold hover:brightness-110 transition-all shadow-2xs"
+                      className="px-3 py-1 rounded bg-error text-white text-xs font-bold hover:brightness-110 transition-all shadow-2xs"
                     >
                       {signingOut ? "Signing out…" : "Terminate Now"}
                     </button>
@@ -569,7 +489,7 @@ function ProfileWorkspaceGrid({
                 <h2 className="font-title-lg text-title-lg text-on-surface">
                   Personal &amp; Operational Details
                 </h2>
-                <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-surface-container-low text-on-surface-variant rounded border border-outline-variant/30 tabular-nums">
+                <span className="px-2 py-0.5 text-xs font-mono font-bold bg-surface-container-low text-on-surface-variant rounded border border-outline-variant/30 tabular-nums">
                   rev: {profile.revision}
                 </span>
               </div>
@@ -577,7 +497,7 @@ function ProfileWorkspaceGrid({
                 {copy.subtitle}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-outline-variant text-on-surface-variant text-[10px] font-bold uppercase tracking-wider self-start sm:self-center">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-outline-variant text-on-surface-variant text-xs font-bold self-start sm:self-center">
               [ OPTIMISTIC LOCK ]
             </span>
           </div>
@@ -591,9 +511,7 @@ function ProfileWorkspaceGrid({
                 role="alert"
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-[18px] text-error mt-0.5">
-                    sync_problem
-                  </span>
+                  <RefreshCwIcon className="size-4.5 text-error mt-0.5" aria-hidden="true" />
                   <div className="text-xs text-on-error-container leading-relaxed">
                     <strong className="font-bold block">
                       Concurrent Modification Detected (409)
@@ -614,15 +532,13 @@ function ProfileWorkspaceGrid({
               </div>
             ) : (
               <div className="p-3.5 rounded bg-surface-container-low/70 border border-outline-variant/40 flex items-start gap-3">
-                <span className="material-symbols-outlined text-[18px] text-secondary mt-0.5">
-                  sync_saved_locally
-                </span>
+                <CheckCircle2Icon className="size-4.5 text-secondary mt-0.5" aria-hidden="true" />
                 <div className="text-xs text-on-surface-variant leading-relaxed">
                   <strong className="text-on-surface font-semibold">
                     Concurrency Protection Active:
                   </strong>{" "}
                   Updates to your profile require revision token{" "}
-                  <code className="px-1 py-0.5 bg-surface-container-lowest rounded border border-outline-variant/40 font-mono text-[11px] text-on-surface">
+                  <code className="px-1 py-0.5 bg-surface-container-lowest rounded border border-outline-variant/40 font-mono text-xs text-on-surface">
                     rev:{profile.revision}
                   </code>
                   . If another administrator updates your record simultaneously, you will be prompted to reconcile before overwriting.
@@ -635,7 +551,7 @@ function ProfileWorkspaceGrid({
               <div>
                 <label
                   htmlFor="profile-firstName"
-                  className="block text-label-md font-label-md uppercase text-on-surface mb-1.5"
+                  className="block text-label-md font-label-md text-on-surface mb-1.5"
                 >
                   {copy.firstName} <span className="text-secondary">*</span>
                 </label>
@@ -649,12 +565,10 @@ function ProfileWorkspaceGrid({
                     {...form.register("firstName")}
                     className="w-full px-3.5 py-2 rounded bg-surface-container-low/50 border border-outline-variant/80 text-on-surface text-body-md font-medium focus:bg-surface-container-lowest focus:border-secondary focus:outline-none transition-colors"
                   />
-                  <span className="material-symbols-outlined text-[16px] text-outline absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    edit
-                  </span>
+                  <PencilIcon className="size-4 text-outline absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 </div>
                 {form.formState.errors.firstName && (
-                  <p className="text-[11px] text-error font-semibold mt-1" role="alert">
+                  <p className="text-xs text-error font-semibold mt-1" role="alert">
                     {form.formState.errors.firstName.message}
                   </p>
                 )}
@@ -663,7 +577,7 @@ function ProfileWorkspaceGrid({
               <div>
                 <label
                   htmlFor="profile-lastName"
-                  className="block text-label-md font-label-md uppercase text-on-surface mb-1.5"
+                  className="block text-label-md font-label-md text-on-surface mb-1.5"
                 >
                   {copy.lastName} <span className="text-secondary">*</span>
                 </label>
@@ -677,12 +591,10 @@ function ProfileWorkspaceGrid({
                     {...form.register("lastName")}
                     className="w-full px-3.5 py-2 rounded bg-surface-container-low/50 border border-outline-variant/80 text-on-surface text-body-md font-medium focus:bg-surface-container-lowest focus:border-secondary focus:outline-none transition-colors"
                   />
-                  <span className="material-symbols-outlined text-[16px] text-outline absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    edit
-                  </span>
+                  <PencilIcon className="size-4 text-outline absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                 </div>
                 {form.formState.errors.lastName && (
-                  <p className="text-[11px] text-error font-semibold mt-1" role="alert">
+                  <p className="text-xs text-error font-semibold mt-1" role="alert">
                     {form.formState.errors.lastName.message}
                   </p>
                 )}
@@ -692,13 +604,11 @@ function ProfileWorkspaceGrid({
             {/* Read-Only Governance Credentials Divider */}
             <div className="pt-2 border-t border-outline-variant/25">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-label-sm font-label-sm uppercase text-on-surface-variant">
+                <span className="text-label-sm font-label-sm text-on-surface-variant">
                   Immutable Institutional Credentials
                 </span>
-                <span className="text-[11px] text-outline flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[13px]">
-                    lock
-                  </span>
+                <span className="text-xs text-outline flex items-center gap-1">
+                  <LockIcon className="size-3.5" aria-hidden="true" />
                   Managed by National Directory
                 </span>
               </div>
@@ -706,9 +616,9 @@ function ProfileWorkspaceGrid({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Read-Only Email */}
                 <div className="p-3 rounded bg-surface-container-low/60 border border-outline-variant/40">
-                  <div className="flex items-center justify-between text-[11px] text-on-surface-variant font-medium mb-1">
+                  <div className="flex items-center justify-between text-xs text-on-surface-variant font-medium mb-1">
                     <span>{copy.email}</span>
-                    <span className="font-mono text-[10px] text-outline">
+                    <span className="font-mono text-xs text-outline">
                       [ READ-ONLY ]
                     </span>
                   </div>
@@ -719,9 +629,9 @@ function ProfileWorkspaceGrid({
 
                 {/* Read-Only Agency */}
                 <div className="p-3 rounded bg-surface-container-low/60 border border-outline-variant/40">
-                  <div className="flex items-center justify-between text-[11px] text-on-surface-variant font-medium mb-1">
+                  <div className="flex items-center justify-between text-xs text-on-surface-variant font-medium mb-1">
                     <span>{copy.agency}</span>
-                    <span className="font-mono text-[10px] text-outline">
+                    <span className="font-mono text-xs text-outline">
                       [ READ-ONLY ]
                     </span>
                   </div>
@@ -732,9 +642,9 @@ function ProfileWorkspaceGrid({
 
                 {/* Read-Only Role Key */}
                 <div className="p-3 rounded bg-surface-container-low/60 border border-outline-variant/40">
-                  <div className="flex items-center justify-between text-[11px] text-on-surface-variant font-medium mb-1">
+                  <div className="flex items-center justify-between text-xs text-on-surface-variant font-medium mb-1">
                     <span>{copy.role}</span>
-                    <span className="font-mono text-[10px] text-outline">
+                    <span className="font-mono text-xs text-outline">
                       [ READ-ONLY ]
                     </span>
                   </div>
@@ -750,9 +660,7 @@ function ProfileWorkspaceGrid({
               <div className="flex items-center gap-2 text-xs" role="status">
                 {banner?.kind === "saved" ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
-                    <span className="material-symbols-outlined text-[15px] text-emerald-600">
-                      check_circle
-                    </span>
+                    <CheckCircle2Icon className="size-4 text-emerald-600" aria-hidden="true" />
                     <span>
                       {copy.saved} (rev #{profile.revision})
                     </span>
@@ -794,11 +702,9 @@ function ProfileWorkspaceGrid({
                 <button
                   type="submit"
                   disabled={mutation.isPending}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded bg-gradient-to-b from-secondary to-[#802a00] text-white text-xs font-semibold shadow-sm hover:brightness-110 transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px]">
-                    save
-                  </span>
+                  <SaveIcon className="size-4" aria-hidden="true" />
                   <span>{mutation.isPending ? copy.saving : copy.save}</span>
                 </button>
               </div>
@@ -806,7 +712,7 @@ function ProfileWorkspaceGrid({
           </form>
         </section>
 
-        {/* SECTION 2: Preferences & Regional Settings (CORE-01.26) */}
+        {/* SECTION 2: Preferences & Regional Settings */}
         <section
           aria-label="Workspace Preferences and Regional Settings"
           className="bg-surface-container-lowest rounded border border-outline-variant/30 shadow-2xs overflow-hidden"
@@ -821,7 +727,7 @@ function ProfileWorkspaceGrid({
               </p>
             </div>
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-amber-600/60 bg-amber-50/60 text-amber-900 text-[10px] font-bold uppercase tracking-wider self-start sm:self-center"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-amber-600/60 bg-amber-50/60 text-amber-900 text-xs font-bold self-start sm:self-center"
               title="Browser-persisted preferences"
             >
               [ PROVISIONAL V2 ]
@@ -831,7 +737,7 @@ function ProfileWorkspaceGrid({
           <div className="p-6 space-y-6">
             {/* Trilingual Interface Language Selector Cards */}
             <div>
-              <label className="block text-label-md font-label-md uppercase text-on-surface mb-1">
+              <label className="block text-label-md font-label-md text-on-surface mb-1">
                 Workspace Language Selection
               </label>
               <p className="text-xs text-on-surface-variant mb-3">
@@ -879,17 +785,15 @@ function ProfileWorkspaceGrid({
                         <span
                           className={
                             active
-                              ? "text-xs font-bold uppercase font-mono text-secondary"
-                              : "text-xs font-bold uppercase font-mono text-on-surface-variant"
+                              ? "text-xs font-bold font-mono text-secondary"
+                              : "text-xs font-bold font-mono text-on-surface-variant"
                           }
                         >
                           {lang.badge}
                         </span>
                         {active ? (
                           <span className="w-4 h-4 rounded-full bg-secondary text-white flex items-center justify-center">
-                            <span className="material-symbols-outlined text-[11px]">
-                              check
-                            </span>
+                            <CheckIcon className="size-5" aria-hidden="true" />
                           </span>
                         ) : (
                           <span className="w-4 h-4 rounded-full border border-outline-variant" />
@@ -898,7 +802,7 @@ function ProfileWorkspaceGrid({
                       <div className="font-title-md text-title-md text-on-surface mt-1.5">
                         {lang.title}
                       </div>
-                      <div className="text-[11px] text-on-surface-variant mt-0.5">
+                      <div className="text-xs text-on-surface-variant mt-0.5">
                         {lang.sub}
                       </div>
                     </button>
@@ -909,7 +813,7 @@ function ProfileWorkspaceGrid({
 
             {/* Operational Display & Telemetry Preferences */}
             <div className="pt-4 border-t border-outline-variant/25 space-y-3">
-              <span className="block text-label-sm font-label-sm uppercase text-on-surface-variant">
+              <span className="block text-label-sm font-label-sm text-on-surface-variant">
                 Display Density &amp; Telemetry Options
               </span>
 
@@ -918,11 +822,11 @@ function ProfileWorkspaceGrid({
                 <div>
                   <div className="text-xs font-semibold text-on-surface flex items-center gap-2">
                     <span>Display Density Configuration</span>
-                    <span className="px-1.5 py-0.5 text-[10px] font-mono bg-surface-container text-on-surface-variant rounded">
+                    <span className="px-1.5 py-0.5 text-xs font-mono bg-surface-container text-on-surface-variant rounded">
                       Local Browser
                     </span>
                   </div>
-                  <p className="text-[11px] text-on-surface-variant mt-0.5">
+                  <p className="text-xs text-on-surface-variant mt-0.5">
                     Adjust row padding across Project Operations tables and RoadSync conflict queues.
                   </p>
                 </div>
@@ -933,8 +837,8 @@ function ProfileWorkspaceGrid({
                     onClick={() => onDensityChange("standard")}
                     className={
                       density === "standard"
-                        ? "px-2.5 py-1 text-[11px] font-bold rounded-xs bg-primary-container text-white"
-                        : "px-2.5 py-1 text-[11px] font-medium text-on-surface-variant hover:text-on-surface"
+                        ? "px-2.5 py-1 text-xs font-bold rounded-xs bg-primary-container text-white"
+                        : "px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:text-on-surface"
                     }
                   >
                     Standard
@@ -945,8 +849,8 @@ function ProfileWorkspaceGrid({
                     onClick={() => onDensityChange("dense")}
                     className={
                       density === "dense"
-                        ? "px-2.5 py-1 text-[11px] font-bold rounded-xs bg-primary-container text-white"
-                        : "px-2.5 py-1 text-[11px] font-medium text-on-surface-variant hover:text-on-surface"
+                        ? "px-2.5 py-1 text-xs font-bold rounded-xs bg-primary-container text-white"
+                        : "px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:text-on-surface"
                     }
                   >
                     Dense Map
@@ -959,11 +863,11 @@ function ProfileWorkspaceGrid({
                 <div>
                   <div className="text-xs font-semibold text-on-surface flex items-center gap-2">
                     <span>Reduced Motion Telemetry</span>
-                    <span className="px-1.5 py-0.5 text-[10px] font-mono border border-dashed border-outline-variant text-on-surface-variant rounded-xs uppercase">
+                    <span className="px-1.5 py-0.5 text-xs font-mono border border-dashed border-outline-variant text-on-surface-variant rounded-xs">
                       [ ACCESSIBILITY ]
                     </span>
                   </div>
-                  <p className="text-[11px] text-on-surface-variant mt-0.5">
+                  <p className="text-xs text-on-surface-variant mt-0.5">
                     Minimize pulsing radar rings and transition animations across GIS and dashboard surfaces.
                   </p>
                 </div>
@@ -972,7 +876,7 @@ function ProfileWorkspaceGrid({
                   role="switch"
                   aria-checked={reducedMotion}
                   onClick={() => onReducedMotionChange(!reducedMotion)}
-                  className={`px-3 py-1 rounded text-[11px] font-bold border transition-colors shrink-0 self-start sm:self-center ${
+                  className={`px-3 py-1 rounded text-xs font-bold border transition-colors shrink-0 self-start sm:self-center ${
                     reducedMotion
                       ? "bg-secondary text-white border-secondary"
                       : "bg-surface-container-lowest text-on-surface border-outline-variant/60 hover:bg-surface-container"
@@ -991,16 +895,14 @@ function ProfileWorkspaceGrid({
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded bg-white/10 flex items-center justify-center text-secondary-container shrink-0 mt-0.5">
-                <span className="material-symbols-outlined text-[20px]">
-                  admin_panel_settings
-                </span>
+                <ShieldCheckIcon className="size-5" aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-title-md text-title-md text-white">
                     Need Elevated Corridor Jurisdiction?
                   </h3>
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-white/10 text-primary-fixed rounded-xs">
+                  <span className="px-1.5 py-0.5 text-xs font-mono bg-white/10 text-primary-fixed rounded-xs">
                     National Registry
                   </span>
                 </div>
@@ -1016,9 +918,7 @@ function ProfileWorkspaceGrid({
               className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-colors self-start sm:self-center"
             >
               <span>View Agency Directory</span>
-              <span className="material-symbols-outlined text-[14px]">
-                arrow_forward
-              </span>
+              <ArrowRightIcon className="size-5" aria-hidden="true" />
             </Link>
           </div>
         </div>

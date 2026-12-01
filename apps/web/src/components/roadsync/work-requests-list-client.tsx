@@ -7,7 +7,9 @@ import { useState, useSyncExternalStore } from "react";
 import { PlusIcon, RefreshCwIcon, RouteIcon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { StatusChip } from "@/components/site-plan/site-plan";
+import { StatusBadge } from "@/components/common/status-badge";
+import type { WorkStatus } from "@infraos/shared-types";
+import { workStatusVisual } from "@/lib/design/semantic-colors";
 import { RouteLines } from "@/components/motif/connected-motif";
 import { fetchProjects } from "@/lib/projects/api";
 import { classifyWorkRequestError, fetchWorkRequestMap, fetchWorkRequests } from "@/lib/roadsync/api";
@@ -110,12 +112,12 @@ export function WorkRequestsListClient() {
               <p className="rs-tile-value">{scopeTotal}</p>
               <p className="rs-tile-note">{lc.scopeNote}</p>
             </div>
-            <div className="rs-tile" style={{ ["--rs-accent" as string]: "#94a3b8" }}>
+            <div className="rs-tile" style={{ ["--rs-accent" as string]: "var(--status-neutral-border)" }}>
               <p className="rs-tile-label">{lc.drafts}</p>
               <p className="rs-tile-value">{byStatus.DRAFT ?? 0}</p>
               <p className="rs-tile-note">{lc.draftsNote}</p>
             </div>
-            <div className="rs-tile" style={{ ["--rs-accent" as string]: "var(--infra-yellow, #feb600)" }}>
+            <div className="rs-tile" style={{ ["--rs-accent" as string]: "var(--status-warning-border)" }}>
               <p className="rs-tile-label">{lc.urgent}</p>
               <p className="rs-tile-value">{urgent}</p>
               <p className="rs-tile-note">{lc.urgentNote}</p>
@@ -282,7 +284,7 @@ export function WorkRequestsListClient() {
                   </div>
                   <div className="rs-cell">
                     <span className="rs-cell-label">{lc.head.status}</span>
-                    <StatusChip domain="work" status={wr.status} label={lc.statuses[wr.status]} />
+                    <StatusBadge size="sm" variant={workStatusVisual(wr.status as WorkStatus)} label={lc.statuses[wr.status]} />
                   </div>
                 </li>
               ))}

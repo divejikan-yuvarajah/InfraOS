@@ -133,10 +133,10 @@ export function QuickFactsTab({
               <div style={{ display: "grid", gap: "0.25rem", fontSize: "0.84rem" }}>
                 <div className="ctr-row" style={{ justifyContent: "space-between" }}>
                   <span className="ctr-num">
-                    {copy.quickFacts.financialPct.replace("{n}", String(data.financialPercent ?? 0))}
+                    {copy.quickFacts.financialPct.replace("{n}", data.financialPercent === undefined ? "—" : String(data.financialPercent))}
                   </span>
                   <span className="ctr-num">
-                    {copy.quickFacts.physicalPct.replace("{n}", String(data.physicalPercent ?? 0))}
+                    {copy.quickFacts.physicalPct.replace("{n}", data.physicalPercent === undefined ? "—" : String(data.physicalPercent))}
                   </span>
                 </div>
                 <span className="ctr-small">

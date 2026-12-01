@@ -7,7 +7,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExt
 import { ChevronDownIcon, ChevronRightIcon, CrownIcon, DownloadIcon, EyeIcon, FilterIcon, KeyboardIcon, RefreshCwIcon, ShieldCheckIcon, XIcon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { CommandHeader, DashboardCanvas, DashboardKpiCard, DashboardKpiGrid } from "@/components/common/civic-atlas-primitives";
+import { KpiAction, KpiGroup } from "@/components/common/kpi-action";
+import { StatusBadge } from "@/components/common/status-badge";
 import { ApiError } from "@/lib/api/client";
 import { getAuthEpoch, getMemorySession, subscribeAuth } from "@/lib/auth/state";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
@@ -179,17 +180,14 @@ function Inbox() {
     : null;
 
   return (
-    <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide hidePageHeader>
-      <DashboardCanvas>
-        <CommandHeader
-          eyebrow="ROADSYNC · CONFLICT TRIAGE"
-          title={copy.title}
-          subtitle={copy.subtitle}
-          scopeLabel={national ? "National Scope" : "Agency Scope"}
-          sourceKind="live"
-          secondaryActions={
-            <>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label={copy.title}>
+    <StaffWorkspaceShell
+      title={copy.title}
+      subtitle={copy.subtitle}
+      wide
+      context={<div className="flex flex-wrap items-center gap-2"><StatusBadge variant="neutral" size="sm" label={national ? "National Scope" : "Agency Scope"} /></div>}
+      actions={
+        <>
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label={copy.title}>
                 {(["inbox", "board", "map"] as const).map((v) => (
                   <button
                     key={v}
@@ -202,31 +200,32 @@ function Inbox() {
                   </button>
                 ))}
               </div>
-              <button type="button" className="cac-header-btn" onClick={() => void downloadFile(exportCsvPath(query), "roadsync-conflicts.csv").catch(() => setToast(copy.states.failed))}>
-                <DownloadIcon aria-hidden="true" />
+              <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" onClick={() => void downloadFile(exportCsvPath(query), "roadsync-conflicts.csv").catch(() => setToast(copy.states.failed))}>
+                <DownloadIcon className="size-4" aria-hidden="true" />
                 <span>{copy.exportCsv}</span>
               </button>
-              <button type="button" className="cac-header-btn" onClick={() => setHelpOpen((v) => !v)} aria-expanded={helpOpen}>
-                <KeyboardIcon aria-hidden="true" />
+              <button type="button" className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50" onClick={() => setHelpOpen((v) => !v)} aria-expanded={helpOpen}>
+                <KeyboardIcon className="size-4" aria-hidden="true" />
                 <span className="sr-only">{copy.shortcuts.title}</span>
               </button>
-            </>
-          }
-        />
+
+        </>
+      }
+    >
+      <div>
 
       <div className="cr-bridge">
-        <DashboardKpiGrid columns={5} label={copy.title}>
+        <KpiGroup columns={5} label={copy.title}>
           {tiles.map((t) => (
-            <DashboardKpiCard
+            <KpiAction
               key={t.preset}
               label={copy.mission[t.preset as keyof typeof copy.mission]}
-              value={t.value ?? "–"}
-              tone={t.alarm ? "critical" : t.preset === "criticalHigh" ? "brand" : t.preset === "opportunities" ? "success" : "neutral"}
+              value={t.value ?? undefined}
               active={preset === t.preset}
               onClick={() => setParams({ preset: t.preset, status: null, band: null, class: null, recordType: null, startsWithinDays: null })}
             />
           ))}
-        </DashboardKpiGrid>
+        </KpiGroup>
         {helpOpen ? <div className="cr-help" role="dialog" aria-label={copy.shortcuts.title}><strong>{copy.shortcuts.title}</strong><ul>{Object.entries(copy.shortcuts).filter(([k]) => k !== "title").map(([k, v]) => <li key={k}>{v}</li>)}</ul></div> : null}
         {s?.capped ? <p className="rs-help">{copy.states.capped}</p> : null}
 
@@ -270,7 +269,7 @@ function Inbox() {
         {toast ? <div className="cr-toast" role="status" onAnimationEnd={() => undefined}>{toast} <button type="button" onClick={() => setToast(null)} aria-label={copy.filters.close}><XIcon aria-hidden="true" /></button></div> : null}
         <p className="sr-only" aria-live="polite">{live}</p>
       </div>
-      </DashboardCanvas>
+      </div>
     </StaffWorkspaceShell>
   );
 }
