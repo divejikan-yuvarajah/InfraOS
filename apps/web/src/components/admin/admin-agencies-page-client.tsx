@@ -270,9 +270,9 @@ export function AdminAgenciesPageClient() {
       }
     >
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
-        {locale !== "en" ? <p className="text-xs text-slate-600">{copy.nativeReview}</p> : null}
+        {locale !== "en" ? <p className="text-xs text-text-secondary">{copy.nativeReview}</p> : null}
         {!writable ? (
-          <p role="note" className="rounded border bg-slate-50 p-3 text-sm text-slate-800">
+          <p role="note" className="rounded border bg-background p-3 text-sm text-text">
             {copy.readOnly}
           </p>
         ) : null}
@@ -352,7 +352,7 @@ export function AdminAgenciesPageClient() {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+              className="rounded bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {copy.create}
             </button>
@@ -365,7 +365,7 @@ export function AdminAgenciesPageClient() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-outline-variant/30">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-emerald-700 font-bold">
+                  <span className="font-mono text-xs text-status-success-fg font-bold">
                     ✓ 4/4 DAG INVARIANT CHECKS PASSED
                   </span>
                 </div>
@@ -427,16 +427,16 @@ export function AdminAgenciesPageClient() {
                     ))}
                 </select>
                 <div className="grid grid-cols-2 gap-1.5 text-xs font-mono">
-                  <div className="p-1.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
+                  <div className="p-1.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border">
                     ✓ Acyclic Graph
                   </div>
-                  <div className="p-1.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
+                  <div className="p-1.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border">
                     ✓ Depth ≤ 5
                   </div>
-                  <div className="p-1.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
+                  <div className="p-1.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border">
                     ✓ Permit Continuity
                   </div>
-                  <div className="p-1.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200">
+                  <div className="p-1.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border">
                     ✓ RBAC Preserved
                   </div>
                 </div>
@@ -452,7 +452,7 @@ export function AdminAgenciesPageClient() {
                     type="text"
                     value={gazetteRef}
                     onChange={(e) => setGazetteRef(e.target.value)}
-                    className="h-8 px-2.5 rounded bg-white/10 border border-white/20 text-xs font-mono text-white"
+                    className="h-8 px-2.5 rounded bg-surface border border-border text-xs font-mono text-text"
                   />
                   <label className="flex items-start gap-2 text-xs text-primary-fixed-dim cursor-pointer">
                     <input
@@ -595,7 +595,7 @@ export function AdminAgenciesPageClient() {
                             <span
                               className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                                 ag.status === "ACTIVE"
-                                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                  ? "bg-status-success-bg text-status-success-fg border border-status-success-border"
                                   : "bg-error-container text-on-error-container"
                               }`}
                             >
@@ -658,7 +658,7 @@ export function AdminAgenciesPageClient() {
                               <span
                                 className={`px-2 py-0.5 rounded font-mono text-xs ${
                                   a.status === "ACTIVE"
-                                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                    ? "bg-status-success-bg text-status-success-fg border border-status-success-border"
                                     : "bg-error-container text-on-error-container"
                                 }`}
                               >
@@ -761,7 +761,7 @@ export function AdminAgenciesPageClient() {
                     <span className="font-label-sm text-xs text-on-surface-variant block">
                       Child Divisions
                     </span>
-                    <span className="font-mono font-bold text-emerald-700">
+                    <span className="font-mono font-bold text-status-success-fg">
                       {childCountForSelected} Active Sub-Agencies
                     </span>
                   </div>
@@ -821,7 +821,7 @@ export function AdminAgenciesPageClient() {
                               saveMutation.mutate();
                             }}
                             disabled={saveMutation.isPending}
-                            className="h-8 px-3 rounded bg-primary-container text-white font-label-sm text-label-sm hover:bg-primary transition-colors"
+                            className="h-8 px-3 rounded bg-primary text-primary-foreground font-label-sm text-label-sm hover:bg-primary transition-colors"
                           >
                             {copy.save}
                           </button>
@@ -834,7 +834,7 @@ export function AdminAgenciesPageClient() {
                           <span className="font-label-sm text-label-sm text-on-surface-variant">
                             2. Hierarchy Reparenting
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-xs">
+                          <span className="px-1.5 py-0.5 rounded bg-status-success-bg text-status-success-fg font-mono text-xs">
                             ✓ Cycle-Safe DAG
                           </span>
                         </div>
@@ -909,7 +909,7 @@ export function AdminAgenciesPageClient() {
                             <button
                               type="button"
                               onClick={() => deactivateMutation.mutate()}
-                              className="rounded bg-red-700 px-3 py-1 text-xs font-semibold text-white"
+                              className="rounded bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground"
                             >
                               Confirm
                             </button>

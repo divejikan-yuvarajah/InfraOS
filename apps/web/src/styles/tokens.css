@@ -100,6 +100,14 @@
     var(--font-family-sans-fallback);
   --font-family-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code",
     "Segoe UI Mono", monospace;
+  --font-display: var(--font-family-sans);
+  --mc-canvas: var(--background);
+
+  /* Motion tokens (Phase 5b: calm, subtle, consistent) */
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 
   --font-size-display: clamp(2rem, 1.75rem + 1vw, 2.5rem);
   --font-size-page-title: 1.5rem;
@@ -318,4 +326,128 @@
 [data-app-shell] .shell-sidebar :focus-visible {
   outline: 2px solid var(--shell-sidebar-focus);
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * Authenticated Dark Theme (Phase 5b).
+ * Applied ONLY when AppShell sets data-app-theme="dark" on <html> so Radix
+ * portals, sonner toasts, and the command palette inherit dark tokens while
+ * public and auth pages stay light even when the saved preference is dark.
+ * ========================================================================== */
+[data-app-theme="dark"],
+[data-app-theme="dark"] [data-app-shell] {
+  color-scheme: dark;
+
+  --background: #0f1720;
+  --surface: #16212d;
+  --surface-muted: #1b2836;
+  --border: #263444;
+  --border-strong: #3a4c60;
+
+  --text: #e6ebf1;
+  --text-primary: var(--text);
+  --text-secondary: #c2cdd9;
+  --text-muted: #9aa7b6;
+
+  --infra-canvas: var(--background);
+  --infra-surface: var(--surface);
+  --infra-text: var(--text);
+  --infra-text-secondary: var(--text-secondary);
+  --infra-text-muted: var(--text-muted);
+  --infra-border: var(--border);
+  --infra-border-strong: var(--border-strong);
+  --mc-canvas: var(--background);
+
+  --primary: #ff7a33;
+  --primary-foreground: #0f1720;
+  --link-foreground: #ff9457;
+  --infra-orange-text: #ff9457;
+  --infra-green-text: #6ee7a0;
+  --infra-yellow-text: #fcd36a;
+  --infra-critical-text: #fca5ad;
+
+  --focus-ring: #ff8c4c;
+  --selection-bg: #3b2416;
+  --selection-border: #ff7a33;
+
+  --status-success-bg: #102a1d;
+  --status-success-fg: #6ee7a0;
+  --status-success-border: #2e7d52;
+
+  --status-warning-bg: #2c220e;
+  --status-warning-fg: #fcd36a;
+  --status-warning-border: #9a7218;
+
+  --status-danger-bg: #32161b;
+  --status-danger-fg: #fca5ad;
+  --status-danger-border: #9e3542;
+
+  --status-info-bg: #13243b;
+  --status-info-fg: #93c5fd;
+  --status-info-border: #2c5d99;
+
+  --status-neutral-bg: #1e2b38;
+  --status-neutral-fg: #cbd5e1;
+  --status-neutral-border: #475569;
+
+  --status-critical-bg: var(--status-danger-bg);
+  --status-critical-fg: var(--status-danger-fg);
+  --status-critical-border: var(--status-danger-border);
+  --status-pending-bg: var(--status-warning-bg);
+  --status-pending-fg: var(--status-warning-fg);
+  --status-pending-border: var(--status-warning-border);
+
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --secondary: var(--surface-muted);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: #2a1d15;
+  --accent-foreground: var(--text);
+  --destructive: #b32633;
+  --destructive-foreground: #ffffff;
+  --input: var(--border-strong);
+  --ring: var(--focus-ring);
+
+  --elevation-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-sm: var(--elevation-overlay);
+
+  --shell-sidebar-bg: #0b1118;
+  --shell-sidebar-bg-hover: #15202c;
+  --shell-sidebar-bg-active: #1d2c3c;
+  --shell-sidebar-border: #263444;
+  --shell-sidebar-text: #e6ebf1;
+  --shell-sidebar-text-muted: #9aa7b6;
+  --shell-sidebar-accent: #ff7a33;
+  --shell-sidebar-danger: #fca5a5;
+  --shell-sidebar-focus: #ff9457;
+  --shell-canvas: #0f1720;
+  --shell-focus-on-canvas: #ff8c4c;
+
+  --chart-1: #5ba8e6;
+  --chart-2: #ff8c4c;
+  --chart-3: #45c492;
+  --chart-4: #b28cf0;
+  --chart-5: #e6b83a;
+  --chart-6: #9aa7b6;
+  --chart-grid: #263444;
+  --chart-axis-line: #3a4c60;
+  --chart-axis-text: #9aa7b6;
+  --chart-tooltip-bg: #1b2836;
+  --chart-tooltip-border: #3a4c60;
+  --chart-tooltip-text: #e6ebf1;
+  --chart-area-opacity: 0.16;
+
+  --sidebar: var(--shell-sidebar-bg);
+  --sidebar-foreground: var(--shell-sidebar-text);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--shell-sidebar-bg-active);
+  --sidebar-accent-foreground: var(--shell-sidebar-text);
+  --sidebar-border: var(--shell-sidebar-border);
+  --sidebar-ring: var(--focus-ring);
 }

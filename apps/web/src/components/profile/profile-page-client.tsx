@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { ThemeSwitch } from "@/components/shell/theme-switch";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
 import { ROLE_LABELS, initialsOf } from "@/components/auth/workspace-nav";
@@ -287,11 +288,11 @@ function ProfileWorkspaceGrid({
           <div className="p-6">
             <div className="flex items-start gap-4">
               <div className="relative shrink-0">
-                <div className="w-16 h-16 rounded bg-primary-container text-white flex items-center justify-center font-headline-md text-xl font-bold border-2 border-outline-variant/40 shadow-sm">
+                <div className="w-16 h-16 rounded bg-primary text-primary-foreground flex items-center justify-center font-headline-md text-xl font-bold border-2 border-outline-variant/40 shadow-sm">
                   {initialsOf(displayName)}
                 </div>
                 <span
-                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center ring-2 ring-white"
+                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-status-success-fg text-background flex items-center justify-center ring-2 ring-surface"
                   title={copy.verified}
                 >
                   <CheckIcon className="size-3" aria-hidden="true" />
@@ -306,7 +307,7 @@ function ProfileWorkspaceGrid({
                   {profile.email}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-container text-white text-xs font-bold font-mono">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary text-primary-foreground text-xs font-bold font-mono">
                     <span className="text-secondary-container">●</span>{" "}
                     {profile.roleKey}
                   </span>
@@ -337,7 +338,7 @@ function ProfileWorkspaceGrid({
                 <span className="text-xs text-on-surface-variant font-medium">
                   {copy.verified}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs border border-dashed border-emerald-600/50 bg-emerald-50/50 text-emerald-800 text-xs font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs border border-dashed border-status-success-border bg-status-success-bg text-status-success-fg text-xs font-bold">
                   <span>✓</span> [ {profile.status} · GOV VERIFIED ]
                 </span>
               </div>
@@ -406,10 +407,10 @@ function ProfileWorkspaceGrid({
             <div className="p-3.5 rounded bg-surface-container-low/50 border border-outline-variant/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  <span className="w-2 h-2 rounded-full bg-status-success-fg" />
                   <span>Active Command Session</span>
                 </span>
-                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border font-semibold">
                   ACTIVE (EPOCH #{epoch})
                 </span>
               </div>
@@ -463,7 +464,7 @@ function ProfileWorkspaceGrid({
                       type="button"
                       disabled={signingOut}
                       onClick={onSignOut}
-                      className="px-3 py-1 rounded bg-error text-white text-xs font-bold hover:brightness-110 transition-all shadow-2xs"
+                      className="px-3 py-1 rounded bg-destructive text-destructive-foreground text-xs font-bold hover:brightness-110 transition-all shadow-2xs"
                     >
                       {signingOut ? "Signing out…" : "Terminate Now"}
                     </button>
@@ -525,7 +526,7 @@ function ProfileWorkspaceGrid({
                     setBanner(null);
                     onReload();
                   }}
-                  className="px-3 py-1.5 rounded bg-error text-white text-xs font-bold shrink-0"
+                  className="px-3 py-1.5 rounded bg-destructive text-destructive-foreground text-xs font-bold shrink-0"
                 >
                   {copy.reload}
                 </button>
@@ -659,8 +660,8 @@ function ProfileWorkspaceGrid({
             <div className="pt-4 border-t border-outline-variant/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-xs" role="status">
                 {banner?.kind === "saved" ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
-                    <CheckCircle2Icon className="size-4 text-emerald-600" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-status-success-bg border border-status-success-border text-status-success-fg font-semibold">
+                    <CheckCircle2Icon className="size-4 text-status-success-fg" aria-hidden="true" />
                     <span>
                       {copy.saved} (rev #{profile.revision})
                     </span>
@@ -727,7 +728,7 @@ function ProfileWorkspaceGrid({
               </p>
             </div>
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-amber-600/60 bg-amber-50/60 text-amber-900 text-xs font-bold self-start sm:self-center"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-status-warning-border bg-status-warning-bg text-status-warning-fg text-xs font-bold self-start sm:self-center"
               title="Browser-persisted preferences"
             >
               [ PROVISIONAL V2 ]
@@ -792,7 +793,7 @@ function ProfileWorkspaceGrid({
                           {lang.badge}
                         </span>
                         {active ? (
-                          <span className="w-4 h-4 rounded-full bg-secondary text-white flex items-center justify-center">
+                          <span className="w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                             <CheckIcon className="size-5" aria-hidden="true" />
                           </span>
                         ) : (
@@ -817,6 +818,22 @@ function ProfileWorkspaceGrid({
                 Display Density &amp; Telemetry Options
               </span>
 
+              {/* Row 0: Appearance Theme */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded bg-surface-container-low/50 border border-outline-variant/30">
+                <div>
+                  <div className="text-xs font-semibold text-on-surface flex items-center gap-2">
+                    <span>Appearance Theme</span>
+                    <span className="px-1.5 py-0.5 text-xs font-mono bg-surface-container text-on-surface-variant rounded">
+                      Local Browser
+                    </span>
+                  </div>
+                  <p className="text-xs text-on-surface-variant mt-0.5">
+                    Switch the authenticated workspace between Light, Dark, or your operating system theme.
+                  </p>
+                </div>
+                <ThemeSwitch locale={locale} className="shrink-0 self-start sm:self-center" />
+              </div>
+
               {/* Row 1: Table & Ledger Density */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded bg-surface-container-low/50 border border-outline-variant/30">
                 <div>
@@ -837,7 +854,7 @@ function ProfileWorkspaceGrid({
                     onClick={() => onDensityChange("standard")}
                     className={
                       density === "standard"
-                        ? "px-2.5 py-1 text-xs font-bold rounded-xs bg-primary-container text-white"
+                        ? "px-2.5 py-1 text-xs font-bold rounded-xs bg-primary text-primary-foreground"
                         : "px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:text-on-surface"
                     }
                   >
@@ -849,7 +866,7 @@ function ProfileWorkspaceGrid({
                     onClick={() => onDensityChange("dense")}
                     className={
                       density === "dense"
-                        ? "px-2.5 py-1 text-xs font-bold rounded-xs bg-primary-container text-white"
+                        ? "px-2.5 py-1 text-xs font-bold rounded-xs bg-primary text-primary-foreground"
                         : "px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:text-on-surface"
                     }
                   >
@@ -878,7 +895,7 @@ function ProfileWorkspaceGrid({
                   onClick={() => onReducedMotionChange(!reducedMotion)}
                   className={`px-3 py-1 rounded text-xs font-bold border transition-colors shrink-0 self-start sm:self-center ${
                     reducedMotion
-                      ? "bg-secondary text-white border-secondary"
+                      ? "bg-primary text-primary-foreground border-secondary"
                       : "bg-surface-container-lowest text-on-surface border-outline-variant/60 hover:bg-surface-container"
                   }`}
                 >
@@ -890,11 +907,11 @@ function ProfileWorkspaceGrid({
         </section>
 
         {/* SECTION 3: Institutional Governance & Audit Footnote Card */}
-        <div className="bg-primary-container text-white rounded border border-white/10 p-5 shadow-ambient relative overflow-hidden">
+        <div className="bg-primary text-primary-foreground rounded border border-white/10 p-5 shadow-ambient relative overflow-hidden">
           <div className="absolute inset-0 cad-grid-dark opacity-20 pointer-events-none" />
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded bg-white/10 flex items-center justify-center text-secondary-container shrink-0 mt-0.5">
+              <div className="w-10 h-10 rounded bg-surface flex items-center justify-center text-secondary-container shrink-0 mt-0.5">
                 <ShieldCheckIcon className="size-5" aria-hidden="true" />
               </div>
               <div>
@@ -902,7 +919,7 @@ function ProfileWorkspaceGrid({
                   <h3 className="font-title-md text-title-md text-white">
                     Need Elevated Corridor Jurisdiction?
                   </h3>
-                  <span className="px-1.5 py-0.5 text-xs font-mono bg-white/10 text-primary-fixed rounded-xs">
+                  <span className="px-1.5 py-0.5 text-xs font-mono bg-surface text-primary-fixed rounded-xs">
                     National Registry
                   </span>
                 </div>
@@ -915,7 +932,7 @@ function ProfileWorkspaceGrid({
             </div>
             <Link
               href="/admin/agencies"
-              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-colors self-start sm:self-center"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface hover:bg-surface-muted border border-border text-xs font-semibold text-text transition-colors self-start sm:self-center"
             >
               <span>View Agency Directory</span>
               <ArrowRightIcon className="size-5" aria-hidden="true" />

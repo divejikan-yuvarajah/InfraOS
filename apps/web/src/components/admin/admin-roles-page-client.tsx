@@ -226,14 +226,14 @@ export function AdminRolesPageClient() {
       }
     >
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
-        {locale !== "en" ? <p className="text-xs text-slate-600">{copy.nativeReview}</p> : null}
+        {locale !== "en" ? <p className="text-xs text-text-secondary">{copy.nativeReview}</p> : null}
         {!writable ? (
-          <p role="note" className="rounded border bg-slate-50 p-3 text-sm">
+          <p role="note" className="rounded border bg-background p-3 text-sm">
             {copy.readOnly}
           </p>
         ) : null}
         {feedback ? (
-          <p role="alert" className="rounded border bg-white p-3 text-sm">
+          <p role="alert" className="rounded border bg-surface p-3 text-sm">
             {feedback}
           </p>
         ) : null}
@@ -370,7 +370,7 @@ export function AdminRolesPageClient() {
                         return (
                           <td key={r.id} className="py-2 px-2 text-center">
                             {isGranted ? (
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border text-xs font-bold">
                                 GRANTED
                               </span>
                             ) : isSodRestricted ? (
@@ -426,7 +426,7 @@ export function AdminRolesPageClient() {
                       <button
                         type="button"
                         onClick={() => textMutation.mutate()}
-                        className="rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="rounded bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                       >
                         {copy.saveText}
                       </button>
@@ -454,7 +454,7 @@ export function AdminRolesPageClient() {
                       })}
                     </div>
 
-                    <p className="text-xs text-slate-600 font-mono">
+                    <p className="text-xs text-text-secondary font-mono">
                       Add: {diff.added.join(", ") || "none"} · Remove:{" "}
                       {diff.removed.join(", ") || "none"}
                     </p>
@@ -484,7 +484,7 @@ export function AdminRolesPageClient() {
                             grantMutation.isPending
                           }
                           onClick={() => grantMutation.mutate()}
-                          className="rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                          className="rounded bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                         >
                           {copy.saveGrants}
                         </button>

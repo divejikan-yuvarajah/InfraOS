@@ -50,33 +50,33 @@ export function ThreadMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="z-[60] min-w-[270px] max-w-[340px] max-h-[65vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg text-slate-900"
+          className="z-[60] min-w-[270px] max-w-[340px] max-h-[65vh] overflow-y-auto rounded-lg border border-border bg-surface p-1.5 shadow-sm text-text"
         >
           <DropdownMenu.Item
             onSelect={() => onNewChat()}
-            className="flex items-center gap-2 rounded px-2.5 py-2 text-xs font-semibold hover:bg-slate-100 cursor-pointer outline-none"
+            className="flex items-center gap-2 rounded px-2.5 py-2 text-xs font-semibold hover:bg-surface-muted cursor-pointer outline-none"
           >
             <PlusIcon aria-hidden="true" style={{ width: "0.95rem", height: "0.95rem" }} />
             <span>{copy.header.newChat}</span>
           </DropdownMenu.Item>
 
-          <DropdownMenu.Separator className="my-1 h-[1px] bg-slate-200" />
-          <div className="px-2.5 py-1 text-xs font-semibold text-slate-500">
+          <DropdownMenu.Separator className="my-1 h-[1px] bg-border" />
+          <div className="px-2.5 py-1 text-xs font-semibold text-text-muted">
             {copy.header.historyHeading}
           </div>
 
           {loading ? (
-            <div className="px-2.5 py-3 text-xs text-slate-500">...</div>
+            <div className="px-2.5 py-3 text-xs text-text-muted">...</div>
           ) : threads.length === 0 ? (
-            <div className="px-2.5 py-3 text-xs text-slate-500">{copy.header.emptyHistory}</div>
+            <div className="px-2.5 py-3 text-xs text-text-muted">{copy.header.emptyHistory}</div>
           ) : (
             threads.map((th) => (
               <div
                 key={th.threadId}
-                className="flex items-center gap-1 rounded px-1 py-0.5 hover:bg-slate-100"
+                className="flex items-center gap-1 rounded px-1 py-0.5 hover:bg-surface-muted"
                 style={
                   activeThreadId === th.threadId
-                    ? { background: "var(--surface-muted)", borderLeft: "2px solid var(--infra-orange)" }
+                    ? { background: "var(--surface-muted)", borderLeft: "2px solid var(--primary)" }
                     : undefined
                 }
               >
@@ -85,7 +85,7 @@ export function ThreadMenu({
                   className="flex-1 min-w-0 px-1.5 py-1.5 text-left cursor-pointer outline-none"
                 >
                   <div className="truncate text-xs font-semibold">{th.title}</div>
-                  <div className="text-xs text-slate-500 tabular-nums">
+                  <div className="text-xs text-text-muted tabular-nums">
                     {copy.header.turnsCount.replace("{n}", String(th.turnsCount))} ·{" "}
                     {formatDateTime(th.lastAt, locale)}
                   </div>

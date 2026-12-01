@@ -48,7 +48,7 @@ export function PublicReleaseCard({
           disabled={mut.isPending}
           onClick={() => mut.mutate(!isPublic)}
           className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-            isPublic ? "bg-status-success-fg text-white" : "border border-border bg-surface text-text-secondary hover:bg-surface-muted"
+            isPublic ? "border border-status-success-border bg-status-success-bg text-status-success-fg" : "border border-border bg-surface text-text-secondary hover:bg-surface-muted"
           }`}
         >
           {isPublic ? "Publicly Released (Click to Unpublish)" : "Publish to Public Portal"}

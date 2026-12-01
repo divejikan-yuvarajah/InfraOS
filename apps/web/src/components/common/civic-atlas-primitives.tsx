@@ -22,25 +22,25 @@ const DATA_SOURCE_META: Record<
     glyph: "●",
     label: "Source: Live",
     tooltip: "Computed directly from live authenticated database records.",
-    classes: "bg-[#f0fdf4] text-[#166b30] border-[#bbf7d0]",
+    classes: "bg-status-success-bg text-status-success-fg border-status-success-border",
   },
   recorded: {
     glyph: "◉",
     label: "Source: Recorded",
     tooltip: "Reflects the most recently submitted or logged record snapshot.",
-    classes: "bg-[#f8fafc] text-[#334155] border-[#cbd5e1]",
+    classes: "bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border",
   },
   demo: {
     glyph: "◇",
     label: "Synthetic demo",
     tooltip: "Illustrative demonstration dataset; not live operational telemetry.",
-    classes: "bg-[#fffbeb] text-[#6c5311] border-[#fde68a]",
+    classes: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
   },
   unavailable: {
     glyph: "–",
     label: "Unavailable",
     tooltip: "Telemetry source is currently unreachable, restricted, or not configured.",
-    classes: "bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]",
+    classes: "bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border",
   },
 };
 
@@ -106,39 +106,39 @@ const BENCHMARK_TONE_META: Record<
 > = {
   active: {
     glyph: "●",
-    classes: "bg-[#fff7ed] text-[#9a3412] border-[#fed7aa]",
+    classes: "bg-accent text-link border-primary",
   },
   planned: {
     glyph: "○",
-    classes: "bg-[#f8fafc] text-[#334155] border-[#cbd5e1]",
+    classes: "bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border",
   },
   pending: {
     glyph: "◐",
-    classes: "bg-[#fffbeb] text-[#6c5311] border-[#fde68a]",
+    classes: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
   },
   delayed: {
     glyph: "▲",
-    classes: "bg-[#fffbeb] text-[#854d0e] border-[#fcd34d]",
+    classes: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
   },
   blocked: {
     glyph: "■",
-    classes: "bg-[#fef2f2] text-[#8c1f28] border-[#fecaca]",
+    classes: "bg-status-danger-bg text-status-danger-fg border-status-danger-border",
   },
   completed: {
     glyph: "✓",
-    classes: "bg-[#f0fdf4] text-[#166b30] border-[#bbf7d0]",
+    classes: "bg-status-success-bg text-status-success-fg border-status-success-border",
   },
   verified: {
     glyph: "◎",
-    classes: "bg-[#f0fdf4] text-[#14532d] border-[#86efac]",
+    classes: "bg-status-success-bg text-status-success-fg border-status-success-border",
   },
   attention: {
     glyph: "!",
-    classes: "bg-[#fef2f2] text-[#8c1f28] border-[#fca5a5]",
+    classes: "bg-status-danger-bg text-status-danger-fg border-status-danger-border",
   },
   unavailable: {
     glyph: "–",
-    classes: "bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]",
+    classes: "bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border",
   },
 };
 
@@ -252,34 +252,34 @@ export function ChainageBar({
       className={cn("w-full select-none", className)}
     >
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-slate-800">{label}</span>
+        <span className="font-semibold text-text">{label}</span>
         <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums">
           {verified !== null ? (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#166b30]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-status-success-fg">
               <span
                 aria-hidden="true"
-                className="inline-block h-2 w-2 rounded-full bg-[#279541]"
+                className="inline-block h-2 w-2 rounded-full bg-status-success-fg"
               />
               {verifiedLabel}: {verified}%
             </span>
           ) : null}
           {reported !== null ? (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#9a3412]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-link">
               <span
                 aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#ff5b00] bg-white"
+                className="inline-block h-2.5 w-2.5 rounded-full border-2 border-primary bg-surface"
               />
               {reportedLabel}: {reported}%
             </span>
           ) : null}
           {verified === null && reported === null ? (
-            <span className="text-slate-500">Not recorded</span>
+            <span className="text-text-muted">Not recorded</span>
           ) : null}
         </div>
       </div>
 
       {/* Chainage Ruler Track */}
-      <div className="relative h-5 w-full rounded-md border border-slate-300 bg-slate-100/90 px-0.5 overflow-hidden">
+      <div className="relative h-5 w-full rounded-md border border-border-strong bg-surface-muted px-0.5 overflow-hidden">
         {/* Filled segment (Verified if present, else light amber tint for Reported-only) */}
         {verified !== null ? (
           <div
@@ -288,15 +288,15 @@ export function ChainageBar({
             className={cn(
               "absolute inset-y-0 left-0 transition-[width] duration-200 ease-out",
               tone === "budget" && verified > 90
-                ? "bg-[#8c1f28]/85"
-                : "bg-[#279541]/85",
+                ? "bg-status-danger-fg"
+                : "bg-status-success-fg",
             )}
           />
         ) : reported !== null ? (
           <div
             aria-hidden="true"
             style={{ width: `${reported}%` }}
-            className="absolute inset-y-0 left-0 bg-[#ff5b00]/25 transition-[width] duration-200 ease-out"
+            className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-200 ease-out"
           />
         ) : null}
 
@@ -309,8 +309,8 @@ export function ChainageBar({
             <div key={t} className="flex flex-col items-center">
               <span
                 className={cn(
-                  "w-px bg-slate-500/50",
-                  t % 50 === 0 ? "h-3 bg-slate-700/70" : "h-1.5",
+                  "w-px bg-border-strong/60",
+                  t % 50 === 0 ? "h-3 bg-text-muted/70" : "h-1.5",
                 )}
               />
             </div>
@@ -323,7 +323,7 @@ export function ChainageBar({
             aria-hidden="true"
             style={{ left: `calc(${reported}% - 6px)` }}
             title={`${reportedLabel}: ${reported}%`}
-            className="absolute top-1/2 z-20 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-[#ff5b00] bg-white shadow-xs transition-[left] duration-200 ease-out"
+            className="absolute top-1/2 z-20 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-primary bg-surface shadow-xs transition-[left] duration-200 ease-out"
           />
         ) : null}
       </div>
@@ -332,7 +332,7 @@ export function ChainageBar({
       {showRulerLabels ? (
         <div
           aria-hidden="true"
-          className="mt-1 flex justify-between font-mono text-[10px] text-slate-500 tabular-nums"
+          className="mt-1 flex justify-between font-mono text-[10px] text-text-muted tabular-nums"
         >
           <span>0+00</span>
           <span>0+25</span>
@@ -379,7 +379,7 @@ function StationNode({ state }: { state: AlignmentStationState }) {
     return (
       <span
         aria-hidden="true"
-        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#279541] bg-[#f0fdf4] text-[#166b30] font-mono text-xs font-bold shadow-2xs"
+        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-status-success-fg bg-status-success-bg text-status-success-fg font-mono text-xs font-bold shadow-2xs"
       >
         {state === "verified" ? "◎" : "✓"}
       </span>
@@ -389,7 +389,7 @@ function StationNode({ state }: { state: AlignmentStationState }) {
     return (
       <span
         aria-hidden="true"
-        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#d97706] bg-[#fffbeb] text-[#854d0e] font-mono text-[11px] font-bold"
+        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-status-warning-border bg-status-warning-bg text-status-warning-fg font-mono text-[11px] font-bold"
       >
         ▲
       </span>
@@ -399,7 +399,7 @@ function StationNode({ state }: { state: AlignmentStationState }) {
     return (
       <span
         aria-hidden="true"
-        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#8c1f28] bg-[#fef2f2] text-[#8c1f28] font-mono text-[10px] font-bold"
+        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-status-danger-border bg-status-danger-bg text-status-danger-fg font-mono text-[10px] font-bold"
       >
         ■
       </span>
@@ -409,7 +409,7 @@ function StationNode({ state }: { state: AlignmentStationState }) {
     return (
       <span
         aria-hidden="true"
-        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#ff5b00] bg-[#fff7ed] text-[#c43d00] font-mono text-xs font-bold"
+        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-accent text-link font-mono text-xs font-bold"
       >
         ●
       </span>
@@ -418,7 +418,7 @@ function StationNode({ state }: { state: AlignmentStationState }) {
   return (
     <span
       aria-hidden="true"
-      className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-slate-500 font-mono text-xs"
+      className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-border-strong bg-surface text-text-muted font-mono text-xs"
     >
       ○
     </span>
@@ -454,7 +454,7 @@ export function AlignmentTimeline({
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2">
                   <StationNode state={item.state} />
-                  <span className="font-mono text-xs font-bold text-slate-600 tabular-nums">
+                  <span className="font-mono text-xs font-bold text-text-secondary tabular-nums">
                     {item.stationCode}
                   </span>
                 </div>
@@ -466,15 +466,15 @@ export function AlignmentTimeline({
                   />
                 ) : null}
               </div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-text">
                 {item.title}
               </h3>
               {item.subtitle ? (
-                <p className="mt-1 text-xs text-slate-600">{item.subtitle}</p>
+                <p className="mt-1 text-xs text-text-secondary">{item.subtitle}</p>
               ) : null}
             </div>
             {(item.plannedWindow || item.actualWindow) && (
-              <div className="mt-3 border-t border-slate-100 pt-2 font-mono text-[11px] text-slate-500 space-y-0.5">
+              <div className="mt-3 border-t border-border pt-2 font-mono text-[11px] text-text-muted space-y-0.5">
                 {item.plannedWindow ? <div>Plan: {item.plannedWindow}</div> : null}
                 {item.actualWindow ? <div>Actual: {item.actualWindow}</div> : null}
               </div>
@@ -489,7 +489,7 @@ export function AlignmentTimeline({
     <ol
       aria-label={ariaLabel}
       className={cn(
-        "relative space-y-3 before:absolute before:top-3 before:bottom-3 before:left-3 before:w-0.5 before:bg-slate-200",
+        "relative space-y-3 before:absolute before:top-3 before:bottom-3 before:left-3 before:w-0.5 before:bg-surface-muted",
         className,
       )}
     >
@@ -502,7 +502,7 @@ export function AlignmentTimeline({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-700 tabular-nums">
+                  <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] font-bold text-text-secondary tabular-nums">
                     {item.stationCode}
                   </span>
                   {item.statusLabel ? (
@@ -514,11 +514,11 @@ export function AlignmentTimeline({
                   ) : null}
                   {item.badge}
                 </div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-text">
                   {item.title}
                 </h3>
                 {item.subtitle ? (
-                  <p className="mt-1 text-sm text-slate-600">{item.subtitle}</p>
+                  <p className="mt-1 text-sm text-text-secondary">{item.subtitle}</p>
                 ) : null}
               </div>
               {item.actions ? (
@@ -529,27 +529,27 @@ export function AlignmentTimeline({
             </div>
 
             {(item.plannedWindow || item.actualWindow || item.actor) && (
-              <dl className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-600 sm:grid-cols-3">
+              <dl className="mt-3 grid grid-cols-1 gap-2 border-t border-border pt-2.5 text-xs text-text-secondary sm:grid-cols-3">
                 {item.plannedWindow ? (
                   <div>
-                    <dt className="font-medium text-slate-500">Planned schedule</dt>
-                    <dd className="font-mono font-semibold text-slate-800 tabular-nums">
+                    <dt className="font-medium text-text-muted">Planned schedule</dt>
+                    <dd className="font-mono font-semibold text-text tabular-nums">
                       {item.plannedWindow}
                     </dd>
                   </div>
                 ) : null}
                 {item.actualWindow ? (
                   <div>
-                    <dt className="font-medium text-slate-500">Recorded / actual</dt>
-                    <dd className="font-mono font-semibold text-slate-800 tabular-nums">
+                    <dt className="font-medium text-text-muted">Recorded / actual</dt>
+                    <dd className="font-mono font-semibold text-text tabular-nums">
                       {item.actualWindow}
                     </dd>
                   </div>
                 ) : null}
                 {item.actor ? (
                   <div>
-                    <dt className="font-medium text-slate-500">Responsible</dt>
-                    <dd className="font-semibold text-slate-800">{item.actor}</dd>
+                    <dt className="font-medium text-text-muted">Responsible</dt>
+                    <dd className="font-semibold text-text">{item.actor}</dd>
                   </div>
                 ) : null}
               </dl>
@@ -557,7 +557,7 @@ export function AlignmentTimeline({
 
             {typeof item.progressPercent === "number" ||
             typeof item.verifiedPercent === "number" ? (
-              <div className="mt-3 pt-2 border-t border-slate-100">
+              <div className="mt-3 pt-2 border-t border-border">
                 <ChainageBar
                   verifiedPercent={item.verifiedPercent}
                   reportedPercent={item.progressPercent}
@@ -613,7 +613,7 @@ export function CommandHeader({
         "rounded-lg px-4 py-2.5 sm:px-5 mb-4",
         isNavy
           ? "cac-survey-header shadow-sm"
-          : "cac-card border-l-[3px] border-l-[#ff5b00]",
+          : "cac-card border-l-[3px] border-l-primary",
         className,
       )}
     >
@@ -624,7 +624,7 @@ export function CommandHeader({
               <span
                 className={cn(
                   "font-mono text-[10px] font-bold uppercase tracking-wider",
-                  isNavy ? "text-[#ffb597]" : "text-[#a83900]",
+                  isNavy ? "text-link" : "text-link",
                 )}
               >
                 {eyebrow}
@@ -633,7 +633,7 @@ export function CommandHeader({
             <h1
               className={cn(
                 "text-xl font-bold tracking-tight leading-tight",
-                isNavy ? "text-white" : "text-slate-900",
+                isNavy ? "text-sidebar-foreground" : "text-text",
               )}
             >
               {title}
@@ -643,8 +643,8 @@ export function CommandHeader({
                 className={cn(
                   "hidden md:inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-medium",
                   isNavy
-                    ? "bg-white/10 text-slate-200 border border-white/15"
-                    : "bg-slate-100 text-slate-600 border border-slate-200",
+                    ? "bg-sidebar-accent text-sidebar-foreground border border-sidebar-border"
+                    : "bg-surface-muted text-text-secondary border border-border",
                 )}
               >
                 {scopeLabel}
@@ -661,7 +661,7 @@ export function CommandHeader({
             <div
               className={cn(
                 "hidden sm:block max-w-2xl text-xs leading-snug truncate",
-                isNavy ? "text-slate-300" : "text-slate-600",
+                isNavy ? "text-sidebar-foreground/75" : "text-text-secondary",
               )}
             >
               {subtitle}
@@ -681,7 +681,7 @@ export function CommandHeader({
         <div
           className={cn(
             "mt-2 pt-2 border-t",
-            isNavy ? "border-white/10" : "border-slate-200/80",
+            isNavy ? "border-white/10" : "border-border",
           )}
         >
           {children}
@@ -716,13 +716,13 @@ export function MetricCard({
 }) {
   const accentBorder =
     tone === "critical"
-      ? "border-t-2 border-t-[#8c1f28]"
+      ? "border-t-2 border-t-status-danger-border"
       : tone === "warning"
-        ? "border-t-2 border-t-[#feb600]"
+        ? "border-t-2 border-t-status-warning-border"
         : tone === "success"
-          ? "border-t-2 border-t-[#279541]"
+          ? "border-t-2 border-t-status-success-border"
           : tone === "brand"
-            ? "border-t-2 border-t-[#ff5b00]"
+            ? "border-t-2 border-t-primary"
             : "";
 
   if (loading) {
@@ -732,9 +732,9 @@ export function MetricCard({
         aria-label={`Loading ${label}`}
         className={cn("cac-card p-4 space-y-2", className)}
       >
-        <div className="h-3.5 w-24 rounded bg-slate-200 motion-safe:animate-pulse" />
-        <div className="h-7 w-20 rounded bg-slate-200 motion-safe:animate-pulse" />
-        <div className="h-3 w-32 rounded bg-slate-100 motion-safe:animate-pulse" />
+        <div className="h-3.5 w-24 rounded bg-surface-muted motion-safe:animate-pulse" />
+        <div className="h-7 w-20 rounded bg-surface-muted motion-safe:animate-pulse" />
+        <div className="h-3 w-32 rounded bg-surface-muted motion-safe:animate-pulse" />
       </div>
     );
   }
@@ -748,14 +748,14 @@ export function MetricCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-semibold text-slate-600">{label}</span>
+        <span className="text-xs font-semibold text-text-secondary">{label}</span>
         {sourceKind ? <DataSourceBadge kind={sourceKind} /> : null}
       </div>
-      <div className="mt-2 font-mono text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+      <div className="mt-2 font-mono text-2xl font-bold tracking-tight text-text tabular-nums">
         {value}
       </div>
       {(context || action) && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-text-secondary">
           {context ? <span className="truncate">{context}</span> : <span />}
           {action}
         </div>
@@ -796,14 +796,14 @@ export function ChartFrame({
 
   return (
     <section className={cn("cac-card p-5", className)} aria-label={title}>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+            <h3 className="text-base font-semibold text-text">{title}</h3>
             <DataSourceBadge kind={sourceKind} />
           </div>
           {subtitle ? (
-            <p className="mt-0.5 text-xs text-slate-600">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-text-secondary">{subtitle}</p>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -813,7 +813,7 @@ export function ChartFrame({
               type="button"
               onClick={() => setShowTable((prev) => !prev)}
               aria-pressed={showTable}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff5b00]"
+              className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-text-secondary hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {showTable ? "View chart" : "View as table"}
             </button>
@@ -823,9 +823,9 @@ export function ChartFrame({
       </div>
 
       {showTable && hasTable ? (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <thead className="bg-background text-text-secondary border-b border-border">
               <tr>
                 {tableHeaders!.map((h, i) => (
                   <th key={i} className="px-3 py-2 font-semibold">
@@ -834,11 +834,11 @@ export function ChartFrame({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {tableRows!.map((row, rIdx) => (
-                <tr key={rIdx} className="hover:bg-slate-50/70">
+                <tr key={rIdx} className="hover:bg-background">
                   {row.map((cell, cIdx) => (
-                    <td key={cIdx} className="px-3 py-2 tabular-nums text-slate-800">
+                    <td key={cIdx} className="px-3 py-2 tabular-nums text-text">
                       {cell}
                     </td>
                   ))}

@@ -21,6 +21,16 @@ export const CHART_HEX = {
   canvas: "#ffffff",
 } as const;
 
+export const CHART_DARK_HEX = {
+  series: ["#5ba8e6", "#ff8c4c", "#45c492", "#b28cf0", "#e6b83a", "#9aa7b6"],
+  grid: "#263444",
+  axisLine: "#3a4c60",
+  axisText: "#9aa7b6",
+  tooltipBg: "#1b2836",
+  tooltipText: "#e6ebf1",
+  canvas: "#16212d",
+} as const;
+
 export const CHART_VARS = {
   grid: "var(--chart-grid)",
   axisLine: "var(--chart-axis-line)",
