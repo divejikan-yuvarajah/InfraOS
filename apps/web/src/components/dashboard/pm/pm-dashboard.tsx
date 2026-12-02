@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import { PageHeader } from "@/components/common/page-header";
 import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -15,16 +14,17 @@ import type {
   PmQueueKind,
 } from "@/lib/projects/dashboard/use-pm-dashboard";
 
-import { ActionQueue } from "../action-queue";
-import { ActivityFeed } from "../activity-feed";
-import { DashboardLayout } from "../dashboard-layout";
+import { formatColomboDate, formatColomboDateTime } from "../data-freshness";
 import {
-  DataFreshness,
-  formatColomboDate,
-  formatColomboDateTime,
-} from "../data-freshness";
-import { KpiRow, type KpiRowItem } from "../kpi-row";
-import { MainPanel } from "../main-panel";
+  AtlasContextBar,
+  DecisionRail,
+  DeliveryTrackList,
+  OperationalRegister,
+  PanelShell,
+  SignalStrip,
+  inferTrackTone,
+  type SignalStripItem,
+} from "../intelligence-primitives";
 
 export type PmDashboardProps = {
   state: PmDashboardState;
@@ -47,12 +47,31 @@ function kindLabel(kind: PmQueueKind, copy: DashboardCopy): string {
   }
 }
 
-function buildKpis(model: PmDashboardModel, copy: DashboardCopy): KpiRowItem[] {
-  const meta: Record<string, { label: string; reason: string; helper?: string }> = {
-    milestonesDue: { label: copy.due, reason: copy.milestonesUnavailable },
-    overdue: { label: copy.overdue, reason: copy.milestonesUnavailable, helper: copy.plannedMeaning },
-    reviews: { label: copy.reviews, reason: copy.reviewsUnavailable },
-    risk: { label: copy.criticalConflicts, reason: copy.conflictsUnavailable },
+function statusBadgeVariant(
+  status: string,
+): "danger" | "warning" | "success" | "info" | "neutral" {
+  const upper = status.toUpperCase();
+  if (upper.includes("DELAY") || upper.includes("CANCEL")) return "danger";
+  if (upper.includes("PENDING") || upper.includes("REVIEW") || upper.includes("HOLD")) return "warning";
+  if (upper.includes("COMPLET") || upper.includes("APPROV")) return "success";
+  if (upper.includes("PROGRESS") || upper.includes("ACTIVE")) return "info";
+  return "neutral";
+}
+
+function buildSignals(model: PmDashboardModel, copy: DashboardCopy): SignalStripItem[] {
+  const meta: Record<
+    string,
+    { label: string; reason: string; helper?: string; tone?: SignalStripItem["tone"] }
+  > = {
+    milestonesDue: { label: copy.due, reason: copy.milestonesUnavailable, tone: "info" },
+    overdue: {
+      label: copy.overdue,
+      reason: copy.milestonesUnavailable,
+      helper: copy.plannedMeaning,
+      tone: "danger",
+    },
+    reviews: { label: copy.reviews, reason: copy.reviewsUnavailable, tone: "warning" },
+    risk: { label: copy.criticalConflicts, reason: copy.conflictsUnavailable, tone: "danger" },
   };
   return model.kpis.map((k) => ({
     id: k.id,
@@ -61,33 +80,8 @@ function buildKpis(model: PmDashboardModel, copy: DashboardCopy): KpiRowItem[] {
     href: k.href,
     helperText: meta[k.id].helper,
     unavailableReason: meta[k.id].reason,
+    tone: meta[k.id].tone,
   }));
-}
-
-function StatusBars({ model, copy }: { model: PmDashboardModel; copy: DashboardCopy }) {
-  return (
-    <ul className="space-y-3">
-      {model.statusBars.map((bar) => (
-        <li key={bar.status}>
-          <Link
-            href={bar.href}
-            className="grid min-h-11 grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm"
-          >
-            <span className="truncate text-text-secondary">
-              {dashboardStatusLabel(bar.status, copy)}
-            </span>
-            <span className="h-2 rounded-full bg-surface-muted" aria-hidden="true">
-              <span
-                className="block h-2 rounded-full bg-primary"
-                style={{ width: `${bar.width}%` }}
-              />
-            </span>
-            <span className="tabular-nums font-medium text-text">{bar.count}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function PmReady({
@@ -119,68 +113,104 @@ function PmReady({
   }
 
   return (
-    <DashboardLayout
-      header={
-        <div className="space-y-3">
-          <PageHeader eyebrow={scopeText} title={copy.title} description={copy.description} />
-          <DataFreshness
-            label={copy.updated}
-            locale={locale}
-            updatedAt={updatedAt ?? model.asOf}
-            badge={{ variant: "neutral", label: copy.storedRecords }}
-            staleNotice={stale ? copy.staleNotice : undefined}
+    <div data-dashboard-role="pm" data-dashboard-edition="delivery-tracks" className="space-y-5">
+      <AtlasContextBar
+        eyebrow={scopeText}
+        title={copy.title}
+        description={copy.description}
+        locale={locale}
+        freshnessLabel={copy.updated}
+        updatedAt={updatedAt ?? model.asOf}
+        badge={{ variant: "neutral", label: copy.storedRecords }}
+        staleNotice={stale ? copy.staleNotice : undefined}
+        actions={[
+          { label: copy.projects, href: "/projects" },
+          { label: copy.reviews, href: "/projects/reviews", primary: true },
+        ]}
+      />
+
+      <SignalStrip items={buildSignals(model, copy)} title={copy.title} />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
+          <PanelShell
+            title={copy.statusChart}
+            count={model.total}
+            actionHref="/projects"
+            actionLabel={copy.viewAll}
+            className="h-full"
+          >
+            <DeliveryTrackList
+              rows={model.statusBars.map((bar) => ({
+                id: bar.status,
+                label: dashboardStatusLabel(bar.status, copy),
+                count: bar.count,
+                width: bar.width,
+                href: bar.href,
+                tone: inferTrackTone(bar.status),
+              }))}
+              emptyText={copy.empty}
+            />
+          </PanelShell>
+        </div>
+
+        <div className="min-w-0 lg:col-span-4">
+          <DecisionRail
+            title={copy.attention}
+            totalCount={model.queueTotal}
+            items={model.queue.map((item) => ({
+              id: item.id,
+              title: item.title,
+              context: item.context,
+              status: { variant: item.statusVariant, label: kindLabel(item.kind, copy) },
+              dueText: item.dueDate ? formatColomboDate(item.dueDate, locale) : undefined,
+              href: item.href,
+            }))}
+            emptyText={copy.attentionClear}
+            incompleteText={model.partial ? copy.attentionUnavailable : undefined}
+            note={model.queue.some((q) => q.kind === "conflict") ? copy.latestNote : undefined}
+            viewAllHref="/projects/reviews"
+            viewAllLabel={copy.viewAll}
           />
         </div>
-      }
-      kpis={<KpiRow items={buildKpis(model, copy)} />}
-      queue={
-        <ActionQueue
-          title={copy.attention}
-          items={model.queue.map((item) => ({
-            id: item.id,
-            title: item.title,
-            context: item.context,
-            status: { variant: item.statusVariant, label: kindLabel(item.kind, copy) },
-            dueText: item.dueDate ? formatColomboDate(item.dueDate, locale) : undefined,
-            href: item.href,
-          }))}
-          emptyText={copy.attentionClear}
-          incompleteText={model.partial ? copy.attentionUnavailable : undefined}
-          note={model.queue.some((q) => q.kind === "conflict") ? copy.latestNote : undefined}
-          viewAllHref="/projects/reviews"
-          viewAllLabel={copy.viewAll}
-        />
-      }
-      main={
-        <MainPanel title={copy.statusChart}>
-          <StatusBars model={model} copy={copy} />
-        </MainPanel>
-      }
-      activity={
-        <ActivityFeed
-          title={copy.recent}
-          emptyText={copy.empty}
-          items={model.recent.map((p) => ({
-            id: p.id,
-            title: p.title,
-            context: p.code,
-            status: { variant: "neutral", label: dashboardStatusLabel(p.status, copy) },
-            timeText: formatColomboDateTime(p.updatedAt, locale),
-            href: p.href,
-          }))}
-        />
-      }
-    />
+      </div>
+
+      <OperationalRegister
+        title={copy.recent}
+        rows={model.recent.map((p) => ({
+          id: p.id,
+          code: p.code,
+          title: p.title,
+          status: {
+            variant: statusBadgeVariant(p.status),
+            label: dashboardStatusLabel(p.status, copy),
+          },
+          metaText: formatColomboDateTime(p.updatedAt, locale),
+          href: p.href,
+        }))}
+        emptyText={copy.empty}
+        viewAllHref="/projects"
+        viewAllLabel={copy.viewAll}
+        columns={{ code: "Code", primary: copy.projects, status: "Status", meta: copy.updated }}
+      />
+    </div>
   );
 }
 
-/** Project manager dashboard. Pure view over a state so loading, error, empty, unavailable and stale are all previewable. */
+/** Project manager dashboard (Delivery Tracks). Pure over state so all states are testable & previewable. */
 export function PmDashboard({ state, copy, locale, scopeText }: PmDashboardProps) {
   if (state.status === "loading") {
     return (
-      <div className="space-y-6" role="status" aria-busy="true" aria-label={copy.loading}>
+      <div className="space-y-5" role="status" aria-busy="true" aria-label={copy.loading}>
         <ContentSkeleton variant="kpi" label={copy.loading} />
-        <ContentSkeleton variant="list" label={copy.loading} />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <ContentSkeleton variant="list" label={copy.loading} />
+          </div>
+          <div className="lg:col-span-4">
+            <ContentSkeleton variant="list" label={copy.loading} />
+          </div>
+        </div>
       </div>
     );
   }

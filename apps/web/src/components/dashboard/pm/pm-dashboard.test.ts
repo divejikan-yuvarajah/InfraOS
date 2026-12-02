@@ -28,6 +28,7 @@ describe("PmDashboard states", () => {
     expect(html).toContain('href="/projects/reviews"');
     expect(html).toContain('href="/roadsync/conflicts"');
     expect(html).toContain('href="/projects/demo-p2/milestones"');
+    expect(html).toContain('data-dashboard-edition="delivery-tracks"');
     expect((html.match(/data-slot="kpi-card"/g) ?? []).length).toBeLessThanOrEqual(4);
     expect(html).toContain(copy.storedRecords);
   });

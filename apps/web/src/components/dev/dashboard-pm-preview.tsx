@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PmDashboard } from "@/components/dashboard/pm/pm-dashboard";
 import { AppShell } from "@/components/shell/app-shell";
@@ -21,6 +21,18 @@ const selectClass =
 export function DashboardPmPreview() {
   const [state, setState] = useState<PmFixtureKey>("normal");
   const [locale, setLocale] = useState<AuthLocale>("en");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("state") as PmFixtureKey | null;
+    if (s && STATES.includes(s)) setState(s);
+    const l = params.get("locale") as AuthLocale | null;
+    if (l && LOCALES.includes(l)) setLocale(l);
+    if (params.get("theme") === "dark") {
+      document.documentElement.setAttribute("data-app-theme", "dark");
+    }
+  }, []);
+
   const copy = getDashboardCopy(locale);
 
   return (

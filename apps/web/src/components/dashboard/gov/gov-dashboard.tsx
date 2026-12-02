@@ -8,5 +8,5 @@ import { RoleDashboard } from "../role-dashboard";
 /** Government administrator dashboard on real data. */
 export function GovDashboard({ locale }: { locale: AuthLocale }) {
   const state = useGovDashboard(locale);
-  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} />;
+  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} variant="gov" />;
 }

@@ -8,5 +8,5 @@ import { RoleDashboard } from "../role-dashboard";
 /** Inspector dashboard on real data. */
 export function InspectorDashboard({ locale }: { locale: AuthLocale }) {
   const state = useInspectorDashboard(locale);
-  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} />;
+  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} variant="inspector" />;
 }
