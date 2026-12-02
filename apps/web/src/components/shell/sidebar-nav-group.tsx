@@ -82,7 +82,7 @@ export function SidebarNavGroup({
                       ? "justify-center px-2"
                       : "justify-between gap-2 px-3",
                     sectionActive
-                      ? "bg-(--shell-sidebar-bg-active) font-medium text-(--shell-sidebar-text) border-l-[3px] border-(--shell-sidebar-accent) rounded-l-none"
+                      ? "bg-(--shell-sidebar-bg-active) font-semibold text-(--shell-sidebar-accent) border-l-[3px] border-(--shell-sidebar-accent) rounded-l-none"
                       : "text-(--shell-sidebar-text-muted) hover:bg-(--shell-sidebar-bg-hover) hover:text-(--shell-sidebar-text) border-l-[3px] border-transparent",
                   )}
                 >
