@@ -7,6 +7,8 @@ import { CalendarIcon, DownloadIcon, PlusCircleIcon, SearchIcon } from "lucide-r
 import type { ProjectStatus } from "@infraos/shared-types";
 
 import { KpiCard } from "@/components/common/kpi-card";
+import { ChartCard } from "@/components/charts/chart-card";
+import { BarChart } from "@/components/charts/lazy";
 import { PageHeader } from "@/components/common/page-header";
 import { Section } from "@/components/common/section";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -350,8 +352,27 @@ function DashboardView({
     { id: "ACTIVE", label: "Active" },
   ] as const;
 
+  const statusChartRows = [
+    { status: "Draft", count: data.counts.byStatus.DRAFT ?? 0 },
+    { status: "Approved", count: data.counts.byStatus.APPROVED ?? 0 },
+    { status: "Active", count: data.counts.active },
+    { status: "On hold", count: data.counts.onHold },
+    { status: "Delayed", count: data.counts.delayed },
+    { status: "Completed", count: data.counts.byStatus.COMPLETED ?? 0 },
+  ];
+
+  const agencyCounts = Array.from(
+    projectRows.reduce((map, row) => {
+      const key = row.agency || "Unassigned";
+      map.set(key, (map.get(key) ?? 0) + 1);
+      return map;
+    }, new Map<string, number>()),
+  )
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 pb-12 sm:px-6">
+    <div className="mx-auto w-full max-w-[1600px] min-w-0 space-y-6 pb-12">
       <PageHeader
         eyebrow={scopeText}
         title={copy.title}
@@ -368,7 +389,7 @@ function DashboardView({
             </button>
             <Link
               href="/roadsync/work-requests/new"
-              className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground"
+              className="type-label inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90"
             >
               <PlusCircleIcon className="size-4" aria-hidden="true" />
               <span>Initiate Work Request</span>
@@ -377,16 +398,23 @@ function DashboardView({
         }
       />
 
-      <section aria-label="Executive metrics" className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-        <KpiCard label={copy.total} value={data.counts.total} helperText={scopeText} />
-        <KpiCard label={copy.active} value={data.counts.active} />
-        <KpiCard label={copy.onHold} value={data.counts.onHold} />
-        <KpiCard label={copy.delayed} value={data.counts.delayed} />
+      {/* Primary 4-column Executive Signal Strip (zero horizontal overflow) */}
+      <section
+        aria-label="Executive metrics"
+        data-slot="overview-signal-strip"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <KpiCard
+          label={copy.total}
+          value={data.counts.total}
+          helperText={`${data.counts.active} active · ${data.counts.delayed} delayed · ${data.counts.onHold} on hold`}
+        />
         <KpiCard
           label={copy.reviews}
           value={reviewsPending}
           unavailable={reviewsPending === undefined}
           unavailableReason="Review counts unavailable"
+          helperText="Submitted & awaiting approval"
         />
         <KpiCard
           label="Conflicts to acknowledge"
@@ -396,17 +424,112 @@ function DashboardView({
           helperText={criticalConflicts !== undefined ? `${criticalConflicts} critical / high` : undefined}
         />
         <KpiCard
-          label={copy.completedByStatus}
-          value={phys.completedByStatus}
-          helperText={`${copy.provisional} · ${copy.reportedOpen}: ${phys.reportedAt100StillNotCompleted}`}
-        />
-        <KpiCard
           label={`${copy.finance} (${copy.provisional})`}
           value={fin ? formatLkrMinor(fin.storedPaidAmountMinor, locale) : undefined}
           unavailable={!fin}
           unavailableReason={copy.financeMeaning}
-          helperText={fin ? `${fin.storedPaidCount} paid rows` : undefined}
+          helperText={fin ? `${fin.storedPaidCount} paid rows · ${phys.completedByStatus} completed` : undefined}
         />
+      </section>
+
+      {/* Portfolio Analytics & Operational Pulse (100% real DB records) */}
+      <section
+        aria-label="Portfolio analytics"
+        data-slot="overview-analytics-row"
+        className="grid grid-cols-1 gap-5 xl:grid-cols-12"
+      >
+        <div className="min-w-0 xl:col-span-7">
+          <ChartCard
+            title="Portfolio Status Distribution"
+            description="Live project counts across lifecycle stages in your authorized scope"
+          >
+            <BarChart
+              data={statusChartRows}
+              xKey="status"
+              xLabel="Lifecycle stage"
+              series={[{ key: "count", label: "Projects", color: "var(--chart-1)" }]}
+              orientation="rows"
+              ariaLabel="Project counts by lifecycle stage"
+              height={230}
+              showLegend={false}
+            />
+          </ChartCard>
+        </div>
+
+        <div className="min-w-0 rounded-lg border border-border bg-surface p-5 flex flex-col justify-between gap-4 xl:col-span-5">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+              <div>
+                <h2 className="text-sm font-semibold text-text">Operational &amp; Delivery Pulse</h2>
+                <p className="text-xs text-text-secondary">Live counts from stored portfolio records</p>
+              </div>
+              <Link href="/reports" className="text-xs font-semibold text-link hover:underline">
+                Full reports →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <Link
+                href="/projects/reviews"
+                className="rounded-md border border-border bg-surface-muted/50 p-3 hover:border-primary/50 transition-colors"
+              >
+                <span className="text-text-secondary block">Pending Reviews</span>
+                <span className="mt-1 block text-lg font-bold tabular-nums text-text">
+                  {reviewsPending ?? "—"}
+                </span>
+              </Link>
+              <Link
+                href="/roadsync/conflicts"
+                className="rounded-md border border-border bg-surface-muted/50 p-3 hover:border-primary/50 transition-colors"
+              >
+                <span className="text-text-secondary block">RoadSync Conflicts</span>
+                <span className="mt-1 block text-lg font-bold tabular-nums text-text">
+                  {conflictsNeedingAck ?? "—"}
+                </span>
+              </Link>
+              <Link
+                href="/projects?status=DELAYED"
+                className="rounded-md border border-border bg-surface-muted/50 p-3 hover:border-primary/50 transition-colors"
+              >
+                <span className="text-text-secondary block">Delayed / On Hold</span>
+                <span className="mt-1 block text-lg font-bold tabular-nums text-text">
+                  {data.counts.delayed + data.counts.onHold}
+                </span>
+              </Link>
+              <Link
+                href="/projects?status=COMPLETED"
+                className="rounded-md border border-border bg-surface-muted/50 p-3 hover:border-primary/50 transition-colors"
+              >
+                <span className="text-text-secondary block">{copy.completedByStatus}</span>
+                <span className="mt-1 block text-lg font-bold tabular-nums text-text">
+                  {phys.completedByStatus}
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          {agencyCounts.length > 0 ? (
+            <div className="border-t border-border pt-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
+                <span>Active Agencies (Visible Page)</span>
+                <Link href="/inframap" className="text-link hover:underline">
+                  Open InfraMap →
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {agencyCounts.map(([agencyName, count]) => (
+                  <span
+                    key={agencyName}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs text-text"
+                  >
+                    <span className="truncate max-w-[160px]">{agencyName}</span>
+                    <span className="font-mono font-bold text-primary">{count}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
       </section>
 
       <Section

@@ -472,7 +472,7 @@ export function AdminUsersPageClient() {
                             </div>
                           </td>
                           <td className="py-3 px-3">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-primary-container text-primary-fixed font-mono text-xs font-semibold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded border border-border bg-surface-muted text-text font-mono text-xs font-semibold">
                               {u.roleKey}
                             </span>
                           </td>

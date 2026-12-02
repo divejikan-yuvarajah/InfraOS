@@ -725,7 +725,7 @@ export function GlobalCommandPalette({
                   }}
                   className={
                     active
-                      ? "px-2.5 py-1 rounded text-label-sm font-label-sm uppercase bg-primary-container text-white flex items-center gap-1.5 shadow-2xs"
+                      ? "px-2.5 py-1 rounded text-label-sm font-label-sm uppercase bg-primary text-primary-foreground flex items-center gap-1.5 shadow-2xs"
                       : "px-2.5 py-1 rounded text-label-sm font-label-sm uppercase text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors flex items-center gap-1.5"
                   }
                 >

@@ -17,6 +17,7 @@ import { seedDemoProjects } from "./seed-projects.js";
 import { seedDemoSupportingRecords } from "./seed-supporting-records.js";
 import { seedDemoRiskProjects } from "./seed-risk-demo.js";
 import { seedPhase11Demo } from "./seed-phase11-demo.js";
+import { seedDemoOperationalCoverage } from "./seed-operational-coverage.js";
 import { seedDemoFixtureUsers } from "./seed-users.js";
 import { seedDemoWorkRequests } from "./seed-work-requests.js";
 
@@ -82,6 +83,7 @@ export async function seedDemoData(
   const inframap = await seedDemoInframapContext(context);
   await seedDemoRiskProjects();
   await seedPhase11Demo();
+  await seedDemoOperationalCoverage(context);
 
   return {
     roles: core.roles,
