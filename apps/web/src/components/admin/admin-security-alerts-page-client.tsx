@@ -6,6 +6,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { TrustOperationsNav } from "@/components/admin/governance-studio-nav";
 import { KpiCard } from "@/components/common/kpi-card";
 import { Section } from "@/components/common/section";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -154,7 +155,16 @@ export function AdminSecurityAlertsPageClient() {
         </nav>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 pb-12">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 pb-12">
+        <TrustOperationsNav active="security-alerts" />
+        <div
+          role="note"
+          data-slot="security-signal-disclosure"
+          className="rounded-lg border border-border bg-surface-muted/60 px-4 py-2.5 text-xs text-text-secondary"
+        >
+          <strong className="font-semibold text-text">Recorded Signals vs. Confirmed Incidents:</strong>{" "}
+          This triage register displays actual recorded failed sign-ins, sensitive audit actions, and exports returned by the backend. Recorded events are operational signals requiring review — not automatically confirmed security incidents.
+        </div>
         {statusMessage ? (
           <div
             role="status"

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { KpiCard } from "@/components/common/kpi-card";
+import { TrustOperationsNav } from "@/components/admin/governance-studio-nav";
 import { StatusBadge } from "@/components/common/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { apiClient } from "@/lib/api/client";
@@ -106,7 +106,8 @@ export function AdminSystemPageClient() {
         </>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 p-4 sm:p-6">
+        <TrustOperationsNav active="system" />
         {saveMessage && (
           <div
             role="status"
@@ -126,37 +127,83 @@ export function AdminSystemPageClient() {
           </div>
         )}
 
-        <div role="group" aria-label="System health" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <KpiCard
-            label="API health endpoint"
-            value={healthQ.isPending ? undefined : <StatusBadge variant={healthQ.isError ? "danger" : "success"} label={healthQ.isError ? "Not responding" : "Responding"} />}
-            helperText="/api/v1/health"
-            loading={healthQ.isPending}
-          />
-          <KpiCard label="Clash buffer radius (draft)" value={`${horizontalToleranceM} m`} helperText="Draft value, not saved" />
-          <KpiCard label="Clash depth (draft)" value={`${verticalDepthM} m`} helperText="Draft value, not saved" />
-        </div>
+        {/* Service Health Grid: genuine responsiveness vs uninstrumented dependencies */}
+        <section
+          aria-label="Service Health Grid"
+          data-slot="service-health-grid"
+          className="grid grid-cols-1 gap-3 md:grid-cols-3"
+        >
+          <div className="rounded-lg border border-border bg-surface p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                API Responsiveness
+              </span>
+              {healthQ.isPending ? (
+                <StatusBadge variant="neutral" label="Checking…" />
+              ) : (
+                <StatusBadge
+                  variant={healthQ.isError ? "danger" : "success"}
+                  label={healthQ.isError ? "Not responding" : "Responding"}
+                />
+              )}
+            </div>
+            <p className="font-mono text-xs text-text-secondary">GET /api/v1/health</p>
+            <p className="text-xs text-text-muted">
+              {healthQ.dataUpdatedAt
+                ? `Last checked ${new Date(healthQ.dataUpdatedAt).toLocaleTimeString()}`
+                : "Awaiting probe result"}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-border bg-surface p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                Database &amp; Queue Readiness
+              </span>
+              <StatusBadge variant="neutral" label="Not instrumented" />
+            </div>
+            <p className="text-xs text-text-secondary">
+              No dedicated dependency readiness endpoint is exposed to the browser.
+            </p>
+            <p className="text-xs text-text-muted">
+              Uptime percentages and latency histories are intentionally omitted.
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-border bg-surface p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                Local Draft Calibration
+              </span>
+              <StatusBadge variant="warning" label="Browser session only" />
+            </div>
+            <p className="font-mono text-sm font-semibold text-text">
+              Buffer {horizontalToleranceM} m · Depth {verticalDepthM} m
+            </p>
+            <p className="text-xs text-text-muted">Draft reference values — not saved to server.</p>
+          </div>
+        </section>
 
         {/* section */}
         <form onSubmit={handleCommitConfig} className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* section */}
           <div className="xl:col-span-7 flex flex-col gap-6">
-            {/* Panel 1: Sovereign Security & Session Policy */}
-            <div className="bg-surface-container-lowest rounded-lg border border-outline-variant/40 shadow-2xs overflow-hidden">
-              <div className="px-5 py-3.5 bg-primary-container text-surface-container-lowest flex items-center justify-between">
+            {/* Panel 1: Local Reference Draft Parameters */}
+            <div className="bg-surface rounded-lg border border-border shadow-2xs overflow-hidden">
+              <div className="px-5 py-3.5 bg-surface-muted border-b border-border flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <ShieldIcon className="size-5 text-secondary-fixed" aria-hidden="true" />
+                  <ShieldIcon className="size-5 text-primary shrink-0" aria-hidden="true" />
                   <div>
-                    <h3 className="font-title-md text-title-md text-white leading-tight">
-                      Platform governance parameters
+                    <h3 className="text-sm font-semibold text-text leading-tight">
+                      Platform Governance Reference Draft
                     </h3>
-                    <p className="text-xs text-on-primary-container">
-                      Authentication lifecycle, Separation of Duties (SoD) locks, and cryptographic session rules
+                    <p className="text-xs text-text-secondary">
+                      Browser-session planning parameters for export only — not enforced or persisted by the server
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-secondary/20 border border-secondary/40 text-secondary-fixed text-xs font-mono">
-                  Policy Enforced
+                <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-status-warning-bg border border-status-warning-border text-status-warning-fg text-xs font-mono font-semibold">
+                  Local Draft Only
                 </span>
               </div>
 
@@ -213,7 +260,7 @@ export function AdminSystemPageClient() {
                           hardwareAttestationEnabled ? "bg-status-success-fg" : "bg-outline"
                         }`}
                       />
-                      {hardwareAttestationEnabled ? "ENABLED (FIDO2)" : "OPTIONAL"}
+                      {hardwareAttestationEnabled ? "DRAFT: REQUIRE" : "DRAFT: OPTIONAL"}
                     </button>
                   </div>
                 </div>
@@ -263,7 +310,7 @@ export function AdminSystemPageClient() {
                           dualCustodyRequired ? "bg-status-success-fg" : "bg-outline"
                         }`}
                       />
-                      {dualCustodyRequired ? "STRICT (2-KEY)" : "SINGLE-KEY"}
+                      {dualCustodyRequired ? "DRAFT: 2-KEY" : "DRAFT: 1-KEY"}
                     </button>
                   </div>
                 </div>

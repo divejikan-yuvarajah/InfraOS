@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { GovernanceStudioNav } from "@/components/admin/governance-studio-nav";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
 import {
   approveAdminRegistration,
@@ -216,7 +217,8 @@ export function AdminRegistrationsPageClient() {
         </>
       }
     >
-      <div className="mx-auto max-w-7xl space-y-6 pb-12">
+      <div className="mx-auto max-w-7xl space-y-5 pb-12">
+        <GovernanceStudioNav active="registrations" />
         {/* Feedback Banner */}
         {feedback ? (
           <div

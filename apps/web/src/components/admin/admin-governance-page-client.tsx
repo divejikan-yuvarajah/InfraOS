@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { GovernanceStudioNav } from "@/components/admin/governance-studio-nav";
 import { KpiCard } from "@/components/common/kpi-card";
 import { Section } from "@/components/common/section";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -124,7 +125,8 @@ export function AdminGovernancePageClient() {
         </>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 pb-12">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 pb-12">
+        <GovernanceStudioNav active="governance" />
         <div role="group" aria-label="Governance summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <KpiCard
             label="Staff accounts"

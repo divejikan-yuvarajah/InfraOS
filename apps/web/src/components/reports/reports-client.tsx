@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { IntelligenceInboxNav } from "@/components/common/intelligence-inbox-nav";
 import {
   ChainageBar,
   ChartFrame,
@@ -132,7 +133,26 @@ export function ReportsClient() {
 
   return (
     <StaffWorkspaceShell title={copy.title} hidePageHeader>
-      <div className="space-y-6 p-4 sm:p-6 max-w-[1600px] mx-auto">
+      <div className="space-y-5 p-4 sm:p-6 max-w-[1600px] mx-auto">
+        <div className="print:hidden">
+          <IntelligenceInboxNav active="reports" />
+        </div>
+        <div
+          role="note"
+          data-slot="report-freshness-bar"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-muted/60 px-4 py-2 text-xs text-text-secondary print:hidden"
+        >
+          <span>
+            <strong className="font-semibold text-text">Scope &amp; Coverage:</strong>{" "}
+            Metrics reflect records authorized for your current role and active filters
+            {status || from || to ? " (filtered subset — not a full national total)" : ""}.
+          </span>
+          <span className="font-mono text-[11px] text-text-muted">
+            {overviewQ.dataUpdatedAt
+              ? `Refreshed ${new Date(overviewQ.dataUpdatedAt).toLocaleTimeString()}`
+              : "Loading telemetry…"}
+          </span>
+        </div>
         <CommandHeader
           variant="navy"
           eyebrow="EXECUTIVE REPORTS & KPIs"

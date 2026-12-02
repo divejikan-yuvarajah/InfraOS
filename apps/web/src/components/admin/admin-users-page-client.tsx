@@ -6,6 +6,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { GovernanceStudioNav } from "@/components/admin/governance-studio-nav";
 import { KpiCard } from "@/components/common/kpi-card";
 import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { ApiError } from "@/lib/api/client";
@@ -75,9 +76,7 @@ export function AdminUsersPageClient() {
   const [editLast, setEditLast] = useState("");
   const [targetRoleKey, setTargetRoleKey] = useState("AGENCY_OFFICER");
   const [targetAgencyCode, setTargetAgencyCode] = useState("RDA");
-  const [gazetteNote, setGazetteNote] = useState(
-    "GAZ-2026-0891 // Statutory Corridor Reassignment",
-  );
+  const [gazetteNote, setGazetteNote] = useState("");
   const [confirmMode, setConfirmMode] = useState<"disable" | "enable" | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [showProvisionDrawer, setShowProvisionDrawer] = useState(false);
@@ -290,7 +289,8 @@ export function AdminUsersPageClient() {
         </>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 p-4 sm:p-6">
+        <GovernanceStudioNav active="users" />
         {locale !== "en" ? <p className="text-xs text-text-secondary">{copy.nativeReview}</p> : null}
 
         <p role="note" className="rounded border bg-status-warning-bg p-3 text-sm text-status-warning-fg">
@@ -440,12 +440,12 @@ export function AdminUsersPageClient() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
-                      <th className="py-3 px-4">Staff Identity &amp; Email</th>
-                      <th className="py-3 px-3">Role Authority</th>
-                      <th className="py-3 px-3">Agency Scope</th>
-                      <th className="py-3 px-3">Status</th>
-                      <th className="py-3 px-4 text-right">Action</th>
+                    <tr className="border-b border-border bg-surface-muted text-text-secondary text-xs font-semibold">
+                      <th className="py-2.5 px-3">Staff Identity &amp; Email</th>
+                      <th className="py-2.5 px-2.5">Role</th>
+                      <th className="py-2.5 px-2.5">Agency Scope</th>
+                      <th className="py-2.5 px-2.5">Status</th>
+                      <th className="py-2.5 px-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/25 font-body-sm text-body-sm">
@@ -562,46 +562,50 @@ export function AdminUsersPageClient() {
             }
           >
             {activeSelected ? (
-              <div className="bg-surface-container-lowest rounded-lg border-2 border-primary-container shadow-lg overflow-hidden w-full max-w-lg xl:max-w-none my-auto xl:my-0">
+              <div
+                data-slot="staff-evidence-lens"
+                className="bg-surface rounded-lg border border-border shadow-sm overflow-hidden w-full max-w-lg xl:max-w-none my-auto xl:my-0"
+              >
                 {/* Studio Header */}
-                <div className="bg-primary-container text-surface-container-lowest p-space-md flex items-center justify-between">
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                    </div>
-                    <h2 className="font-title-lg text-title-lg text-surface-container-lowest mt-1">
-                      Institutional Role &amp; Agency Reassignment
+                <div className="bg-surface-muted border-b border-border p-4 flex items-center justify-between gap-3">
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                      Staff Access Evidence Lens
+                    </span>
+                    <h2 className="text-base font-semibold text-text mt-0.5 truncate">
+                      Role &amp; Agency Assignment
                     </h2>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     {selected && (
                       <button
                         type="button"
                         onClick={() => setSelected(null)}
-                        className="xl:hidden rounded bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text hover:bg-surface-hover"
+                        className="xl:hidden rounded border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text hover:bg-surface-hover"
                       >
                         Close
                       </button>
                     )}
-                    <ShieldCheckIcon className="size-6 text-secondary-fixed" aria-hidden="true" />
+                    <ShieldCheckIcon className="size-5 text-primary" aria-hidden="true" />
                   </div>
                 </div>
 
                 {/* Selected Staff Summary Card */}
-                <div className="p-space-md bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center font-label-lg text-label-lg">
+                <div className="p-4 bg-surface-muted/40 border-b border-border flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-primary/15 text-primary border border-primary/25 flex items-center justify-center text-sm font-bold">
                       {`${activeSelected.firstName[0] ?? "S"}${activeSelected.lastName[0] ?? "P"}`}
                     </div>
-                    <div className="flex flex-col">
-                      <span className="font-title-md text-title-md text-on-surface">
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-text truncate">
                         {activeSelected.displayName}
                       </span>
-                      <span className="font-mono text-xs text-on-surface-variant">
+                      <span className="font-mono text-xs text-text-secondary truncate">
                         {activeSelected.email} · Rev #{activeSelected.revision}
                       </span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border font-label-sm text-xs">
+                  <span className="shrink-0 px-2 py-0.5 rounded bg-status-success-bg text-status-success-fg border border-status-success-border font-mono text-xs font-semibold">
                     {activeSelected.status}
                   </span>
                 </div>

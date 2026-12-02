@@ -159,32 +159,43 @@ export function PortalReportWizard({ locale = "en" }: { locale?: AuthLocale }) {
           <p className="mt-1 text-sm text-slate-600">{copy.reportSubtitle}</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5" role="list" aria-label="Report submission steps">
-          {[copy.stepCategory, copy.stepLocation, copy.stepPhotos, copy.stepContact, copy.stepReview].map((label, idx) => {
-            const isCurrent = step === idx + 1;
-            const isPassed = step > idx + 1;
+        <ol
+          className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5"
+          aria-label="Report submission steps"
+          data-slot="wizard-step-progress"
+        >
+          {[
+            { num: 1, short: "Problem" },
+            { num: 2, short: "Location" },
+            { num: 3, short: "Photos" },
+            { num: 4, short: "Contact" },
+            { num: 5, short: "Check Answers" },
+          ].map(({ num, short }) => {
+            const isCurrent = step === num;
+            const isPassed = step > num;
             return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setStep(idx + 1)}
-                aria-current={isCurrent ? "step" : undefined}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left font-semibold transition-colors ${
-                  isCurrent
-                    ? "border-[#c43d00] bg-[#c43d00] text-white shadow-2xs"
-                    : isPassed
-                      ? "border-[#bbf7d0] bg-[#f0fdf4] text-[#166b30]"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                <span className="font-mono text-[11px] font-bold">
-                  {isPassed ? "✓" : `0${idx + 1}`}
-                </span>
-                <span className="truncate">{label}</span>
-              </button>
+              <li key={num}>
+                <button
+                  type="button"
+                  onClick={() => setStep(num)}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={`flex min-h-11 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left font-semibold transition-colors ${
+                    isCurrent
+                      ? "border-[#b63d00] bg-[#b63d00] text-white shadow-2xs"
+                      : isPassed
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="font-mono text-[11px] font-bold">
+                    {isPassed ? "✓" : `0${num}`}
+                  </span>
+                  <span>{short}</span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
         <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
           {/* Honeypot */}
@@ -291,16 +302,70 @@ export function PortalReportWizard({ locale = "en" }: { locale?: AuthLocale }) {
           ) : null}
 
           {step === 5 ? (
-            <div className="space-y-2 text-sm text-slate-700">
-              <p><strong>Category:</strong> {category} ({priority})</p>
-              <p><strong>Title:</strong> {title || "—"}</p>
-              <p><strong>Location:</strong> {district}, {province} {addressLine ? `(${addressLine})` : ""} [{lat}, {lng}]</p>
-              <p><strong>Photos:</strong> {photos.length}</p>
-              <p><strong>Description:</strong> {description}</p>
+            <div className="space-y-4" data-slot="check-your-answers">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Check your answers before submitting</h2>
+                <p className="text-xs text-slate-600">
+                  Review each section below. Use &ldquo;Change&rdquo; to edit any answer before sending your report.
+                </p>
+              </div>
+              <dl className="divide-y divide-slate-200 rounded-lg border border-slate-200 text-sm">
+                <div className="flex flex-wrap items-start justify-between gap-2 p-3">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Problem &amp; Priority</dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {category} ({priority}) {title ? `— ${title}` : ""}
+                    </dd>
+                    <dd className="mt-1 text-xs text-slate-600">{description || "Not provided (min 10 chars required)"}</dd>
+                  </div>
+                  <button type="button" onClick={() => setStep(1)} className="text-xs font-semibold text-[#b63d00] underline">
+                    Change
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-start justify-between gap-2 p-3">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Location</dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {district}, {province} {addressLine ? `(${addressLine})` : ""}
+                    </dd>
+                    <dd className="font-mono text-xs text-slate-500">{lat}, {lng}</dd>
+                  </div>
+                  <button type="button" onClick={() => setStep(2)} className="text-xs font-semibold text-[#b63d00] underline">
+                    Change
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-start justify-between gap-2 p-3">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Evidence Photos</dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">{photos.length} attached</dd>
+                  </div>
+                  <button type="button" onClick={() => setStep(3)} className="text-xs font-semibold text-[#b63d00] underline">
+                    Change
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-start justify-between gap-2 p-3">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Optional Contact (Private)</dt>
+                    <dd className="mt-0.5 font-medium text-slate-900">
+                      {contactName || contactPhone || contactEmail ? "Provided (private to assigned staff)" : "Anonymous submission"}
+                    </dd>
+                  </div>
+                  <button type="button" onClick={() => setStep(4)} className="text-xs font-semibold text-[#b63d00] underline">
+                    Change
+                  </button>
+                </div>
+              </dl>
+              <p className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                Submitting creates a demonstration record and returns a one-time tracking secret. It does not guarantee an official government repair or response timeline.
+              </p>
             </div>
           ) : null}
 
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          {error ? (
+            <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-900">
+              {error}
+            </div>
+          ) : null}
 
           <div className="flex justify-between pt-2">
             <button

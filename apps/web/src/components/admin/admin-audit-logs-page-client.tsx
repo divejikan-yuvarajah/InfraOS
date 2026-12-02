@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { TrustOperationsNav } from "@/components/admin/governance-studio-nav";
 import { KpiCard } from "@/components/common/kpi-card";
 import { Section } from "@/components/common/section";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -45,6 +46,21 @@ const CATEGORY_LABELS: Record<AuditCategory, string> = {
 
 const control =
   "h-10 rounded-md border border-border bg-surface px-3 text-sm text-text placeholder:text-text-muted";
+
+const SENSITIVE_KEY_RE = /(password|passwd|secret|token|authorization|cookie|apikey|api_key|privatekey|credential)/i;
+
+function redactSensitiveFields(value: unknown, depth = 0): unknown {
+  if (depth > 6 || value === null || value === undefined) return value;
+  if (Array.isArray(value)) return value.map((item) => redactSensitiveFields(item, depth + 1));
+  if (typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = SENSITIVE_KEY_RE.test(k) ? "[REDACTED]" : redactSensitiveFields(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
 
 function outcomeVariant(outcome: string): "success" | "danger" | "warning" {
   if (outcome === "SUCCESS") return "success";
@@ -106,16 +122,20 @@ export function AdminAuditLogsPageClient() {
         action: item.action,
         targetEntity: `${item.entityType}${item.entityId ? ` · ${item.entityId}` : ""}`,
         outcome: item.outcome,
-        beforeJson: item.oldValue ?? {
-          entityType: item.entityType,
-          entityId: item.entityId,
-          requestId: item.requestId,
-        },
-        afterJson: item.newValue ?? {
-          action: item.action,
-          outcome: item.outcome,
-          metadata: item.metadata,
-        },
+        beforeJson: redactSensitiveFields(
+          item.oldValue ?? {
+            entityType: item.entityType,
+            entityId: item.entityId,
+            requestId: item.requestId,
+          },
+        ) as Record<string, unknown>,
+        afterJson: redactSensitiveFields(
+          item.newValue ?? {
+            action: item.action,
+            outcome: item.outcome,
+            metadata: item.metadata,
+          },
+        ) as Record<string, unknown>,
       })),
     [auditQ.data],
   );
@@ -178,7 +198,16 @@ export function AdminAuditLogsPageClient() {
         </button>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 pb-12">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 pb-12">
+        <TrustOperationsNav active="audit-logs" />
+        <div
+          role="note"
+          data-slot="audit-immutability-notice"
+          className="rounded-lg border border-border bg-surface-muted/60 px-4 py-2.5 text-xs text-text-secondary"
+        >
+          <strong className="font-semibold text-text">Immutable Audit Chronicle:</strong>{" "}
+          Audit entries are append-only server records and cannot be edited or deleted. Sensitive credential and token keys are automatically redacted in the Event Evidence Inspector and JSON exports.
+        </div>
         <div role="group" aria-label="Audit summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <KpiCard
             label="Loaded audit entries"
