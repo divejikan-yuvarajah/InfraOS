@@ -10,5 +10,5 @@ import { RoleDashboard } from "../role-dashboard";
 export function AgencyDashboard({ locale }: { locale: AuthLocale }) {
   const agencyId = useSessionAgencyId();
   const state = useAgencyDashboard(locale, agencyId);
-  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} />;
+  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} variant="agency" />;
 }

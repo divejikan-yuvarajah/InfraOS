@@ -8,5 +8,5 @@ import { RoleDashboard } from "../role-dashboard";
 /** Super administrator dashboard on real data. */
 export function SuperDashboard({ locale }: { locale: AuthLocale }) {
   const state = useSuperDashboard(locale);
-  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} />;
+  return <RoleDashboard state={state} copy={getDashboardCopy(locale)} locale={locale} variant="super" />;
 }

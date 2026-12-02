@@ -28,8 +28,16 @@ describe.each(ROLE_KEYS)("RoleDashboard %s", (role) => {
     for (const key of ROLE_FIXTURE_KEYS) expect(render(role, key).length).toBeGreaterThan(0);
   });
 
-  it("normal: layout sections and at most four KPI cards", () => {
+  it("normal: layout sections, distinct role edition, and at most four KPI cards", () => {
     const html = render(role, "normal");
+    const expectedEdition: Record<(typeof ROLE_KEYS)[number], string> = {
+      SUPER_ADMIN: "governance-console",
+      GOV_ADMIN: "national-portfolio-atlas",
+      AGENCY_OFFICER: "coordination-desk",
+      CONTRACTOR: "execution-board",
+      INSPECTOR: "field-brief",
+    };
+    expect(html).toContain(`data-dashboard-edition="${expectedEdition[role]}"`);
     expect(html).toContain(copy.attention);
     expect((html.match(/data-slot="kpi-card"/g) ?? []).length).toBeLessThanOrEqual(4);
     expect(html).toContain(copy.storedRecords);

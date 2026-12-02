@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFRAOS V2 — Phase 03 Six-Dashboard Finalists Contact Sheet (Synthetic Data)</title>
+  <style>
+    :root {
+      --bg-canvas: #F7F8FA;
+      --bg-sidebar: #FAFBFD;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #F8FAFC;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #64748B;
+      --accent-primary: #1D4ED8;
+      --accent-primary-soft: #EFF6FF;
+      --accent-teal: #0D9488;
+      --status-danger-bg: #FEF2F2;
+      --status-danger-fg: #B91C1C;
+      --status-warning-bg: #FFFBEB;
+      --status-warning-fg: #B45309;
+      --status-info-bg: #EFF6FF;
+      --status-info-fg: #1D4ED8;
+      --status-success-bg: #ECFDF5;
+      --status-success-fg: #047857;
+      --status-neutral-bg: #F1F5F9;
+      --status-neutral-fg: #334155;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0B1120;
+      --bg-sidebar: #0F172A;
+      --bg-elevated: #111827;
+      --bg-subtle: #1E293B;
+      --bg-hover: #1E293B;
+      --border-subtle: #1E293B;
+      --border-strong: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-tertiary: #94A3B8;
+      --accent-primary: #60A5FA;
+      --accent-primary-soft: rgba(59, 130, 246, 0.14);
+      --accent-teal: #2DD4BF;
+      --status-danger-bg: rgba(239, 68, 68, 0.16);
+      --status-danger-fg: #FCA5A5;
+      --status-warning-bg: rgba(245, 158, 11, 0.16);
+      --status-warning-fg: #FCD34D;
+      --status-info-bg: rgba(59, 130, 246, 0.16);
+      --status-info-fg: #93C5FD;
+      --status-success-bg: rgba(16, 185, 129, 0.16);
+      --status-success-fg: #6EE7B7;
+      --status-neutral-bg: #1E293B;
+      --status-neutral-fg: #CBD5E1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-size: 11px; }
+
+    /* Top Review Toolbar */
+    .toolbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--accent-primary); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 12px;
+    }
+    .toolbar h1 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .toolbar .sub { font-size: 11px; color: var(--text-tertiary); }
+    .synthetic-pill {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+      background: var(--status-warning-bg); color: var(--status-warning-fg);
+      border: 1px solid var(--border-subtle);
+    }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: var(--bg-elevated); color: var(--text-secondary);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn.active {
+      background: var(--accent-primary-soft); color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    /* Contact Sheet Grid */
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .single-view { max-width: 1200px; margin: 0 auto; }
+    .mobile-view { max-width: 390px; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 18px; padding: 14px; background: var(--bg-canvas); }
+
+    @media (max-width: 1100px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Individual Role Frame */
+    .role-frame {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .role-frame-meta {
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .role-frame-meta .title-group { display: flex; align-items: center; gap: 8px; }
+    .role-tag {
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--accent-primary); background: var(--accent-primary-soft);
+      padding: 2px 7px; border-radius: 4px;
+    }
+    .codename { font-size: 13px; font-weight: 600; }
+    .score-pill {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--status-success-bg); color: var(--status-success-fg);
+    }
+    .role-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Shared Civic Atlas Primitives */
+    .context-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .eyebrow { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); }
+    .ctx-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .freshness { font-size: 11px; color: var(--text-tertiary); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-teal); display: inline-block; }
+
+    .signal-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .mobile-view .signal-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .signal-cell {
+      padding: 10px 12px;
+      border-right: 1px solid var(--border-subtle);
+    }
+    .signal-cell:last-child { border-right: none; }
+    .signal-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .signal-value { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .signal-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+    .val-danger { color: var(--status-danger-fg); }
+    .val-info { color: var(--accent-primary); }
+    .val-success { color: var(--status-success-fg); }
+
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+    .mobile-view .grid-12 { grid-template-columns: 1fr; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-12 { grid-column: span 12; }
+    .mobile-view .col-8, .mobile-view .col-7, .mobile-view .col-5, .mobile-view .col-4 { grid-column: span 1; }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-title { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+    .panel-link { font-size: 11px; color: var(--accent-primary); text-decoration: none; font-weight: 500; }
+    .panel-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Track Bars */
+    .track-row { display: flex; flex-direction: column; gap: 4px; }
+    .track-top { display: flex; justify-content: space-between; font-size: 11px; }
+    .track-bar { height: 6px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .track-fill { height: 100%; border-radius: 999px; background: var(--accent-primary); }
+    .fill-teal { background: var(--accent-teal); }
+    .fill-warn { background: #D97706; }
+    .fill-danger { background: #DC2626; }
+
+    /* Queue / List Rows */
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 0; border-bottom: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+    }
+    .row-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .row-item:first-child { padding-top: 0; }
+    .row-main { min-width: 0; }
+    .row-title { font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-meta { font-size: 10.5px; color: var(--text-tertiary); }
+    .row-touch { min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-hover); }
+
+    /* Badges */
+    .badge {
+      font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 999px;
+      white-space: nowrap; display: inline-flex; align-items: center;
+    }
+    .b-danger { background: var(--status-danger-bg); color: var(--status-danger-fg); }
+    .b-warning { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+    .b-info { background: var(--status-info-bg); color: var(--status-info-fg); }
+    .b-success { background: var(--status-success-bg); color: var(--status-success-fg); }
+    .b-neutral { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
+
+    /* Governance Table */
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th {
+      text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-tertiary);
+      padding: 7px 12px; border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+    }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Hero Commitment Strip (Contractor) */
+    .hero-strip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Spatial Jump Chips */
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .chip {
+      font-size: 10.5px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
+      background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-subtle);
+    }
+
+    .note-bar {
+      font-size: 10.5px; color: var(--text-secondary);
+      background: var(--bg-subtle); padding: 6px 10px; border-radius: 6px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="brand-mark">IN</div>
+      <div>
+        <h1>INFRAOS V2 — Phase 03 Six-Dashboard Finalists</h1>
+        <div class="sub">Civic Atlas Enterprise · Intelligence Edition · Design Approval Gate</div>
+      </div>
+      <span class="synthetic-pill">SYNTHETIC DEMO DATA ONLY</span>
+    </div>
+    <div class="controls">
+      <button class="btn active" onclick="setMode('contact', this)">Contact Sheet (All 6)</button>
+      <button class="btn" onclick="setMode('pm', this)">PM</button>
+      <button class="btn" onclick="setMode('super', this)">Super Admin</button>
+      <button class="btn" onclick="setMode('gov', this)">Gov Admin</button>
+      <button class="btn" onclick="setMode('agency', this)">Agency</button>
+      <button class="btn" onclick="setMode('contractor', this)">Contractor</button>
+      <button class="btn" onclick="setMode('inspector', this)">Inspector</button>
+      <button class="btn" id="viewportBtn" onclick="toggleViewport()">Mobile 390px</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="gridRoot" class="contact-grid">
+
+      <!-- 1. PROJECT MANAGER: DELIVERY TRACKS -->
+      <section class="role-frame" data-role="pm">
+        <div class="role-frame-meta">
+          <div class="title-group">
+            <span class="role-tag">Project Manager</span>
+            <span class="codename">Delivery Tracks (Pilot)</span>
+          </div>
+          <span class="score-pill tabular">Rubric 93 / 100</span>
+        </div>
+        <div class="role-body">
+          <div class="context-bar">
+            <div>
+              <div class="eyebrow">Scope: Assigned Delivery Portfolio</div>
+              <div class="ctx-title">Delivery Tracks</div>
+            </div>
+            <div class="freshness"><span class="dot"></span> As of 11:45 · Stored records</div>
+          </div>
+
+          <div class="signal-strip">
+            <div class="signal-cell"><div class="signal-label">Milestones ≤14d</div><div class="signal-value tabular val-info">6</div></div>
+            <div class="signal-cell"><div class="signal-label">Overdue</div><div class="signal-value tabular val-danger">2</div></div>
+            <div class="signal-cell"><div class="signal-label">Pending Reviews</div><div class="signal-value tabular">3</div></div>
+            <div class="signal-cell"><div class="signal-label">High Conflicts</div><div class="signal-value tabular val-danger">1</div></div>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-8">
+              <div class="panel-head"><span class="panel-title">Portfolio Delivery Tracks</span><span class="panel-link">14 projects →</span></div>
+              <div class="panel-body">
+                <div class="track-row"><div class="track-top"><span>In Progress</span><span class="tabular">7</span></div><div class="track-bar"><div class="track-fill" style="width:70%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Approved / Mobilizing</span><span class="tabular">3</span></div><div class="track-bar"><div class="track-fill fill-teal" style="width:30%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Delayed</span><span class="tabular">2</span></div><div class="track-bar"><div class="track-fill fill-danger" style="width:20%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Pending Review</span><span class="tabular">2</span></div><div class="track-bar"><div class="track-fill fill-warn" style="width:20%"></div></div></div>
+              </div>
+            </div>
+            <div class="panel col-4">
+              <div class="panel-head"><span class="panel-title">Decision Rail</span><span class="badge b-neutral tabular">8</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Culvert Concrete Pour</div><div class="row-meta">INF-204 · Due 28 Nov</div></div><span class="badge b-danger">Overdue</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Drainage Trench Overlap</div><div class="row-meta">RSC-089 · Ack pending</div></div><span class="badge b-danger">High</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Galle Rd Resurfacing</div><div class="row-meta">INF-211 · Review</div></div><span class="badge b-info">Review</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">Recent Project Register</span><span class="panel-link">View all →</span></div>
+            <table>
+              <thead><tr><th>Code</th><th>Project</th><th>Status</th><th>Updated</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">INF-204</td><td>Kandy Outer Ring Culvert Rehabilitation</td><td><span class="badge b-danger">Delayed</span></td><td class="tabular">Today</td></tr>
+                <tr><td class="mono">INF-211</td><td>Galle Road Drainage & Utility Corridor</td><td><span class="badge b-info">In Progress</span></td><td class="tabular">Yesterday</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SUPER ADMIN: GOVERNANCE CONSOLE -->
+      <section class="role-frame" data-role="super">
+        <div class="role-frame-meta">
+          <div class="title-group">
+            <span class="role-tag">Super Admin</span>
+            <span class="codename">Governance Console</span>
+          </div>
+          <span class="score-pill tabular">Rubric 92 / 100</span>
+        </div>
+        <div class="role-body">
+          <div class="context-bar">
+            <div>
+              <div class="eyebrow">Scope: Platform Governance</div>
+              <div class="ctx-title">Governance Console</div>
+            </div>
+            <div class="freshness"><span class="dot"></span> Stored records · Live probe</div>
+          </div>
+
+          <div class="signal-strip">
+            <div class="signal-cell"><div class="signal-label">Pending Regs</div><div class="signal-value tabular val-info">4</div></div>
+            <div class="signal-cell"><div class="signal-label">Agencies</div><div class="signal-value tabular">18</div></div>
+            <div class="signal-cell"><div class="signal-label">Staff Accounts</div><div class="signal-value tabular">142</div></div>
+            <div class="signal-cell"><div class="signal-label">System Health</div><div class="signal-value val-success" style="font-size:15px;padding-top:4px;">Healthy</div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">Primary Anchor · Pending Registration Approvals</span><span class="panel-link">Review queue →</span></div>
+            <table>
+              <thead><tr><th>Applicant</th><th>Organization</th><th>Type</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>N. Perera</td><td>Road Development Authority (Western)</td><td><span class="badge b-info">Registration</span></td><td class="panel-link">Review →</td></tr>
+                <tr><td>S. Kumara</td><td>National Water Supply & Drainage Board</td><td><span class="badge b-info">Registration</span></td><td class="panel-link">Review →</td></tr>
+                <tr><td>R. Farook</td><td>Ceylon Electricity Board (Central)</td><td><span class="badge b-info">Registration</span></td><td class="panel-link">Review →</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-7">
+              <div class="panel-head"><span class="panel-title">Platform & Security Posture</span><span class="panel-link">/admin/system →</span></div>
+              <div class="panel-body">
+                <div class="row-item"><span>API Health Probe (`/api/v1/health`)</span><span class="badge b-success">Healthy</span></div>
+                <div class="row-item"><span>Failed Sign-Ins (Last 7 Days)</span><span class="tabular" style="font-weight:700;">7</span></div>
+              </div>
+            </div>
+            <div class="panel col-5">
+              <div class="panel-head"><span class="panel-title">Evidence Lens (Sensitive)</span><span class="panel-link">Audit →</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Role Updated</div><div class="row-meta">User Account · 10:12</div></div></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Agency Approved</div><div class="row-meta">Registration · 09:40</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GOV ADMIN: NATIONAL PORTFOLIO ATLAS -->
+      <section class="role-frame" data-role="gov">
+        <div class="role-frame-meta">
+          <div class="title-group">
+            <span class="role-tag">Gov Admin</span>
+            <span class="codename">National Portfolio Atlas</span>
+          </div>
+          <span class="score-pill tabular">Rubric 91 / 100</span>
+        </div>
+        <div class="role-body">
+          <div class="context-bar">
+            <div>
+              <div class="eyebrow">Scope: National Infrastructure Portfolio</div>
+              <div class="ctx-title">National Portfolio Atlas</div>
+            </div>
+            <div class="freshness"><span class="badge b-neutral">Stored records</span></div>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-8">
+              <div class="panel-head"><span class="panel-title">National Status & Spatial Pulse</span><span class="panel-link">Open GIS Map →</span></div>
+              <div class="panel-body">
+                <div class="track-row"><div class="track-top"><span>In Progress (National)</span><span class="tabular">34</span></div><div class="track-bar"><div class="track-fill" style="width:76%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Approved / Scheduled</span><span class="tabular">16</span></div><div class="track-bar"><div class="track-fill fill-teal" style="width:36%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Delayed</span><span class="tabular">9</span></div><div class="track-bar"><div class="track-fill fill-danger" style="width:20%"></div></div></div>
+                <div class="chip-row">
+                  <span class="chip">GIS Map Explorer →</span>
+                  <span class="chip">Conflict Register →</span>
+                  <span class="chip">Finance Overview →</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel col-4">
+              <div class="panel-head"><span class="panel-title">Portfolio Signals</span></div>
+              <div class="panel-body">
+                <div class="row-item"><span>Pending Approvals</span><span class="tabular" style="font-weight:700;">5</span></div>
+                <div class="row-item"><span>Critical Conflicts</span><span class="tabular val-danger" style="font-weight:700;">3</span></div>
+                <div class="row-item"><span>Delayed Projects</span><span class="tabular" style="font-weight:700;">9</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Paid (Provisional)</div><div class="row-meta">Stored PAID records only</div></div><span class="tabular" style="font-weight:700;">LKR 1.42B</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-7">
+              <div class="panel-head"><span class="panel-title">Executive Attention Queue</span><span class="panel-link">Reviews →</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Southern Expressway Interchange Upgrade</div><div class="row-meta">INF-102 · Ministerial review</div></div><span class="badge b-info">Review</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">RDA / NWSDB Corridor Overlap</div><div class="row-meta">RSC-041 · Colombo District</div></div><span class="badge b-danger">Critical</span></div>
+              </div>
+            </div>
+            <div class="panel col-5">
+              <div class="panel-head"><span class="panel-title">Recent National Updates</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Colombo Port Access Flyover</div><div class="row-meta">In Progress · 2h ago</div></div></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Kelani Water Main Phase II</div><div class="row-meta">Approved · Yesterday</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. AGENCY OFFICER: COORDINATION DESK -->
+      <section class="role-frame" data-role="agency">
+        <div class="role-frame-meta">
+          <div class="title-group">
+            <span class="role-tag">Agency Officer</span>
+            <span class="codename">Coordination Desk</span>
+          </div>
+          <span class="score-pill tabular">Rubric 92 / 100</span>
+        </div>
+        <div class="role-body">
+          <div class="context-bar">
+            <div>
+              <div class="eyebrow">Scope: Agency-Scoped Operations (NWSDB)</div>
+              <div class="ctx-title">Coordination Desk</div>
+            </div>
+            <div class="freshness"><span class="dot"></span> Action-first triage</div>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-7">
+              <div class="panel-head"><span class="panel-title">Primary Anchor · Agency Triage Queue</span><span class="panel-link">Work requests →</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Water Main Excavation / RDA Overlay</div><div class="row-meta">RSC-092 · Ack due 04 Dec</div></div><span class="badge b-danger">Ack Needed</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">WR-2026-0148 · Borella Junction</div><div class="row-meta">Draft work request · Planned 10 Dec</div></div><span class="badge b-info">Draft</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Valve Chamber Pressure Test</div><div class="row-meta">INF-308 · Milestone overdue</div></div><span class="badge b-danger">Overdue</span></div>
+              </div>
+            </div>
+            <div class="panel col-5">
+              <div class="panel-head"><span class="panel-title">Work Request Pipeline</span></div>
+              <div class="panel-body">
+                <div class="track-row"><div class="track-top"><span>Submitted</span><span class="tabular">6</span></div><div class="track-bar"><div class="track-fill" style="width:75%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Draft</span><span class="tabular">3</span></div><div class="track-bar"><div class="track-fill fill-warn" style="width:38%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Approved</span><span class="tabular">8</span></div><div class="track-bar"><div class="track-fill fill-teal" style="width:100%"></div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal-strip">
+            <div class="signal-cell"><div class="signal-label">Awaiting Ack</div><div class="signal-value tabular val-danger">2</div></div>
+            <div class="signal-cell"><div class="signal-label">Needs Response</div><div class="signal-value tabular val-info">3</div></div>
+            <div class="signal-cell"><div class="signal-label">Work Requests</div><div class="signal-value tabular">17</div></div>
+            <div class="signal-cell"><div class="signal-label">Milestones ≤14d</div><div class="signal-value tabular">4</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONTRACTOR: EXECUTION BOARD -->
+      <section class="role-frame" data-role="contractor">
+        <div class="role-frame-meta">
+          <div class="title-group">
+            <span class="role-tag">Contractor</span>
+            <span class="codename">Execution Board</span>
+          </div>
+          <span class="score-pill tabular">Rubric 91 / 100</span>
+        </div>
+        <div class="role-body">
+          <div class="context-bar">
+            <div>
+              <div class="eyebrow">Scope: Assigned Work Only</div>
+              <div class="ctx-title">Execution Board</div>
+            </div>
+            <div class="freshness"><span class="badge b-info">Stored records</span></div>
+          </div>
+
+          <div class="hero-strip">
+            <div>
+              <div class="eyebrow">Next Urgent Commitment</div>
+              <div style="font-size:13px;font-weight:600;margin-top:2px;">Asphalt Wearing Course — Section B (INF-204)</div>
+              <div class="row-meta">Due 05 Dec · 5 Assigned Projects · 1 Reported 100% Still Open</div>
+            </div>
+            <span class="badge b-warning">Due in 3d</span>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-7">
+              <div class="panel-head"><span class="panel-title">Milestone Commitments</span><span class="panel-link">All projects →</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Asphalt Wearing Course — Section B</div><div class="row-meta">INF-204 · Planned 05 Dec</div></div><span class="badge b-warning">Due ≤14d</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Retaining Wall Concrete Curing</div><div class="row-meta">INF-188 · Planned 29 Nov</div></div><span class="badge b-danger">Overdue</span></div>
+                <div class="note-bar">Honest disclosure: Required submissions feed is not connected to a backend source yet.</div>
+              </div>
+            </div>
+            <div class="panel col-5">
+              <div class="panel-head"><span class="panel-title">Assigned Project Status</span></div>
+              <div class="panel-body">
+                <div class="track-row"><div class="track-top"><span>In Progress</span><span class="tabular">3</span></div><div class="track-bar"><div class="track-fill" style="width:60%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Delayed</span><span class="tabular">1</span></div><div class="track-bar"><div class="track-fill fill-danger" style="width:20%"></div></div></div>
+                <div class="track-row"><div class="track-top"><span>Completed</span><span class="tabular">1</span></div><div class="track-bar"><div class="track-fill fill-teal" style="width:20%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. INSPECTOR: FIELD BRIEF -->
+      <section class="role-frame" data-role="inspector">
+        <div class="role-frame-meta">
+          <div class="title-group">
+            <span class="role-tag">Inspector</span>
+            <span class="codename">Field Brief</span>
+          </div>
+          <span class="score-pill tabular">Rubric 94 / 100</span>
+        </div>
+        <div class="role-body">
+          <div class="context-bar">
+            <div>
+              <div class="eyebrow">Scope: Assigned Field Inspections</div>
+              <div class="ctx-title">Field Brief</div>
+            </div>
+            <div class="freshness"><span class="dot"></span> 44px Field Touch Ready</div>
+          </div>
+
+          <div class="grid-12">
+            <div class="panel col-7">
+              <div class="panel-head"><span class="panel-title">Primary Anchor · Field Inspection Agenda</span><span class="panel-link">My work →</span></div>
+              <div class="panel-body">
+                <div class="row-item row-touch"><div class="row-main"><div class="row-title">INS-412 · Matara Bridge Pier Footing</div><div class="row-meta">Overdue · 30 Nov · Tap to inspect</div></div><span class="badge b-danger">Overdue</span></div>
+                <div class="row-item row-touch"><div class="row-main"><div class="row-title">INS-419 · Galle Rd Storm Drain</div><div class="row-meta">Due Today · 02 Dec · Tap to inspect</div></div><span class="badge b-info">Today</span></div>
+                <div class="row-item row-touch"><div class="row-main"><div class="row-title">INS-405 · Kandy Retaining Wall</div><div class="row-meta">Revision requested · Tap to update</div></div><span class="badge b-warning">Revision</span></div>
+              </div>
+            </div>
+            <div class="panel col-5">
+              <div class="panel-head"><span class="panel-title">Verification Gaps (Never Merged)</span></div>
+              <div class="panel-body">
+                <div class="row-item"><div class="row-main"><div class="row-title">Matara Bridge Pier</div><div class="row-meta tabular">Reported 85% · Verified 60%</div></div><span class="badge b-warning">-25%</span></div>
+                <div class="row-item"><div class="row-main"><div class="row-title">Galle Rd Storm Drain</div><div class="row-meta tabular">Reported 100% · Verified 80%</div></div><span class="badge b-warning">-20%</span></div>
+                <div class="note-bar">Reported (claimed) and verified percentages remain strictly separated.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="signal-strip">
+            <div class="signal-cell"><div class="signal-label">Due Today</div><div class="signal-value tabular val-info">2</div></div>
+            <div class="signal-cell"><div class="signal-label">In Progress</div><div class="signal-value tabular">1</div></div>
+            <div class="signal-cell"><div class="signal-label">Revisions</div><div class="signal-value tabular val-danger">1</div></div>
+            <div class="signal-cell"><div class="signal-label">Awaiting Review</div><div class="signal-value tabular">3</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const gridRoot = document.getElementById("gridRoot");
+    const frames = Array.from(document.querySelectorAll(".role-frame"));
+    let isMobile = false;
+
+    function toggleTheme() {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    }
+
+    function toggleViewport() {
+      isMobile = !isMobile;
+      document.getElementById("viewportBtn").classList.toggle("active", isMobile);
+      if (isMobile) {
+        gridRoot.className = "mobile-view";
+      } else {
+        const activeBtn = document.querySelector(".controls .btn.active");
+        const isContact = activeBtn && activeBtn.textContent.includes("Contact");
+        gridRoot.className = isContact ? "contact-grid" : "single-view";
+      }
+    }
+
+    function setMode(role, btn) {
+      document.querySelectorAll(".controls .btn").forEach(b => {
+        if (b.id !== "viewportBtn" && b.id !== "themeBtn") b.classList.remove("active");
+      });
+      if (btn) btn.classList.add("active");
+      if (role === "contact") {
+        frames.forEach(f => f.classList.remove("hidden"));
+        gridRoot.className = isMobile ? "mobile-view" : "contact-grid";
+      } else {
+        frames.forEach(f => f.classList.toggle("hidden", f.dataset.role !== role));
+        gridRoot.className = isMobile ? "mobile-view" : "single-view";
+      }
+    }
+
+    // URL parameter support for deterministic headless screenshot capture
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("theme") === "dark") toggleTheme();
+    if (params.get("role")) setMode(params.get("role"));
+    if (params.get("mobile") === "1") toggleViewport();
+  </script>
+</body>
+</html>
