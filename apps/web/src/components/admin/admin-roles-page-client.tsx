@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { GovernanceStudioNav } from "@/components/admin/governance-studio-nav";
 import { KpiCard } from "@/components/common/kpi-card";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -225,7 +226,16 @@ export function AdminRolesPageClient() {
         </button>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 p-4 sm:p-6">
+        <GovernanceStudioNav active="roles" />
+        <div
+          role="note"
+          data-slot="access-boundary-notice"
+          className="rounded-lg border border-border bg-surface-muted/60 px-4 py-3 text-xs text-text-secondary"
+        >
+          <strong className="font-semibold text-text">Authoritative Access Boundary:</strong>{" "}
+          This matrix reflects static role-level permission definitions stored in the catalog. Effective runtime access is additionally constrained by server-side agency scoping, role hierarchy, and record ownership checks.
+        </div>
         {locale !== "en" ? <p className="text-xs text-text-secondary">{copy.nativeReview}</p> : null}
         {!writable ? (
           <p role="note" className="rounded border bg-background p-3 text-sm">

@@ -118,6 +118,62 @@ export function PortalDirectoryClient({ locale }: { locale: AuthLocale }) {
         }
       />
 
+      {/* Civic Connect Three Primary Service Entry Points */}
+      <section
+        aria-label="Citizen services"
+        data-slot="civic-connect-service-cards"
+        className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3"
+      >
+        <Link
+          href="/portal/map"
+          className="group flex min-h-24 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-[#ff5b00]"
+        >
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#b63d00]">
+            01 · Explore
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 group-hover:text-[#b63d00]">
+              Explore Infrastructure Projects
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Browse public-safe road, water, and civic works on the interactive map or list.
+            </p>
+          </div>
+        </Link>
+        <Link
+          href="/portal/report"
+          className="group flex min-h-24 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-[#ff5b00]"
+        >
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#b63d00]">
+            02 · Report
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 group-hover:text-[#b63d00]">
+              Report an Infrastructure Issue
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Guided 5-step form with location pin, optional photos, and check-your-answers review.
+            </p>
+          </div>
+        </Link>
+        <Link
+          href="/portal/track"
+          className="group flex min-h-24 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-[#ff5b00]"
+        >
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#b63d00]">
+            03 · Track
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 group-hover:text-[#b63d00]">
+              Track an Existing Report
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Check recorded public status updates using your reference number and one-time secret.
+            </p>
+          </div>
+        </Link>
+      </section>
+
       <section
         aria-label="Public summary statistics"
         className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4"

@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExternalLinkIcon, RefreshCwIcon, ShieldAlertIcon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { FilterBar } from "@/components/common/filter-bar";
+import { IntelligenceInboxNav } from "@/components/common/intelligence-inbox-nav";
 import { Pagination } from "@/components/common/pagination";
+import { StatusBadge } from "@/components/common/status-badge";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { useListQueryState } from "@/lib/data-table/use-list-query-state";
-import { acknowledgeSystemAlert, fetchSystemAlerts, triggerAlertEvaluation } from "@/lib/alerts/api";
+import {
+  acknowledgeSystemAlert,
+  fetchSystemAlerts,
+  triggerAlertEvaluation,
+} from "@/lib/alerts/api";
 
 const STATUS_OPTIONS = [
   { value: "ACTIVE", label: "Active" },
@@ -23,6 +32,7 @@ const SEVERITY_OPTIONS = [
 
 export default function AlertsPage() {
   const qc = useQueryClient();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { query, setQuery, resetQuery } = useListQueryState({
     page: 1,
     limit: 20,
@@ -55,26 +65,28 @@ export default function AlertsPage() {
   });
 
   const data = alertsQuery.data;
+  const items = data?.items ?? [];
+  const activeAlert = items.find((a) => a.id === selectedId) ?? items[0] ?? null;
 
   return (
-    <StaffWorkspaceShell title="System Alerts">
-      <div className="space-y-5 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold text-slate-900">System Alerts</h1>
-            <p className="text-sm text-slate-600">
-              Automated operational exceptions: overdue milestones, SLA breaches, critical risks, and high conflicts.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={evalMut.isPending}
-            onClick={() => evalMut.mutate()}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
-          >
-            {evalMut.isPending ? "Scanning..." : "Run Alert Scan"}
-          </button>
-        </div>
+    <StaffWorkspaceShell
+      title="Operational Alerts"
+      subtitle="Automated operational exceptions: overdue milestones, SLA breaches, critical risks, and high conflicts."
+      wide
+      actions={
+        <button
+          type="button"
+          disabled={evalMut.isPending}
+          onClick={() => evalMut.mutate()}
+          className="type-label inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted disabled:opacity-50"
+        >
+          <RefreshCwIcon className={`size-4 ${evalMut.isPending ? "animate-spin" : ""}`} aria-hidden="true" />
+          <span>{evalMut.isPending ? "Scanning…" : "Run Alert Scan"}</span>
+        </button>
+      }
+    >
+      <div className="mx-auto max-w-[1440px] space-y-5 pb-12" data-slot="alerts-intelligence-workspace">
+        <IntelligenceInboxNav active="alerts" />
 
         <FilterBar
           selects={[
@@ -98,62 +110,108 @@ export default function AlertsPage() {
         />
 
         {alertsQuery.isLoading ? (
-          <div className="h-44 animate-pulse rounded-lg border border-slate-200 bg-white p-6" />
-        ) : !data || data.items.length === 0 ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            No alerts match the current filter.
-          </div>
+          <div className="h-44 animate-pulse rounded-lg border border-border bg-surface p-6" />
+        ) : items.length === 0 ? (
+          <EmptyState
+            title="No alerts match the current filter"
+            description="Run an alert scan or broaden the status and severity filters to inspect historical exceptions."
+          />
         ) : (
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-            {data.items.map((alert) => (
-              <div key={alert.id} className="flex flex-wrap items-start justify-between gap-4 p-4">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase ${
-                        alert.severity === "CRITICAL"
-                          ? "bg-red-100 text-red-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      {alert.severity}
-                    </span>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700">
-                      {alert.kind}
-                    </span>
-                    <h3 className="text-sm font-semibold text-slate-900">{alert.title}</h3>
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+            <div className="divide-y divide-border rounded-lg border border-border bg-surface xl:col-span-7">
+              {items.map((alert) => {
+                const isSelected = activeAlert?.id === alert.id;
+                return (
+                  <div
+                    key={alert.id}
+                    onClick={() => setSelectedId(alert.id)}
+                    className={`cursor-pointer p-4 transition-colors ${
+                      isSelected ? "bg-primary/5 border-l-4 border-l-primary" : "hover:bg-surface-muted/50"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge
+                            variant={alert.severity === "CRITICAL" ? "danger" : "warning"}
+                            label={alert.severity}
+                            size="sm"
+                          />
+                          <span className="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-text-secondary">
+                            {alert.kind}
+                          </span>
+                          <h3 className="text-sm font-semibold text-text">{alert.title}</h3>
+                        </div>
+                        <p className="text-xs text-text-secondary line-clamp-2">{alert.message}</p>
+                        <p className="text-xs tabular-nums text-text-muted">
+                          Last evaluated: {new Date(alert.lastEvaluatedAt).toLocaleString()}
+                        </p>
+                      </div>
+                      <StatusBadge
+                        variant={alert.status === "RESOLVED" ? "success" : alert.status === "ACKNOWLEDGED" ? "info" : "neutral"}
+                        label={alert.status}
+                        size="sm"
+                      />
+                    </div>
                   </div>
-                  <p className="text-sm text-slate-600">{alert.message}</p>
-                  <p className="text-xs text-slate-400">
-                    Last evaluated: {new Date(alert.lastEvaluatedAt).toLocaleString()}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {alert.actionUrl ? (
-                    <Link
-                      href={alert.actionUrl}
-                      className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      Inspect
-                    </Link>
-                  ) : null}
-                  {alert.status === "ACTIVE" ? (
-                    <button
-                      type="button"
-                      disabled={ackMut.isPending}
-                      onClick={() => ackMut.mutate(alert.id)}
-                      className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-                    >
-                      Acknowledge
-                    </button>
-                  ) : (
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                      {alert.status}
+                );
+              })}
+            </div>
+
+            <aside
+              data-slot="alert-reading-pane"
+              className="rounded-lg border border-border bg-surface p-5 xl:col-span-5 space-y-4"
+            >
+              {activeAlert ? (
+                <>
+                  <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
+                    <div className="space-y-1">
+                      <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                        Alert Evidence Pane
+                      </span>
+                      <h2 className="text-base font-semibold text-text">{activeAlert.title}</h2>
+                    </div>
+                    <ShieldAlertIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge
+                      variant={activeAlert.severity === "CRITICAL" ? "danger" : "warning"}
+                      label={activeAlert.severity}
+                      size="sm"
+                    />
+                    <span className="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs text-text-secondary">
+                      {activeAlert.kind}
                     </span>
-                  )}
-                </div>
-              </div>
-            ))}
+                    <StatusBadge variant="neutral" label={activeAlert.status} size="sm" />
+                  </div>
+                  <p className="text-sm leading-relaxed text-text-secondary">{activeAlert.message}</p>
+                  <p className="text-xs tabular-nums text-text-muted">
+                    Evaluated: {new Date(activeAlert.lastEvaluatedAt).toLocaleString()}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    {activeAlert.actionUrl ? (
+                      <Link
+                        href={activeAlert.actionUrl}
+                        className="type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text hover:bg-surface-muted"
+                      >
+                        <ExternalLinkIcon className="size-4" aria-hidden="true" />
+                        <span>Inspect Record</span>
+                      </Link>
+                    ) : null}
+                    {activeAlert.status === "ACTIVE" ? (
+                      <button
+                        type="button"
+                        disabled={ackMut.isPending}
+                        onClick={() => ackMut.mutate(activeAlert.id)}
+                        className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                      >
+                        Acknowledge Alert
+                      </button>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </aside>
           </div>
         )}
 
