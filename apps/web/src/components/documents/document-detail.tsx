@@ -295,21 +295,67 @@ export function DocumentDetail({ id }: { id: string }) {
               </div>
             </header>
 
-            <div role="tablist" aria-label={copy.nav.title} className="ctr-tabs">
-              {TABS.filter((t) => !["ask", "summary", "extract"].includes(t) || (hintAsk(roleKey) && doc.origin === "DOCTRACE")).map((t) => <button key={t} id={`dt-tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`dt-panel-${t}`} className="ctr-tab" onClick={() => goTab(t)}>{t === "ai" ? getAiCopy(locale).panel.title : t === "ask" ? getRagCopy(locale).nav.ask : t === "summary" ? getRagCopy(locale).nav.summary : t === "extract" ? getRagCopy(locale).nav.extract : copy.detail.tabs[t]}</button>)}
-            </div>
-            <div role="tabpanel" id={`dt-panel-${tab}`} aria-labelledby={`dt-tab-${tab}`}>
-              {tab === "overview" ? <OverviewTab key={`${doc.id}:${doc.version}`} doc={doc} copy={copy} locale={locale} startEditing={url.get("edit") === "1"} /> : null}
-              {tab === "preview" ? <PreviewPane doc={doc} copy={copy} mime={doc.mimeType} activeContent={doc.currentVersion?.activeContent} {...(Number(url.get("page")) > 0 ? { page: Number(url.get("page")) } : {})} /> : null}
-              {tab === "ask" && hintAsk(roleKey) && doc.origin === "DOCTRACE" ? <DocAskTab doc={doc} locale={locale} /> : null}
-              {tab === "summary" && hintAsk(roleKey) && doc.origin === "DOCTRACE" ? <SummaryPanel docId={doc.id} locale={locale} /> : null}
-              {tab === "extract" && hintAsk(roleKey) && doc.origin === "DOCTRACE" ? <ExtractionPanel docId={doc.id} locale={locale} /> : null}
-              {tab === "ai" && doc.origin === "DOCTRACE" ? <AiProcessingPanel doc={doc} locale={locale} {...(p.canRestrict ? { onRestrict: () => setDlg("restrict") } : {})} onOpenPage={(n) => url.set({ tab: "preview", page: String(n) })} /> : null}
-              {tab === "ai" && doc.origin !== "DOCTRACE" ? <EmptyState title={getAiCopy(locale).reason.NOT_DOCTRACE} body={getAiCopy(locale).reasonHelp.NOT_DOCTRACE} /> : null}
-              {tab === "versions" ? <VersionsTab doc={doc} copy={copy} locale={locale} /> : null}
-              {tab === "links" ? <LinksTab doc={doc} copy={copy} /> : null}
-              {tab === "activity" ? <ActivityTab doc={doc} copy={copy} locale={locale} /> : null}
-              {tab === "access" ? <AccessTab doc={doc} copy={copy} /> : null}
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+              <div className="min-w-0 space-y-4 xl:col-span-8">
+                <div role="tablist" aria-label={copy.nav.title} className="ctr-tabs">
+                  {TABS.filter((t) => !["ask", "summary", "extract"].includes(t) || (hintAsk(roleKey) && doc.origin === "DOCTRACE")).map((t) => <button key={t} id={`dt-tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`dt-panel-${t}`} className="ctr-tab" onClick={() => goTab(t)}>{t === "ai" ? getAiCopy(locale).panel.title : t === "ask" ? getRagCopy(locale).nav.ask : t === "summary" ? getRagCopy(locale).nav.summary : t === "extract" ? getRagCopy(locale).nav.extract : copy.detail.tabs[t]}</button>)}
+                </div>
+                <div role="tabpanel" id={`dt-panel-${tab}`} aria-labelledby={`dt-tab-${tab}`}>
+                  {tab === "overview" ? <OverviewTab key={`${doc.id}:${doc.version}`} doc={doc} copy={copy} locale={locale} startEditing={url.get("edit") === "1"} /> : null}
+                  {tab === "preview" ? <PreviewPane doc={doc} copy={copy} mime={doc.mimeType} activeContent={doc.currentVersion?.activeContent} {...(Number(url.get("page")) > 0 ? { page: Number(url.get("page")) } : {})} /> : null}
+                  {tab === "ask" && hintAsk(roleKey) && doc.origin === "DOCTRACE" ? <DocAskTab doc={doc} locale={locale} /> : null}
+                  {tab === "summary" && hintAsk(roleKey) && doc.origin === "DOCTRACE" ? <SummaryPanel docId={doc.id} locale={locale} /> : null}
+                  {tab === "extract" && hintAsk(roleKey) && doc.origin === "DOCTRACE" ? <ExtractionPanel docId={doc.id} locale={locale} /> : null}
+                  {tab === "ai" && doc.origin === "DOCTRACE" ? <AiProcessingPanel doc={doc} locale={locale} {...(p.canRestrict ? { onRestrict: () => setDlg("restrict") } : {})} onOpenPage={(n) => url.set({ tab: "preview", page: String(n) })} /> : null}
+                  {tab === "ai" && doc.origin !== "DOCTRACE" ? <EmptyState title={getAiCopy(locale).reason.NOT_DOCTRACE} body={getAiCopy(locale).reasonHelp.NOT_DOCTRACE} /> : null}
+                  {tab === "versions" ? <VersionsTab doc={doc} copy={copy} locale={locale} /> : null}
+                  {tab === "links" ? <LinksTab doc={doc} copy={copy} /> : null}
+                  {tab === "activity" ? <ActivityTab doc={doc} copy={copy} locale={locale} /> : null}
+                  {tab === "access" ? <AccessTab doc={doc} copy={copy} /> : null}
+                </div>
+              </div>
+
+              <aside
+                data-slot="doc-evidence-inspector"
+                aria-label="Document Evidence Inspector"
+                className="space-y-3 rounded-lg border border-border bg-surface p-4 xl:col-span-4"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+                  <h3 className="text-sm font-semibold text-text">Document Evidence Inspector</h3>
+                  <VersionBadge n={doc.currentVersionNo} />
+                </div>
+                <dl className="divide-y divide-border text-xs">
+                  <div className="flex items-center justify-between gap-2 py-2">
+                    <dt className="text-text-muted">Document ID</dt>
+                    <dd className="font-mono font-semibold text-text">{doc.docNo ?? "—"}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 py-2">
+                    <dt className="text-text-muted">Processing State</dt>
+                    <dd><AiStatusChip ai={doc.ai} copy={copy} /></dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 py-2">
+                    <dt className="text-text-muted">Confidentiality</dt>
+                    <dd><ConfidentialityChip value={doc.confidentiality} copy={copy} /></dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 py-2">
+                    <dt className="text-text-muted">File Size</dt>
+                    <dd className="tabular-nums font-medium text-text">{formatSize(doc.sizeBytes ?? 0, locale)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 py-2">
+                    <dt className="text-text-muted">Updated</dt>
+                    <dd className="tabular-nums text-text-secondary">{fmtDateTime(doc.updatedAt, locale)}</dd>
+                  </div>
+                </dl>
+                <div
+                  data-slot="ai-trust-boundary"
+                  className="rounded-md border border-[var(--status-info-border)] bg-[var(--status-info-bg)] p-3 text-xs text-[var(--status-info-fg)]"
+                >
+                  <p className="font-semibold">AI Trust Boundary</p>
+                  <p className="mt-0.5 leading-relaxed">
+                    Uploaded document text is treated as untrusted input. AI summaries and extractions are advisory and separate from official source records.
+                  </p>
+                </div>
+              </aside>
             </div>
 
             {p.canArchive || p.canRestore || p.canDelete || p.canRestrict ? (

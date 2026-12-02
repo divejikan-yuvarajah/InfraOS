@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFRAOS V2 — Phase 05 Seven-Module Finalists (Synthetic Data)</title>
+  <style>
+    :root {
+      --bg: #F6F7F9; --side: #FAFBFD; --surf: #FFFFFF; --sub: #F1F5F9;
+      --bdr: #E2E8F0; --bdr2: #CBD5E1; --txt: #14202D; --sec: #475569; --mut: #64748B;
+      --org: #FF5B00; --org-t: #B63D00; --org-s: #FFF4ED;
+      --blu: #1D4ED8; --blu-s: #EFF6FF; --grn: #166B30; --grn-s: #ECFDF3;
+      --wrn: #6C5311; --wrn-s: #FFF8E6; --dng: #8C1F28; --dng-s: #FDECEE;
+      --sans: "Public Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1018; --side: #101822; --surf: #141C27; --sub: #1D2838;
+      --bdr: #1F2B3D; --bdr2: #334155; --txt: #F8FAFC; --sec: #CBD5E1; --mut: #94A3B8;
+      --org: #FF9A62; --org-t: #FF9A62; --org-s: rgba(255,154,98,.14);
+      --blu: #60A5FA; --blu-s: rgba(59,130,246,.16); --grn: #4ADE80; --grn-s: rgba(34,197,94,.16);
+      --wrn: #FCD34D; --wrn-s: rgba(245,158,11,.16); --dng: #FCA5A5; --dng-s: rgba(239,68,68,.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--txt); line-height: 1.45; }
+    .mono { font-family: var(--mono); font-size: 11px; } .tab { font-variant-numeric: tabular-nums; }
+    .bar { position: sticky; top: 0; z-index: 20; background: var(--side); border-bottom: 1px solid var(--bdr); padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .mark { width: 26px; height: 26px; border-radius: 6px; background: var(--org); color: #fff; font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+    .bar h1 { font-size: 13.5px; font-weight: 600; } .bar .sub { font-size: 11px; color: var(--mut); }
+    .demo { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--wrn-s); color: var(--wrn); border: 1px solid var(--bdr); }
+    .ctrls { display: flex; flex-wrap: wrap; gap: 5px; }
+    .btn { background: var(--surf); color: var(--sec); border: 1px solid var(--bdr); border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 500; cursor: pointer; }
+    .btn.on { background: var(--org-s); color: var(--org-t); border-color: var(--org); }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 20px 36px; }
+    .grid-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .single { display: flex; flex-direction: column; gap: 16px; max-width: 1120px; margin: 0 auto; }
+    .mob { max-width: 390px; margin: 0 auto; border: 1px solid var(--bdr2); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--bg); border: 1px solid var(--bdr2); border-radius: 11px; overflow: hidden; }
+    .span2 { grid-column: span 2; }
+    .mob .span2 { grid-column: span 1; }
+    .ch { background: var(--side); border-bottom: 1px solid var(--bdr); padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; border-radius: 4px; background: var(--org-s); color: var(--org-t); }
+    .sc { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--grn-s); color: var(--grn); }
+    .cb { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .pnl { background: var(--surf); border: 1px solid var(--bdr); border-radius: 8px; overflow: hidden; }
+    .ph { padding: 7px 10px; border-bottom: 1px solid var(--bdr); display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600; }
+    .pb { padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+    .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+    .mob .g12 { grid-template-columns: 1fr; }
+    .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; }
+    .mob .c3, .mob .c4, .mob .c5, .mob .c6, .mob .c7, .mob .c8 { grid-column: span 1; }
+    .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surf); border: 1px solid var(--bdr); border-radius: 8px; overflow: hidden; }
+    .mob .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scell { padding: 8px 10px; border-right: 1px solid var(--bdr); } .scell:last-child { border-right: 0; }
+    .slbl { font-size: 10px; color: var(--mut); } .sval { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { text-align: left; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); padding: 6px 8px; background: var(--sub); border-bottom: 1px solid var(--bdr); }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--bdr); } tr:last-child td { border-bottom: 0; }
+    .r { text-align: right; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--bdr); }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .b { font-size: 9.5px; font-weight: 600; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .bo { background: var(--org-s); color: var(--org-t); } .bb { background: var(--blu-s); color: var(--blu); }
+    .bg { background: var(--grn-s); color: var(--grn); } .bw { background: var(--wrn-s); color: var(--wrn); }
+    .bd { background: var(--dng-s); color: var(--dng); } .bm { background: var(--sub); color: var(--sec); }
+    .touch { min-height: 44px; padding: 8px 10px; border: 1px solid var(--bdr); border-radius: 7px; background: var(--bg); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <div class="mark">IN</div>
+      <div>
+        <h1>INFRAOS V2 — Phase 05 Seven-Module Finalists</h1>
+        <div class="sub">Civic Atlas Enterprise · Operational Intelligence Edition Pro · Design Approval Gate</div>
+      </div>
+      <span class="demo">SYNTHETIC DEMO DATA ONLY</span>
+    </div>
+    <div class="ctrls">
+      <button class="btn on" onclick="setMod('all', this)">All 7 Finalists</button>
+      <button class="btn" onclick="setMod('finance', this)">17. Finance</button>
+      <button class="btn" onclick="setMod('contractors', this)">18. Contractors</button>
+      <button class="btn" onclick="setMod('inspections', this)">19. Inspections</button>
+      <button class="btn" onclick="setMod('assets', this)">20. Assets</button>
+      <button class="btn" onclick="setMod('doctrace', this)">21. DocTrace</button>
+      <button class="btn" onclick="setMod('risk', this)">22. Risk</button>
+      <button class="btn" onclick="setMod('copilot', this)">23. Copilot</button>
+      <button class="btn" id="mobBtn" onclick="toggleMob()">Mobile 390px</button>
+      <button class="btn" id="thBtn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="root" class="grid-all">
+
+      <!-- 17. FINANCE: FISCAL COMMAND -->
+      <section class="card span2" data-mod="finance">
+        <div class="ch"><div><span class="tag">Task 17 · Pilot</span> <strong>Finance — Fiscal Command (Alt 17A)</strong></div><span class="sc tab">Rubric 93 / 100</span></div>
+        <div class="cb">
+          <div class="strip">
+            <div class="scell"><div class="slbl">Allocated Budget</div><div class="sval tab">LKR 480.0M</div></div>
+            <div class="scell"><div class="slbl">Approved Expenses</div><div class="sval tab">LKR 214.5M</div></div>
+            <div class="scell"><div class="slbl">Pending Payments</div><div class="sval tab" style="color:var(--wrn)">6</div></div>
+            <div class="scell"><div class="slbl">Paid (Provisional · Stored PAID)</div><div class="sval tab" style="color:var(--grn)">LKR 186.2M</div></div>
+          </div>
+          <div class="g12">
+            <div class="pnl c8">
+              <div class="ph"><span>Transaction Register · Maker-Checker Enforced</span><span class="b bm">Showing 1–2 of 20</span></div>
+              <table>
+                <thead><tr><th>Ref</th><th>Project</th><th>Category</th><th class="r">Amount (LKR)</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr style="background:var(--org-s)"><td class="mono">PAY-2026-084</td><td>INF-204 · Kandy Culvert</td><td>Civil Works</td><td class="r tab"><strong>14,250,000</strong></td><td><span class="b bw">Pending Approval</span></td></tr>
+                  <tr><td class="mono">PAY-2026-079</td><td>INF-211 · Galle Drainage</td><td>Materials</td><td class="r tab">8,400,000</td><td><span class="b bg">Paid (Provisional)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pnl c4">
+              <div class="ph"><span>Financial Approval Desk</span><span class="mono">PAY-2026-084</span></div>
+              <div class="pb">
+                <div class="row"><span>Maker</span><strong>A. Silva (PM)</strong></div>
+                <div class="row"><span>Evidence</span><span class="b bb">2 Invoices Linked</span></div>
+                <div class="row"><span>Separation of Duties</span><span class="b bg">Verified</span></div>
+                <div style="font-size:10.5px;color:var(--org-t);font-weight:600;">Review & Approve Payment →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18. CONTRACTORS: PARTNER INTELLIGENCE -->
+      <section class="card" data-mod="contractors">
+        <div class="ch"><div><span class="tag">Task 18</span> <strong>Contractors — Partner Intelligence (Alt 18A)</strong></div><span class="sc tab">Rubric 91 / 100</span></div>
+        <div class="cb">
+          <div class="pnl">
+            <div class="ph"><span>Contractor Directory · Attio Record View</span><span class="b bm">Duplicate-Check Ready</span></div>
+            <table>
+              <thead><tr><th>Reg No</th><th>Organization</th><th>Status</th><th class="r">Projects</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">CIDA-C1-041</td><td><strong>Lanka Civil Works Ltd</strong></td><td><span class="b bg">Verified</span></td><td class="r tab">4</td></tr>
+                <tr><td class="mono">CIDA-C2-118</td><td><strong>Southern Utility Eng.</strong></td><td><span class="b bw">Pending</span></td><td class="r tab">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pnl"><div class="ph"><span>Partner Evidence Lens (Recorded Metrics Only)</span></div><div class="pb"><div class="row"><span>On-Time Milestones (Recorded)</span><strong class="tab">7 / 9</strong></div><div class="row"><span>Verification Gap Alerts</span><span class="b bw">1 Active</span></div></div></div>
+        </div>
+      </section>
+
+      <!-- 19. INSPECTIONS: FIELD EVIDENCE STUDIO -->
+      <section class="card" data-mod="inspections">
+        <div class="ch"><div><span class="tag">Task 19</span> <strong>Inspections — Field Evidence Studio (Alt 19A)</strong></div><span class="sc tab">Rubric 94 / 100</span></div>
+        <div class="cb">
+          <div class="pnl">
+            <div class="ph"><span>Mobile-First Inspection Agenda (≥44px Touch)</span><span class="b bb">Today: 2</span></div>
+            <div class="pb">
+              <div class="row touch"><div><strong>INS-412 · Matara Bridge Pier</strong><div class="mono" style="color:var(--mut)">30 Nov · 4 Evidence Photos</div></div><span class="b bd">Overdue</span></div>
+              <div class="row touch"><div><strong>INS-419 · Galle Storm Drain</strong><div class="mono" style="color:var(--mut)">02 Dec · Ready for Field Report</div></div><span class="b bb">Due Today</span></div>
+            </div>
+          </div>
+          <div class="pnl"><div class="ph"><span>Verification Comparison (Strictly Separated)</span></div><div class="pb"><div class="row"><span>Matara Bridge Pier</span><span><span class="b bm tab">Reported 85%</span> <span class="b bw tab">Verified 60%</span></span></div></div></div>
+        </div>
+      </section>
+
+      <!-- 20. ASSETS & MAINTENANCE: LIFECYCLE ATLAS -->
+      <section class="card" data-mod="assets">
+        <div class="ch"><div><span class="tag">Task 20</span> <strong>Assets & Maintenance — Lifecycle Atlas (Alt 20A)</strong></div><span class="sc tab">Rubric 92 / 100</span></div>
+        <div class="cb">
+          <div class="pnl">
+            <div class="ph"><span>Asset Passport · AST-RD-009</span><span class="b bg">Operational</span></div>
+            <div class="pb">
+              <div class="row"><span>Classification</span><strong>Trunk Road Bridge · RDA</strong></div>
+              <div class="row"><span>Condition (Recorded)</span><span class="b bw">Fair · Inspected 12 Nov</span></div>
+              <div class="row"><span>Handover Lineage</span><span class="mono">INF-102 -> Converted</span></div>
+              <div class="row"><span>Maintenance Queue</span><span class="b bo">1 Scheduled Work Order</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 21. DOCTRACE: DOCUMENT INTELLIGENCE STUDIO -->
+      <section class="card" data-mod="doctrace">
+        <div class="ch"><div><span class="tag">Task 21</span> <strong>DocTrace — Document Intelligence Studio (Alt 21A)</strong></div><span class="sc tab">Rubric 93 / 100</span></div>
+        <div class="cb">
+          <div class="g12">
+            <div class="pnl c4"><div class="ph"><span>Versions</span></div><div class="pb"><div class="row"><span class="mono">v3</span><span class="b bg">Indexed</span></div><div class="row"><span class="mono">v2</span><span class="b bm">Archived</span></div></div></div>
+            <div class="pnl c4"><div class="ph"><span>Viewer</span></div><div class="pb" style="color:var(--mut)">PDF Preview / Authorized Download Fallback</div></div>
+            <div class="pnl c4"><div class="ph"><span>Evidence</span><span class="b bb">AI Label</span></div><div class="pb"><div class="row"><span>Status</span><span class="b bg">Extracted</span></div><div style="font-size:10px;color:var(--mut)">AI interpretation separated from raw text.</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 22. RISK INTELLIGENCE: RISK OBSERVATORY -->
+      <section class="card" data-mod="risk">
+        <div class="ch"><div><span class="tag">Task 22</span> <strong>Risk — Risk Observatory (Alt 22A)</strong></div><span class="sc tab">Rubric 92 / 100</span></div>
+        <div class="cb">
+          <div class="pnl">
+            <div class="ph"><span>Deterministic Risk Register</span><span class="b bg">Sources: Complete · Fresh</span></div>
+            <table>
+              <thead><tr><th>Project</th><th>Severity</th><th class="r">Score</th><th>Sufficiency</th></tr></thead>
+              <tbody>
+                <tr><td><strong>INF-204 · Kandy Culvert</strong></td><td><span class="b bd">High</span></td><td class="r tab"><strong>74</strong></td><td><span class="b bg">Sufficient</span></td></tr>
+                <tr><td><strong>INF-211 · Galle Drainage</strong></td><td><span class="b bw">Medium</span></td><td class="r tab">46</td><td><span class="b bw">Partial</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 23. AI COPILOT: ATLAS INTELLIGENCE ASSISTANT -->
+      <section class="card" data-mod="copilot">
+        <div class="ch"><div><span class="tag">Task 23</span> <strong>AI Copilot — Atlas Intelligence Assistant (Alt 23A)</strong></div><span class="sc tab">Rubric 93 / 100</span></div>
+        <div class="cb">
+          <div class="g12">
+            <div class="pnl c7">
+              <div class="ph"><span>Thread · Context: INF-204 (Authorized)</span><span class="b bb">Grounded</span></div>
+              <div class="pb">
+                <div style="background:var(--sub);padding:6px 8px;border-radius:6px;">What milestones are overdue on INF-204?</div>
+                <div style="border:1px solid var(--bdr);padding:6px 8px;border-radius:6px;">1 milestone (<em>Culvert Concrete Pour</em>, planned 28 Nov) is recorded as overdue. <span class="b bb">[1]</span></div>
+              </div>
+            </div>
+            <div class="pnl c5">
+              <div class="ph"><span>Citation Inspector</span></div>
+              <div class="pb">
+                <div class="row"><span>[1] INF-204 Milestones</span><span class="b bm">Record</span></div>
+                <div style="font-size:10px;color:var(--mut)">Advisory only. Human review required.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+  <script>
+    const html = document.documentElement;
+    const root = document.getElementById("root");
+    const cards = Array.from(document.querySelectorAll(".card"));
+    let mob = false, cur = "all";
+    function toggleTheme() {
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("thBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    function applyLayout() {
+      root.className = mob ? "mob" : (cur === "all" ? "grid-all" : "single");
+    }
+    function toggleMob() { mob = !mob; document.getElementById("mobBtn").classList.toggle("on", mob); applyLayout(); }
+    function setMod(m, btn) {
+      cur = m;
+      document.querySelectorAll(".ctrls .btn").forEach(b => { if (b.id !== "mobBtn" && b.id !== "thBtn") b.classList.remove("on"); });
+      if (btn) btn.classList.add("on");
+      cards.forEach(c => c.classList.toggle("hidden", m !== "all" && c.dataset.mod !== m));
+      applyLayout();
+    }
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("theme") === "dark") toggleTheme();
+    if (p.get("mod")) setMod(p.get("mod"));
+    if (p.get("mobile") === "1") toggleMob();
+  </script>
+</body>
+</html>

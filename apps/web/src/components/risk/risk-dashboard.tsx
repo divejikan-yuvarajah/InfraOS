@@ -211,7 +211,19 @@ export function RiskDashboard() {
         </div>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
+        <div
+          data-slot="risk-observatory-trust"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs text-text-secondary"
+        >
+          <span>
+            <strong className="text-text">Deterministic Risk Observatory:</strong> Scores are computed from verified rule factors; AI narrative explanations are advisory and clearly separated.
+          </span>
+          <Link href="/risk/methodology" className="font-medium text-link hover:underline">
+            {copy.header.methodology} →
+          </Link>
+        </div>
+
         {bulkRunMsg ? (
           <div className="rounded-lg border border-status-info-border bg-status-info-bg p-3 text-sm text-status-info-fg">
             {bulkRunMsg}
