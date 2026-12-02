@@ -14,6 +14,8 @@ import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { AlertTriangleIcon, ClipboardCheckIcon, DownloadIcon, FilePenIcon, GavelIcon, HardHatIcon, LandmarkIcon, MapIcon, MapPinIcon, PencilIcon } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
+import { ChartCard } from "@/components/charts/chart-card";
+import { BarChart } from "@/components/charts/lazy";
 import { RecordMetric, RecordProgress, RecordSourceBadge } from "@/components/projects/record-ui";
 import type { ProjectStatus } from "@infraos/shared-types";
 import { projectStatusVisual } from "@/lib/design/semantic-colors";
@@ -140,13 +142,13 @@ function OverviewBody({
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Link href="/roadsync" className={actionLink}>
+            <Link href="/roadsync/work-requests/new" className={actionLink}>
               <FilePenIcon className="size-4" aria-hidden="true" />
-              <span>Submit VO</span>
+              <span>New Work Request</span>
             </Link>
-            <Link href="/inspections" className={actionLink}>
+            <Link href={`/projects/${project.id}/inspections`} className={actionLink}>
               <ClipboardCheckIcon className="size-4" aria-hidden="true" />
-              <span>Field Audit</span>
+              <span>Inspections</span>
             </Link>
             <Link href="/roadsync/conflicts" className={actionLink}>
               <AlertTriangleIcon className="size-4" aria-hidden="true" />
@@ -199,6 +201,44 @@ function OverviewBody({
           reportedLabel="Reported progress"
         />
       </section>
+
+      {/* Project Telemetry Comparison Chart (100% derived from stored project & finance records) */}
+      {(() => {
+        const telemetryRows: Array<{ metric: string; percent: number }> = [];
+        if (physicalPct !== null) {
+          telemetryRows.push({ metric: "Physical (Reported)", percent: Math.min(100, Math.max(0, physicalPct)) });
+        }
+        if (!financial.withheld && financial.value !== null) {
+          telemetryRows.push({ metric: "Financial Disbursed", percent: Math.min(100, Math.max(0, financial.value)) });
+        }
+        if (project.startDate && project.plannedEndDate && project.updatedAt) {
+          const start = new Date(project.startDate).getTime();
+          const end = new Date(project.plannedEndDate).getTime();
+          const asOf = new Date(project.updatedAt).getTime();
+          if (Number.isFinite(start) && Number.isFinite(end) && Number.isFinite(asOf) && end > start) {
+            const elapsed = Math.round(((asOf - start) / (end - start)) * 100);
+            telemetryRows.push({ metric: "Schedule Elapsed", percent: Math.min(100, Math.max(0, elapsed)) });
+          }
+        }
+        if (telemetryRows.length === 0) return null;
+        return (
+          <ChartCard
+            title="Delivery vs. Financial & Schedule Telemetry (%)"
+            description="Computed directly from recorded physical progress, stored disbursement percentage, and planned schedule dates"
+          >
+            <BarChart
+              data={telemetryRows}
+              xKey="metric"
+              xLabel="Dimension"
+              series={[{ key: "percent", label: "Percent (%)", color: "var(--chart-1)" }]}
+              orientation="rows"
+              ariaLabel="Project physical, financial, and schedule progress comparison"
+              height={Math.max(150, telemetryRows.length * 46)}
+              showLegend={false}
+            />
+          </ChartCard>
+        );
+      })()}
 
       {project.status === "DRAFT" ? <p className="spp-note" role="status">{copy.draftOverview}</p> : null}
       {project.status === "SUBMITTED" || project.status === "UNDER_REVIEW" ? <p className="spp-note" role="note">{copy.waitingReview}</p> : null}
@@ -271,7 +311,7 @@ function OverviewBody({
                 Check Spatial Conflicts
               </Link>
               <Link
-                href="/roadsync/requests"
+                href="/roadsync/work-requests"
                 className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text hover:border-status-selected-border"
               >
                 RoadSync Work Requests

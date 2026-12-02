@@ -161,7 +161,7 @@ export function AppShell({
         <main
           id="workspace-main"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto bg-(--shell-canvas) focus:outline-none"
+          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-(--shell-canvas) focus:outline-none"
         >
           {hidePageHeader ? (
             <PageContainer wide={wide}>{children}</PageContainer>

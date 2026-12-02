@@ -304,15 +304,15 @@
   --infra-canvas: var(--background);
   --mc-canvas: var(--background);
 
-  --shell-sidebar-bg: #fafbfd;
-  --shell-sidebar-bg-hover: #f0f2f5;
-  --shell-sidebar-bg-active: #fff4ed;
-  --shell-sidebar-border: #e2e8f0;
-  --shell-sidebar-text: #14202d;
-  --shell-sidebar-text-muted: #526071;
-  --shell-sidebar-accent: #b63d00;
-  --shell-sidebar-danger: #8c1f28;
-  --shell-sidebar-focus: #b63d00;
+  --shell-sidebar-bg: #14202d;
+  --shell-sidebar-bg-hover: #1e2e40;
+  --shell-sidebar-bg-active: #272320;
+  --shell-sidebar-border: #243447;
+  --shell-sidebar-text: #f8fafc;
+  --shell-sidebar-text-muted: #9fb0c3;
+  --shell-sidebar-accent: #ff9a62;
+  --shell-sidebar-danger: #fca5a5;
+  --shell-sidebar-focus: #ff9a62;
   --shell-canvas: #f6f7f9;
   --shell-focus-on-canvas: #b63d00;
 
@@ -447,10 +447,10 @@
   --elevation-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
   --shadow-sm: var(--elevation-overlay);
 
-  --shell-sidebar-bg: #101822;
-  --shell-sidebar-bg-hover: #182330;
-  --shell-sidebar-bg-active: #271b14;
-  --shell-sidebar-border: #2d3948;
+  --shell-sidebar-bg: #0c1420;
+  --shell-sidebar-bg-hover: #152234;
+  --shell-sidebar-bg-active: #261b14;
+  --shell-sidebar-border: #1e2d40;
   --shell-sidebar-text: #f1f5f9;
   --shell-sidebar-text-muted: #94a3b8;
   --shell-sidebar-accent: #ff9a62;
