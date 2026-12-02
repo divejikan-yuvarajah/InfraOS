@@ -87,6 +87,14 @@
   --status-pending-fg: var(--status-warning-fg);
   --status-pending-border: var(--status-warning-border);
 
+  --status-disabled-bg: #f1f5f9;
+  --status-disabled-fg: #526071;
+  --status-disabled-border: #cbd5e1;
+
+  --status-unavailable-bg: #f1f5f9;
+  --status-unavailable-fg: #475569;
+  --status-unavailable-border: #cbd5e1;
+
   --status-selected-bg: #fff4ed;
   --status-selected-fg: var(--text);
   --status-selected-border: var(--infra-orange);
@@ -285,22 +293,37 @@
 }
 
 /* ==========================================================================
- * Authenticated shell tokens (Phase 2.1, INFRAOS V2 Blueprint).
+ * Authenticated shell tokens (Phase 02, Civic Atlas Enterprise — Quiet Light).
  * Scoped to [data-app-shell] only. Public and auth pages never set this
  * attribute, so their :root values are untouched.
  * ========================================================================== */
 [data-app-shell] {
-  --shell-sidebar-bg: #14202d;
-  --shell-sidebar-bg-hover: #1c2c3d;
-  --shell-sidebar-bg-active: #24364a;
-  --shell-sidebar-border: #2b3c4f;
-  --shell-sidebar-text: #f1f5f9;
-  --shell-sidebar-text-muted: #a9b6c6;
-  --shell-sidebar-accent: #ff5b00;
-  --shell-sidebar-danger: #fca5a5;
-  --shell-sidebar-focus: #ffffff;
-  --shell-canvas: #faf8f4;
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f0f2f5;
+  --infra-canvas: var(--background);
+  --mc-canvas: var(--background);
+
+  --shell-sidebar-bg: #fafbfd;
+  --shell-sidebar-bg-hover: #f0f2f5;
+  --shell-sidebar-bg-active: #fff4ed;
+  --shell-sidebar-border: #e2e8f0;
+  --shell-sidebar-text: #14202d;
+  --shell-sidebar-text-muted: #526071;
+  --shell-sidebar-accent: #b63d00;
+  --shell-sidebar-danger: #8c1f28;
+  --shell-sidebar-focus: #b63d00;
+  --shell-canvas: #f6f7f9;
   --shell-focus-on-canvas: #b63d00;
+
+  --sidebar: var(--shell-sidebar-bg);
+  --sidebar-foreground: var(--shell-sidebar-text);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--shell-sidebar-bg-active);
+  --sidebar-accent-foreground: var(--shell-sidebar-accent);
+  --sidebar-border: var(--shell-sidebar-border);
+  --sidebar-ring: var(--shell-sidebar-focus);
 
   /* Chart kit (Phase 4d). Categorical palette: colour-blind-safe, each >= 3:1 on white.
      Status colours stay reserved for status meaning. Never rely on colour alone. */
@@ -338,16 +361,16 @@
 [data-app-theme="dark"] [data-app-shell] {
   color-scheme: dark;
 
-  --background: #0f1720;
-  --surface: #16212d;
-  --surface-muted: #1b2836;
-  --border: #263444;
-  --border-strong: #3a4c60;
+  --background: #0b1018;
+  --surface: #141c27;
+  --surface-muted: #1b2532;
+  --border: #2d3948;
+  --border-strong: #3d4d61;
 
-  --text: #e6ebf1;
+  --text: #f1f5f9;
   --text-primary: var(--text);
-  --text-secondary: #c2cdd9;
-  --text-muted: #9aa7b6;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
 
   --infra-canvas: var(--background);
   --infra-surface: var(--surface);
@@ -359,27 +382,27 @@
   --mc-canvas: var(--background);
 
   --primary: #ff7a33;
-  --primary-foreground: #0f1720;
-  --link-foreground: #ff9457;
-  --infra-orange-text: #ff9457;
-  --infra-green-text: #6ee7a0;
-  --infra-yellow-text: #fcd36a;
-  --infra-critical-text: #fca5ad;
+  --primary-foreground: #0b1018;
+  --link-foreground: #ff9a62;
+  --infra-orange-text: #ff9a62;
+  --infra-green-text: #6fcf8a;
+  --infra-yellow-text: #f3c94d;
+  --infra-critical-text: #f08a92;
 
   --focus-ring: #ff8c4c;
   --selection-bg: #3b2416;
   --selection-border: #ff7a33;
 
   --status-success-bg: #102a1d;
-  --status-success-fg: #6ee7a0;
+  --status-success-fg: #6fcf8a;
   --status-success-border: #2e7d52;
 
   --status-warning-bg: #2c220e;
-  --status-warning-fg: #fcd36a;
+  --status-warning-fg: #f3c94d;
   --status-warning-border: #9a7218;
 
   --status-danger-bg: #32161b;
-  --status-danger-fg: #fca5ad;
+  --status-danger-fg: #f08a92;
   --status-danger-border: #9e3542;
 
   --status-info-bg: #13243b;
@@ -397,6 +420,14 @@
   --status-pending-fg: var(--status-warning-fg);
   --status-pending-border: var(--status-warning-border);
 
+  --status-disabled-bg: #1b2532;
+  --status-disabled-fg: #94a3b8;
+  --status-disabled-border: #2d3948;
+
+  --status-unavailable-bg: #1b2532;
+  --status-unavailable-fg: #cbd5e1;
+  --status-unavailable-border: #3d4d61;
+
   --foreground: var(--text);
   --card: var(--surface);
   --card-foreground: var(--text);
@@ -406,7 +437,7 @@
   --secondary-foreground: var(--text);
   --muted: var(--surface-muted);
   --muted-foreground: var(--text-muted);
-  --accent: #2a1d15;
+  --accent: #271b14;
   --accent-foreground: var(--text);
   --destructive: #b32633;
   --destructive-foreground: #ffffff;
@@ -416,16 +447,16 @@
   --elevation-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
   --shadow-sm: var(--elevation-overlay);
 
-  --shell-sidebar-bg: #0b1118;
-  --shell-sidebar-bg-hover: #15202c;
-  --shell-sidebar-bg-active: #1d2c3c;
-  --shell-sidebar-border: #263444;
-  --shell-sidebar-text: #e6ebf1;
-  --shell-sidebar-text-muted: #9aa7b6;
-  --shell-sidebar-accent: #ff7a33;
-  --shell-sidebar-danger: #fca5a5;
-  --shell-sidebar-focus: #ff9457;
-  --shell-canvas: #0f1720;
+  --shell-sidebar-bg: #101822;
+  --shell-sidebar-bg-hover: #182330;
+  --shell-sidebar-bg-active: #271b14;
+  --shell-sidebar-border: #2d3948;
+  --shell-sidebar-text: #f1f5f9;
+  --shell-sidebar-text-muted: #94a3b8;
+  --shell-sidebar-accent: #ff9a62;
+  --shell-sidebar-danger: #f08a92;
+  --shell-sidebar-focus: #ff9a62;
+  --shell-canvas: #0b1018;
   --shell-focus-on-canvas: #ff8c4c;
 
   --chart-1: #5ba8e6;
@@ -433,13 +464,13 @@
   --chart-3: #45c492;
   --chart-4: #b28cf0;
   --chart-5: #e6b83a;
-  --chart-6: #9aa7b6;
-  --chart-grid: #263444;
-  --chart-axis-line: #3a4c60;
-  --chart-axis-text: #9aa7b6;
-  --chart-tooltip-bg: #1b2836;
-  --chart-tooltip-border: #3a4c60;
-  --chart-tooltip-text: #e6ebf1;
+  --chart-6: #94a3b8;
+  --chart-grid: #2d3948;
+  --chart-axis-line: #3d4d61;
+  --chart-axis-text: #94a3b8;
+  --chart-tooltip-bg: #1b2532;
+  --chart-tooltip-border: #3d4d61;
+  --chart-tooltip-text: #f1f5f9;
   --chart-area-opacity: 0.16;
 
   --sidebar: var(--shell-sidebar-bg);
@@ -447,7 +478,7 @@
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--shell-sidebar-bg-active);
-  --sidebar-accent-foreground: var(--shell-sidebar-text);
+  --sidebar-accent-foreground: var(--shell-sidebar-accent);
   --sidebar-border: var(--shell-sidebar-border);
   --sidebar-ring: var(--focus-ring);
 }
