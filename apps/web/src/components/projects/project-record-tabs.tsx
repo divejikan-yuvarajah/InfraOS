@@ -58,10 +58,11 @@ export function ProjectRecordTabs({ id, roleKey, copy }: { id: string; roleKey: 
   ];
   return (
     <nav
+      data-slot="project-context-bar"
       aria-label="Project sections"
-      className="sticky top-0 z-20 mb-4 rounded-lg border border-border bg-surface px-3"
+      className="sticky top-0 z-20 mb-5 flex items-center justify-between gap-2 rounded-lg border border-border bg-surface/95 px-3 backdrop-blur-xs"
     >
-      <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <ul className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto no-scrollbar">
         {tabs.map((tab) => {
           const href = `/projects/${id}/${tab.slug}`;
           const current =
@@ -73,8 +74,8 @@ export function ProjectRecordTabs({ id, roleKey, copy }: { id: string; roleKey: 
                 href={href}
                 className={
                   current
-                    ? "inline-flex items-center gap-1.5 whitespace-nowrap border-b-[3px] border-primary bg-surface-muted px-3 py-2.5 text-sm font-semibold text-text transition-colors"
-                    : "inline-flex items-center gap-1.5 whitespace-nowrap border-b-[3px] border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text"
+                    ? "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-[3px] border-primary bg-surface-muted/70 px-3 py-2.5 text-sm font-semibold text-text transition-colors"
+                    : "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-[3px] border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text"
                 }
                 aria-current={current ? "page" : undefined}
               >
@@ -85,6 +86,13 @@ export function ProjectRecordTabs({ id, roleKey, copy }: { id: string; roleKey: 
           );
         })}
       </ul>
+      <Link
+        href="/inframap"
+        className="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-muted hover:text-text sm:inline-flex"
+      >
+        <RouteIcon aria-hidden="true" className="size-3.5 text-[var(--infra-orange-text)]" />
+        <span>InfraMap</span>
+      </Link>
     </nav>
   );
 }

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFRAOS V2 — Phase 04 Spatial Operations Five-Workspace Finalists (Synthetic Data)</title>
+  <style>
+    :root {
+      --bg-canvas: #F6F7F9;
+      --bg-sidebar: #FAFBFD;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #14202D;
+      --text-sec: #475569;
+      --text-muted: #64748B;
+      --orange: #FF5B00;
+      --orange-text: #B63D00;
+      --orange-soft: #FFF4ED;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --green: #166B30;
+      --green-soft: #ECFDF3;
+      --warn: #6C5311;
+      --warn-soft: #FFF8E6;
+      --danger: #8C1F28;
+      --danger-soft: #FDECEE;
+      --map-bg: #E8EEF5;
+      --map-grid: #D5E0EC;
+      --font-sans: "Public Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #0B1018;
+      --bg-sidebar: #101822;
+      --bg-elevated: #141C27;
+      --bg-subtle: #1D2838;
+      --border: #1F2B3D;
+      --border-strong: #334155;
+      --text: #F8FAFC;
+      --text-sec: #CBD5E1;
+      --text-muted: #94A3B8;
+      --orange: #FF9A62;
+      --orange-text: #FF9A62;
+      --orange-soft: rgba(255, 154, 98, 0.14);
+      --blue: #60A5FA;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --green: #4ADE80;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --warn: #FCD34D;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #FCA5A5;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --map-bg: #0D1726;
+      --map-grid: #192942;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg-canvas); color: var(--text); line-height: 1.45; }
+    .mono { font-family: var(--font-mono); font-size: 11px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--orange); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+    .toolbar h1 { font-size: 14px; font-weight: 600; }
+    .toolbar .sub { font-size: 11px; color: var(--text-muted); }
+    .pill-demo { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--border); }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn { background: var(--bg-elevated); color: var(--text-sec); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 11.5px; font-weight: 500; cursor: pointer; }
+    .btn.active { background: var(--orange-soft); color: var(--orange-text); border-color: var(--orange); }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .mobile-wrap { max-width: 390px; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 16px; padding: 12px; }
+
+    .frame { background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; }
+    .frame-head {
+      background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 4px; background: var(--orange-soft); color: var(--orange-text); }
+    .score { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+    .frame-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .panel { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+    .p-head { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .p-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+    .mobile-wrap .g12 { grid-template-columns: 1fr; }
+    .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; }
+    .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c9 { grid-column: span 9; }
+    .mobile-wrap .c3, .mobile-wrap .c4, .mobile-wrap .c5, .mobile-wrap .c6, .mobile-wrap .c7, .mobile-wrap .c8, .mobile-wrap .c9 { grid-column: span 1; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th { text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 7px 10px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .b-orange { background: var(--orange-soft); color: var(--orange-text); }
+    .b-blue { background: var(--blue-soft); color: var(--blue); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-muted { background: var(--bg-subtle); color: var(--text-sec); }
+
+    .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--border); padding: 0 12px; background: var(--bg-elevated); font-size: 11.5px; overflow-x: auto; }
+    .tab { padding: 8px 2px; color: var(--text-sec); border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tab.on { color: var(--text); font-weight: 600; border-bottom-color: var(--orange); }
+
+    .map-canvas {
+      position: relative; min-height: 210px; border-radius: 7px; overflow: hidden;
+      background:
+        linear-gradient(var(--map-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, var(--map-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+        var(--map-bg);
+      border: 1px solid var(--border);
+    }
+    .corridor { position: absolute; height: 5px; border-radius: 999px; }
+    .map-chip { position: absolute; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; }
+
+    .bar-track { height: 7px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .notice { font-size: 11px; padding: 7px 10px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">
+      <div class="mark">IN</div>
+      <div>
+        <h1>INFRAOS V2 — Phase 04 Spatial Operations Five-Workspace Finalists</h1>
+        <div class="sub">Civic Atlas Enterprise · Tasks 12–16 · Design Approval Gate</div>
+      </div>
+      <span class="pill-demo">SYNTHETIC DEMO DATA ONLY</span>
+    </div>
+    <div class="controls">
+      <button class="btn active" onclick="setWs('all', this)">All 5 Finalists</button>
+      <button class="btn" onclick="setWs('portfolio', this)">1. Portfolio Explorer</button>
+      <button class="btn" onclick="setWs('studio', this)">2. Project Studio</button>
+      <button class="btn" onclick="setWs('roadsync', this)">3. RoadSync Hub</button>
+      <button class="btn" onclick="setWs('conflict', this)">4. Conflict Lab</button>
+      <button class="btn" onclick="setWs('inframap', this)">5. InfraMap Studio</button>
+      <button class="btn" id="mobBtn" onclick="toggleMob()">Mobile 390px</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="root" class="stack">
+
+      <!-- 1. PROJECTTRACE PORTFOLIO EXPLORER -->
+      <section class="frame" data-ws="portfolio">
+        <div class="frame-head">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="tag">Task 12</span><strong>ProjectTrace — Portfolio Explorer (Alt 1A)</strong></div>
+          <span class="score tabular">Rubric 92 / 100</span>
+        </div>
+        <div class="frame-body">
+          <div class="g12">
+            <div class="panel c8">
+              <div class="p-head"><span>Operational Project Register · URL-Synced Filters</span><span class="badge b-muted">Density: Compact</span></div>
+              <table>
+                <thead><tr><th>Code</th><th>Project & Agency</th><th>Status</th><th>Physical / Financial</th><th>Planned End</th></tr></thead>
+                <tbody>
+                  <tr style="background:var(--orange-soft)">
+                    <td class="mono">INF-204</td><td><strong>Kandy Outer Ring Culvert</strong><div style="font-size:10.5px;color:var(--text-muted)">RDA · Central</div></td>
+                    <td><span class="badge b-danger">Delayed</span></td><td class="tabular">62% phys · 48% fin</td><td class="tabular">28 Nov 2026</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">INF-211</td><td><strong>Galle Rd Drainage Corridor</strong><div style="font-size:10.5px;color:var(--text-muted)">NWSDB · Western</div></td>
+                    <td><span class="badge b-blue">Active</span></td><td class="tabular">78% phys · 71% fin</td><td class="tabular">14 Jan 2027</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel c4">
+              <div class="p-head"><span>Evidence Lens · Quick View</span><span class="mono">INF-204</span></div>
+              <div class="p-body">
+                <div class="row"><span>Agency</span><strong>RDA (Central)</strong></div>
+                <div class="row"><span>Physical (Claimed)</span><span class="badge b-muted tabular">62%</span></div>
+                <div class="row"><span>Verified Progress</span><span class="badge b-warn tabular">54%</span></div>
+                <div class="row"><span>Open Conflicts</span><span class="badge b-danger tabular">1 High</span></div>
+                <div style="font-size:11px;color:var(--orange-text);font-weight:600;">Open Project Studio →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROJECT STUDIO -->
+      <section class="frame" data-ws="studio">
+        <div class="frame-head">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="tag">Task 13</span><strong>ProjectTrace — Project Studio (Alt 2A)</strong></div>
+          <span class="score tabular">Rubric 93 / 100</span>
+        </div>
+        <div class="frame-body">
+          <div class="panel">
+            <div class="p-head"><span><span class="mono">INF-204</span> · Kandy Outer Ring Culvert Rehabilitation <span class="badge b-danger" style="margin-left:6px;">Delayed</span></span><span class="badge b-orange">Edit Project</span></div>
+            <div class="tabs">
+              <div class="tab on">Overview</div><div class="tab">Milestones</div><div class="tab">Timeline</div><div class="tab">Progress</div><div class="tab">Finance</div><div class="tab">Inspections</div><div class="tab">Risk</div>
+            </div>
+          </div>
+          <div class="g12">
+            <div class="panel c8">
+              <div class="p-head"><span>Delivery Timeline · Planned vs. Actual</span><span class="badge b-blue">Today: 02 Dec</span></div>
+              <div class="p-body">
+                <div style="font-size:11px;font-weight:600;">M1 · Sub-base Excavation (Completed)</div>
+                <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--green)"></div></div>
+                <div style="font-size:11px;font-weight:600;margin-top:4px;">M2 · Culvert Concrete Pour (Planned 28 Nov · Overdue)</div>
+                <div class="bar-track"><div class="bar-fill" style="width:68%;background:var(--danger)"></div></div>
+              </div>
+            </div>
+            <div class="panel c4">
+              <div class="p-head"><span>Progress Integrity (Never Merged)</span></div>
+              <div class="p-body">
+                <div class="row"><span>Physical (Reported)</span><strong class="tabular">62%</strong></div>
+                <div class="row"><span>Inspector Verified</span><strong class="tabular">54%</strong></div>
+                <div class="row"><span>Financial (Stored PAID)</span><strong class="tabular">48% (Provisional)</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ROADSYNC COORDINATION HUB -->
+      <section class="frame" data-ws="roadsync">
+        <div class="frame-head">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="tag">Task 14</span><strong>RoadSync — Coordination Hub (Alt 3A)</strong></div>
+          <span class="score tabular">Rubric 91 / 100</span>
+        </div>
+        <div class="frame-body">
+          <div class="notice"><strong>Coverage Indicator:</strong> Partial candidate scan (top 200 records in 30d window). Absence of listed conflicts does not guarantee zero national overlaps.</div>
+          <div class="g12">
+            <div class="panel c7">
+              <div class="p-head"><span>Priority Coordination Queue</span><span class="badge b-danger">2 Ack Needed</span></div>
+              <div class="p-body">
+                <div class="row"><div><strong>RSC-092 · Water Main / RDA Resurfacing</strong><div style="font-size:10.5px;color:var(--text-muted)">NWSDB ↔ RDA · Ack SLA 18h</div></div><span class="badge b-danger">Critical</span></div>
+                <div class="row"><div><strong>WR-2026-0148 · Borella Fiber Ducting</strong><div style="font-size:10.5px;color:var(--text-muted)">SLT ↔ CEB · Negotiation active</div></div><span class="badge b-warn">Pending</span></div>
+              </div>
+            </div>
+            <div class="panel c5">
+              <div class="p-head"><span>Work Request Pipeline</span><span class="badge b-muted">30d</span></div>
+              <div class="p-body">
+                <div class="row"><span>Approved</span><strong class="tabular">14</strong></div>
+                <div class="row"><span>In Coordination</span><strong class="tabular">6</strong></div>
+                <div class="row"><span>Draft</span><strong class="tabular">4</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ROADSYNC CONFLICT INTELLIGENCE LAB -->
+      <section class="frame" data-ws="conflict">
+        <div class="frame-head">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="tag">Task 15</span><strong>RoadSync — Conflict Intelligence Lab (Alt 4A)</strong></div>
+          <span class="score tabular">Rubric 94 / 100</span>
+        </div>
+        <div class="frame-body">
+          <div class="g12">
+            <div class="panel c3">
+              <div class="p-head"><span>Evidence Stack</span></div>
+              <div class="p-body">
+                <div class="row"><span>Conflict</span><span class="mono">RSC-092</span></div>
+                <div class="row"><span>Severity</span><span class="badge b-danger">Critical</span></div>
+                <div class="row"><span>Overlap</span><strong class="tabular">140m · 9d</strong></div>
+                <div class="row"><span>Agencies</span><span>RDA, NWSDB</span></div>
+              </div>
+            </div>
+            <div class="panel c6">
+              <div class="p-head"><span>Spatial Investigation Canvas (MapLibre)</span><span class="badge b-muted">Geometry Verified</span></div>
+              <div class="p-body">
+                <div class="map-canvas">
+                  <div class="corridor" style="top:86px;left:14%;width:68%;background:var(--blue);transform:rotate(-8deg);"></div>
+                  <div class="corridor" style="top:96px;left:32%;width:52%;background:var(--orange);transform:rotate(11deg);"></div>
+                  <div class="map-chip" style="top:72px;left:42%;border-color:var(--danger);color:var(--danger);">Overlap Zone · 140m</div>
+                  <div class="map-chip" style="bottom:10px;left:10px;">Legend: Blue=WR-A · Orange=WR-B · Red=Clash</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel c3">
+              <div class="p-head"><span>Resolution Desk</span></div>
+              <div class="p-body">
+                <div class="row"><span>RDA Ack</span><span class="badge b-green">Agreed</span></div>
+                <div class="row"><span>NWSDB Ack</span><span class="badge b-warn">Pending</span></div>
+                <div class="notice" style="font-size:10px;"><strong>Scenario Lab:</strong> Shift WR-B +10d -> 0d overlap (SIMULATED · NOT APPLIED)</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span>Schedule Overlap Ribbon · Parallel Tracks</span><span class="badge b-danger">9-Day Temporal Overlap</span></div>
+            <div class="p-body">
+              <div style="font-size:11px;">WR-A (RDA Resurfacing): 04 Dec — 18 Dec</div>
+              <div class="bar-track"><div class="bar-fill" style="margin-left:15%;width:45%;background:var(--blue)"></div></div>
+              <div style="font-size:11px;">WR-B (NWSDB Trench): 10 Dec — 26 Dec</div>
+              <div class="bar-track"><div class="bar-fill" style="margin-left:34%;width:48%;background:var(--orange)"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INFRAMAP SPATIAL INTELLIGENCE STUDIO -->
+      <section class="frame" data-ws="inframap">
+        <div class="frame-head">
+          <div style="display:flex;align-items:center;gap:8px;"><span class="tag">Task 16</span><strong>InfraMap — Spatial Intelligence Studio (Alt 5A)</strong></div>
+          <span class="score tabular">Rubric 94 / 100</span>
+        </div>
+        <div class="frame-body">
+          <div class="panel">
+            <div class="p-head">
+              <span>Edge-Docked Map Toolbar · Search · Basemap: Light/Dark · Fit Bounds · Saved Views · Data Health</span>
+              <span class="badge b-blue">MapLibre GL JS</span>
+            </div>
+          </div>
+          <div class="g12">
+            <div class="panel c3">
+              <div class="p-head"><span>Spatial Layer Dock</span></div>
+              <div class="p-body">
+                <div class="row"><span>☑ Projects (Active)</span><span class="badge b-orange tabular">24</span></div>
+                <div class="row"><span>☑ Work Requests</span><span class="badge b-blue tabular">17</span></div>
+                <div class="row"><span>☑ Conflicts</span><span class="badge b-danger tabular">5</span></div>
+                <div class="row"><span>☐ Assets (Hidden)</span><span class="badge b-muted">Off</span></div>
+              </div>
+            </div>
+            <div class="panel c6">
+              <div class="map-canvas" style="min-height:230px;">
+                <div class="corridor" style="top:60px;left:10%;width:72%;background:var(--orange);transform:rotate(-5deg);"></div>
+                <div class="corridor" style="top:135px;left:18%;width:60%;background:var(--blue);transform:rotate(7deg);"></div>
+                <div class="corridor" style="top:175px;left:28%;width:40%;background:var(--green);transform:rotate(-3deg);"></div>
+                <div class="map-chip" style="top:12px;left:12px;">Selected: INF-211 (Camera Preserved on Close)</div>
+                <div class="map-chip" style="bottom:10px;right:10px;">Viewport Capped: 46 / 500 max</div>
+              </div>
+            </div>
+            <div class="panel c3">
+              <div class="p-head"><span>Feature Inspector</span><span class="mono">INF-211</span></div>
+              <div class="p-body">
+                <div class="row"><span>Type</span><strong>Corridor Line</strong></div>
+                <div class="row"><span>Agency</span><strong>NWSDB</strong></div>
+                <div class="row"><span>Status</span><span class="badge b-blue">Active</span></div>
+                <div class="row"><span>Source</span><span class="mono">projects</span></div>
+                <div style="font-size:11px;color:var(--orange-text);font-weight:600;">Open in Project Studio →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const root = document.getElementById("root");
+    const frames = Array.from(document.querySelectorAll(".frame"));
+    let mob = false;
+    function toggleTheme() {
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    function toggleMob() {
+      mob = !mob;
+      document.getElementById("mobBtn").classList.toggle("active", mob);
+      root.className = mob ? "stack mobile-wrap" : "stack";
+    }
+    function setWs(ws, btn) {
+      document.querySelectorAll(".controls .btn").forEach(b => {
+        if (b.id !== "mobBtn" && b.id !== "themeBtn") b.classList.remove("active");
+      });
+      if (btn) btn.classList.add("active");
+      frames.forEach(f => f.classList.toggle("hidden", ws !== "all" && f.dataset.ws !== ws));
+    }
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("theme") === "dark") toggleTheme();
+    if (p.get("ws")) setWs(p.get("ws"));
+    if (p.get("mobile") === "1") toggleMob();
+  </script>
+</body>
+</html>

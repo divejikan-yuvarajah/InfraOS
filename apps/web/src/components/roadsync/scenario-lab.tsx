@@ -85,7 +85,17 @@ export function ScenarioLab({ id, prefill }: { id: string; prefill?: Handoff | n
       </section>
 
       {result ? (
-        <section className="rz-sec" aria-labelledby="sl-result"><h2 id="sl-result" className="sl-h">{copy.result}</h2>
+        <section className="rz-sec" aria-labelledby="sl-result">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="sl-result" className="sl-h">{copy.result}</h2>
+            <span
+              data-slot="simulation-disclaimer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[var(--status-warning-fg)]"
+            >
+              <AlertTriangleIcon aria-hidden="true" className="size-3.5" />
+              <span>SIMULATED — NOT APPLIED</span>
+            </span>
+          </div>
           {result.snapshot ? <p className="rs-help">{result.snapshot}</p> : null}
           <ResultCard r={result.result} copy={copy} bands={ac.bands} />
           <div className="rz-actions">

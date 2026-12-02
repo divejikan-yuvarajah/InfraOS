@@ -1,0 +1,12 @@
+# INFRAOS V2 — Phase 04 Feature Preservation & Guardrail Matrix
+
+**Date:** 2026-12-02
+
+| Module | Must-Preserve Capabilities | Must-Not-Do Guardrails |
+|---|---|---|
+| **ProjectTrace Portfolio Explorer** | Server-paginated `DataTable`, URL-synced filters (`q`, `status`, `type`, `sort`, `page`, `limit`), comfortable/compact density, role-hinted Create/Review actions, edit & review workflows | No decorative view switches without real behavior; no drag-and-drop status changes bypassing approvals; no client-side filtering over partial pages |
+| **Project Studio** | All 9 child routes (`/projects/[id]/overview`, `activity`, `milestones`, `timeline`, `progress`, `finance`, `inspections`, `risk`, `review`), role-gated tabs, deep links, browser history, milestone CRUD | Do not redesign global Finance, Risk, or Inspection modules; do not merge physical/financial/claimed/verified %; do not invent dependency records |
+| **RoadSync Coordination Hub** | Range filtering (`7d`/`30d`/`90d`/`12m`/`custom`), CSV export, work request list/wizard/detail, coordination rooms, approvals queue, history, `PartialScanBanner` | Do not fabricate avoided conflicts or savings; do not alter detection thresholds or geometry calculations |
+| **RoadSync Conflict Lab** | Conflict inbox, dossier 10-tab workflows, `ConflictMap`, `ScheduleOverlapChart`, optimistic-concurrency `version` mutations, `ScenarioLab` levers (`MAX_LEVERS`) & comparison runs (`MAX_COMPARE`), AI Advisor handoff | Do not present partial scan as complete; do not fabricate financial/carbon savings; do not let simulation mutate live schedules; do not present AI advice as official government decisions |
+| **InfraMap Spatial Studio** | MapLibre GL JS instance lifecycle, layer visibility/order/opacity, presets & faceted filters, URL view state, saved views, search, `FeatureDrawer` + `ResizeHandle`, mobile `BottomSheet`, `DataHealth`, `MapBrief`, `PerfHud`, `CommandPalette` | Do not replace MapLibre with another map SDK; do not CSS-invert WebGL canvas; do not reset map camera when closing inspector; do not expose unauthorized GeoJSON properties |
+| **Protected & Completed Phases** | All public/auth pages (`/`, `/login`, `/register`, `/signup`, `/forgot-password`, `/reset-password` + `/si/*`, `/ta/*`) and all 6 Phase 03 role dashboards | Zero modifications to protected pages; zero regression to Phase 02 tokens or Phase 03 dashboards |
