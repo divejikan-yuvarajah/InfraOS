@@ -145,31 +145,323 @@ export function ConflictDossier({ id }: { id: string }) {
 
         <Lifecycle d={d} copy={copy} locale={locale} />
 
-        <div className="cr-cols">
-          <aside className="cr-mapcard">
-            {map.data ? <ConflictMap mode="dossier" features={mapFeatures} label={copy.map.aria} onSelect={(rid) => router.push(`/roadsync/conflicts/${rid}`)} /> : <p className="rs-help">{map.isError ? copy.dossier.noMap : copy.states.loading}</p>}
-            <label className="cr-toggle"><input type="checkbox" checked={related} onChange={(e) => setRelated(e.target.checked)} /> {copy.dossier.mapToggle}</label>
+        {/* Phase 04B 3-Pane Conflict Intelligence Lab: Left Evidence Stack · Center Spatial Canvas & Tabs · Right Resolution Desk */}
+        <div
+          data-slot="conflict-lab-3pane"
+          className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-start"
+        >
+          {/* Left Pane: Conflict Evidence Stack */}
+          <aside
+            data-slot="conflict-evidence-stack"
+            aria-label={copy.dossier.why}
+            className="space-y-3 rounded-lg border border-border bg-surface p-4 xl:col-span-3"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+              <h2 className="text-sm font-semibold text-text">Conflict Evidence</h2>
+              <BandPill band={d.severity.band} copy={ac} />
+            </div>
+            <dl className="divide-y divide-border text-xs">
+              <div className="flex items-center justify-between gap-2 py-2">
+                <dt className="text-text-muted">Record</dt>
+                <dd className="font-mono font-semibold text-text">{d.conflictNo}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-2">
+                <dt className="text-text-muted">Severity score</dt>
+                <dd className="tabular-nums font-semibold text-text">{d.severity.score}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-2">
+                <dt className="text-text-muted">Party A</dt>
+                <dd className="truncate text-right font-medium text-text" title={d.parties.a.title}>
+                  {d.parties.a.ref} · {d.parties.a.agencyName ?? "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-2">
+                <dt className="text-text-muted">Party B</dt>
+                <dd className="truncate text-right font-medium text-text" title={d.parties.b.title}>
+                  {d.parties.b.ref} · {d.parties.b.agencyName ?? "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-2">
+                <dt className="text-text-muted">Temporal overlap</dt>
+                <dd className="tabular-nums font-medium text-text">
+                  {d.temporal?.overlapStart && d.temporal?.overlapEnd
+                    ? `${d.temporal.overlapStart.slice(0, 10)} → ${d.temporal.overlapEnd.slice(0, 10)}`
+                    : "Unavailable"}
+                </dd>
+              </div>
+            </dl>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                className="rs-btn w-full justify-center"
+                onClick={() =>
+                  void downloadFile(evidencePath(id), `${d.conflictNo}.geojson`).catch(() =>
+                    setToast(copy.states.failed),
+                  )
+                }
+              >
+                <DownloadIcon aria-hidden="true" /> {copy.dossier.evidence}
+              </button>
+            </div>
           </aside>
-          <section className="cr-tabs">
-            <div role="tablist" className="cr-tablist" aria-label={copy.title}>
-              {TABS.map((t) => <button key={t} id={`cr-tab-${t}`} role="tab" type="button" aria-selected={tab === t} aria-controls={`cr-panel-${t}`} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}
-                onKeyDown={(e) => { const i = TABS.indexOf(t); const next = e.key === "ArrowRight" ? TABS[(i + 1) % TABS.length] : e.key === "ArrowLeft" ? TABS[(i - 1 + TABS.length) % TABS.length] : null; if (next) { e.preventDefault(); setTab(next); document.getElementById(`cr-tab-${next}`)?.focus(); } }}>{t === "coordination" ? <>{cc.integrations.tab}{coord.data && coord.data.coordination.activeCount > 0 ? <span className="cr-tabcount"> ({coord.data.coordination.activeCount})</span> : null}</> : t === "advisor" ? <>{getAdvisorCopy(locale).tab}{advCache.data?.available ? <span className="cr-tabcount"> ({advCache.data.count})</span> : null}</> : t === "resolution" ? rc.tab : t === "history" ? rc.historyTab : copy.dossier.tabs[t]}</button>)}
+
+          {/* Center Pane: Spatial Investigation Canvas + Deep Tabs */}
+          <div className="min-w-0 space-y-4 xl:col-span-6">
+            <div data-slot="conflict-spatial-canvas" className="cr-mapcard">
+              {map.data ? (
+                <ConflictMap
+                  mode="dossier"
+                  features={mapFeatures}
+                  label={copy.map.aria}
+                  onSelect={(rid) => router.push(`/roadsync/conflicts/${rid}`)}
+                />
+              ) : (
+                <p className="rs-help">{map.isError ? copy.dossier.noMap : copy.states.loading}</p>
+              )}
+              <label className="cr-toggle">
+                <input
+                  type="checkbox"
+                  checked={related}
+                  onChange={(e) => setRelated(e.target.checked)}
+                />{" "}
+                {copy.dossier.mapToggle}
+              </label>
             </div>
-            <div role="tabpanel" id={`cr-panel-${tab}`} aria-labelledby={`cr-tab-${tab}`} className="cr-panel">
-              {tab === "overview" ? <Overview d={d} copy={copy} /> : null}
-              {tab === "coordination" ? <CoordinationTab d={d} data={coord.data ?? null} loading={coord.isPending} copy={cc} locale={locale} /> : null}
-              {tab === "advisor" ? <AdvisorPanel conflictId={id} locale={locale} /> : null}
-              {tab === "resolution" ? <ResolutionTab conflictId={id} locale={locale} parties={[d.parties.a, d.parties.b].map((p) => ({ id: p.id, ref: p.ref, agencyName: p.agencyName }))} /> : null}
-              {tab === "history" ? <HistoryTab conflictId={id} conflictNo={d.conflictNo} locale={locale} /> : null}
-              {tab === "stakeholders" ? <><label className="cr-toggle"><input type="checkbox" checked={stanceMode && Boolean(coord.data?.items[0])} disabled={!coord.data?.items[0]} onChange={(e) => setStanceMode(e.target.checked)} /> {cc.integrations.stanceMode}</label>{stanceMode && coord.data?.items[0] ? <p className="rs-help">{cc.integrations.stanceLegend}</p> : null}<StakeholderConstellation stances={stanceMode && coord.data?.items[0] ? Object.fromEntries(coord.data.items[0].participants.map((p) => [p.agencyId, { stance: p.stance, label: cc.stance[p.stance] }])) : null} d={d} copy={copy} locale={locale} now={now} bandLabel={ac.bands[d.severity.band]} canManage={d.canAct.manageAgencies}
-                handlers={{ onSetLead: (agencyId) => setDialog({ kind: "lead", agencyId }), onExclude: (agencyId) => setDialog({ kind: "exclude", agencyId }), onRestore: (agencyId) => restore.mutate(agencyId), onAdd: () => setDialog({ kind: "add" }) }} /></> : null}
-              {tab === "timeline" ? <Timeline d={d} copy={copy} locale={locale} /> : null}
-              {tab === "notes" ? <Notes d={d} copy={copy} national={d.canAct.dismiss || d.canAct.reopen} onChanged={refresh} onError={failure} /> : null}
-              {tab === "related" ? <Related d={d} copy={copy} /> : null}
-              {tab === "evidence" ? <Evidence d={d} copy={copy} onDownload={() => void downloadFile(evidencePath(id), `${d.conflictNo}.geojson`).catch(() => setToast(copy.states.failed))} /> : null}
+
+            <section className="cr-tabs">
+              <div role="tablist" className="cr-tablist" aria-label={copy.title}>
+                {TABS.map((t) => (
+                  <button
+                    key={t}
+                    id={`cr-tab-${t}`}
+                    role="tab"
+                    type="button"
+                    aria-selected={tab === t}
+                    aria-controls={`cr-panel-${t}`}
+                    tabIndex={tab === t ? 0 : -1}
+                    onClick={() => setTab(t)}
+                    onKeyDown={(e) => {
+                      const i = TABS.indexOf(t);
+                      const next =
+                        e.key === "ArrowRight"
+                          ? TABS[(i + 1) % TABS.length]
+                          : e.key === "ArrowLeft"
+                            ? TABS[(i - 1 + TABS.length) % TABS.length]
+                            : null;
+                      if (next) {
+                        e.preventDefault();
+                        setTab(next);
+                        document.getElementById(`cr-tab-${next}`)?.focus();
+                      }
+                    }}
+                  >
+                    {t === "coordination" ? (
+                      <>
+                        {cc.integrations.tab}
+                        {coord.data && coord.data.coordination.activeCount > 0 ? (
+                          <span className="cr-tabcount"> ({coord.data.coordination.activeCount})</span>
+                        ) : null}
+                      </>
+                    ) : t === "advisor" ? (
+                      <>
+                        {getAdvisorCopy(locale).tab}
+                        {advCache.data?.available ? (
+                          <span className="cr-tabcount"> ({advCache.data.count})</span>
+                        ) : null}
+                      </>
+                    ) : t === "resolution" ? (
+                      rc.tab
+                    ) : t === "history" ? (
+                      rc.historyTab
+                    ) : (
+                      copy.dossier.tabs[t]
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div role="tabpanel" id={`cr-panel-${tab}`} aria-labelledby={`cr-tab-${tab}`} className="cr-panel">
+                {tab === "overview" ? <Overview d={d} copy={copy} /> : null}
+                {tab === "coordination" ? (
+                  <CoordinationTab d={d} data={coord.data ?? null} loading={coord.isPending} copy={cc} locale={locale} />
+                ) : null}
+                {tab === "advisor" ? <AdvisorPanel conflictId={id} locale={locale} /> : null}
+                {tab === "resolution" ? (
+                  <ResolutionTab
+                    conflictId={id}
+                    locale={locale}
+                    parties={[d.parties.a, d.parties.b].map((p) => ({
+                      id: p.id,
+                      ref: p.ref,
+                      agencyName: p.agencyName,
+                    }))}
+                  />
+                ) : null}
+                {tab === "history" ? <HistoryTab conflictId={id} conflictNo={d.conflictNo} locale={locale} /> : null}
+                {tab === "stakeholders" ? (
+                  <>
+                    <label className="cr-toggle">
+                      <input
+                        type="checkbox"
+                        checked={stanceMode && Boolean(coord.data?.items[0])}
+                        disabled={!coord.data?.items[0]}
+                        onChange={(e) => setStanceMode(e.target.checked)}
+                      />{" "}
+                      {cc.integrations.stanceMode}
+                    </label>
+                    {stanceMode && coord.data?.items[0] ? (
+                      <p className="rs-help">{cc.integrations.stanceLegend}</p>
+                    ) : null}
+                    <StakeholderConstellation
+                      stances={
+                        stanceMode && coord.data?.items[0]
+                          ? Object.fromEntries(
+                              coord.data.items[0].participants.map((p) => [
+                                p.agencyId,
+                                { stance: p.stance, label: cc.stance[p.stance] },
+                              ]),
+                            )
+                          : null
+                      }
+                      d={d}
+                      copy={copy}
+                      locale={locale}
+                      now={now}
+                      bandLabel={ac.bands[d.severity.band]}
+                      canManage={d.canAct.manageAgencies}
+                      handlers={{
+                        onSetLead: (agencyId) => setDialog({ kind: "lead", agencyId }),
+                        onExclude: (agencyId) => setDialog({ kind: "exclude", agencyId }),
+                        onRestore: (agencyId) => restore.mutate(agencyId),
+                        onAdd: () => setDialog({ kind: "add" }),
+                      }}
+                    />
+                  </>
+                ) : null}
+                {tab === "timeline" ? <Timeline d={d} copy={copy} locale={locale} /> : null}
+                {tab === "notes" ? (
+                  <Notes
+                    d={d}
+                    copy={copy}
+                    national={d.canAct.dismiss || d.canAct.reopen}
+                    onChanged={refresh}
+                    onError={failure}
+                  />
+                ) : null}
+                {tab === "related" ? <Related d={d} copy={copy} /> : null}
+                {tab === "evidence" ? (
+                  <Evidence
+                    d={d}
+                    copy={copy}
+                    onDownload={() =>
+                      void downloadFile(evidencePath(id), `${d.conflictNo}.geojson`).catch(() =>
+                        setToast(copy.states.failed),
+                      )
+                    }
+                  />
+                ) : null}
+              </div>
+            </section>
+          </div>
+
+          {/* Right Pane: Resolution Desk */}
+          <aside
+            data-slot="conflict-resolution-desk"
+            aria-label={rc.tab}
+            className="space-y-3 rounded-lg border border-border bg-surface p-4 xl:col-span-3"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+              <h2 className="text-sm font-semibold text-text">Resolution Desk</h2>
+              <StatusPill status={d.status} copy={copy} />
             </div>
-          </section>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-text-muted">Acknowledgements</span>
+                <AckSegments row={d} copy={copy} />
+              </div>
+              {myAgency && myAgency.ack.status === "pending" && isAckOpen(d.status) ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-text-muted">My agency SLA</span>
+                  <SlaChip due={myAgency.ackDueAt} now={now} copy={copy} locale={locale} />
+                </div>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-2 pt-1">
+              {d.canAct.acknowledge ? (
+                <button
+                  type="button"
+                  className="rs-btn is-primary w-full justify-center"
+                  onClick={() => setDialog({ kind: "ack" })}
+                >
+                  <CheckIcon aria-hidden="true" /> {copy.dossier.acknowledge}
+                </button>
+              ) : null}
+              <Link href={`/roadsync/conflicts/${id}/lab`} className="rs-btn w-full justify-center">
+                Scenario Lab →
+              </Link>
+              <Link href={`/roadsync/conflicts/${id}/advisor`} className="rs-btn w-full justify-center">
+                {getAdvisorCopy(locale).tab} →
+              </Link>
+              <button
+                type="button"
+                className="rs-btn w-full justify-center"
+                onClick={() => setTab("coordination")}
+              >
+                {cc.integrations.tab}
+                {coord.data && coord.data.coordination.activeCount > 0
+                  ? ` (${coord.data.coordination.activeCount})`
+                  : ""}
+              </button>
+            </div>
+          </aside>
         </div>
+
+        {/* Bottom Panel: Expandable Schedule Overlap Ribbon */}
+        <section
+          data-slot="schedule-overlap-ribbon"
+          aria-label="Schedule Overlap Ribbon"
+          className="rounded-lg border border-border bg-surface p-4"
+        >
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+            <h2 className="text-sm font-semibold text-text">Schedule Overlap Ribbon</h2>
+            <span className="font-mono text-xs text-text-muted">
+              {d.temporal?.overlapStart && d.temporal?.overlapEnd
+                ? `${d.temporal.overlapStart.slice(0, 10)} → ${d.temporal.overlapEnd.slice(0, 10)}`
+                : "No temporal overlap interval recorded"}
+            </span>
+          </div>
+          {d.parties.a.plannedStart && d.parties.a.plannedEnd && d.parties.b.plannedStart && d.parties.b.plannedEnd ? (
+            <ScheduleOverlapChart
+              self={{
+                key: "a",
+                label: d.parties.a.ref,
+                start: d.parties.a.plannedStart,
+                end: d.parties.a.plannedEnd,
+                color: "#1D4ED8",
+                overlap:
+                  d.temporal?.overlapStart && d.temporal?.overlapEnd
+                    ? { start: d.temporal.overlapStart, end: d.temporal.overlapEnd }
+                    : null,
+              }}
+              lanes={[
+                {
+                  key: "b",
+                  label: d.parties.b.ref,
+                  start: d.parties.b.plannedStart,
+                  end: d.parties.b.plannedEnd,
+                  color: "#FF5B00",
+                  overlap:
+                    d.temporal?.overlapStart && d.temporal?.overlapEnd
+                      ? { start: d.temporal.overlapStart, end: d.temporal.overlapEnd }
+                      : null,
+                },
+              ]}
+            />
+          ) : (
+            <p className="text-xs text-text-secondary">
+              Planned schedule intervals are unavailable for one or both conflicting records; no guessed span is rendered.
+            </p>
+          )}
+        </section>
 
         <ActionDialog dialog={dialog} copy={copy} agencyName={myAgency?.agencyName ?? d.parties.a.agencyName ?? ""} busy={ack.isPending || dismiss.isPending || reopen.isPending || lead.isPending || add.isPending || exclude.isPending}
           onClose={() => setDialog(null)}
