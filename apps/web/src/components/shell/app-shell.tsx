@@ -21,6 +21,8 @@ import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { useShellState } from "./use-shell-state";
 
+import "@/styles/mission-control.css";
+import "@/styles/mission-control-dashboard.css";
 import "@/styles/site-plan-legacy.css";
 
 export type AppShellPreviewOverride = {
@@ -104,7 +106,7 @@ export function AppShell({
 
       <aside
         aria-label={copy.primaryNavLabel}
-        className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-[var(--motion-slow)] ease-[var(--motion-ease)] ${
           s.collapsed ? "w-16" : "w-60"
         }`}
       >
