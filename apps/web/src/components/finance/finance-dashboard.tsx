@@ -44,24 +44,35 @@ function FinKpi({ label, value, hint, active, onClick, href, ariaLabel, loading 
 function ProjectDrawer({ row, copy, locale, onClose }: Common & { row: PortfolioRow | null; onClose: () => void }) {
   return (
     <Sheet open={row !== null} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader><SheetTitle>{row?.code ?? copy.dashboard.drawer.title}</SheetTitle><SheetDescription>{row?.title}</SheetDescription></SheetHeader>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md" data-slot="finance-evidence-lens">
+        <SheetHeader className="border-b border-border pb-3">
+          <div className="flex items-center gap-2">
+            {row?.code ? (
+              <span className="rounded bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-text-secondary">
+                {row.code}
+              </span>
+            ) : null}
+            <StatusBadge variant="neutral" label="Stored PAID · Provisional" size="sm" />
+          </div>
+          <SheetTitle className="text-base">{row?.title ?? copy.dashboard.drawer.title}</SheetTitle>
+          <SheetDescription>{row?.contractor ?? copy.dashboard.drawer.title}</SheetDescription>
+        </SheetHeader>
         {row ? (
-          <div className="fin-drawer-body">
-            <dl className="fin-kv">
-              <dt>{copy.dashboard.table.budget}</dt><dd><MoneyText minor={row.budgetMinor} locale={locale} /></dd>
-              <dt>{copy.dashboard.table.committed}</dt><dd><MoneyText minor={row.committedMinor} locale={locale} /></dd>
-              <dt>{copy.dashboard.table.paid}</dt><dd><MoneyText minor={row.paidMinor} locale={locale} /></dd>
-              <dt>{copy.kpi.pending}</dt><dd><MoneyText minor={row.pendingMinor} locale={locale} /></dd>
-              <dt>{copy.dashboard.table.utilization}</dt><dd>{percentFromBp(row.utilizationBp)}</dd>
-              <dt>{copy.intel.gap}</dt><dd>{row.gapTenths === null ? copy.intel.notEnough : ppFromTenths(row.gapTenths)}</dd>
-              {row.contractor ? <><dt>{copy.dashboard.table.contractor}</dt><dd>{row.contractor}</dd></> : null}
+          <div className="fin-drawer-body space-y-4 pt-4">
+            <dl className="divide-y divide-border rounded-lg border border-border bg-background/50 text-sm">
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.dashboard.table.budget}</dt><dd className="tabular-nums font-semibold text-text"><MoneyText minor={row.budgetMinor} locale={locale} /></dd></div>
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.dashboard.table.committed}</dt><dd className="tabular-nums font-semibold text-text"><MoneyText minor={row.committedMinor} locale={locale} /></dd></div>
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.dashboard.table.paid}</dt><dd className="tabular-nums font-semibold text-[var(--status-success-fg)]"><MoneyText minor={row.paidMinor} locale={locale} /></dd></div>
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.kpi.pending}</dt><dd className="tabular-nums font-semibold text-[var(--status-warning-fg)]"><MoneyText minor={row.pendingMinor} locale={locale} /></dd></div>
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.dashboard.table.utilization}</dt><dd className="tabular-nums font-medium text-text">{percentFromBp(row.utilizationBp)}</dd></div>
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.intel.gap}</dt><dd className="tabular-nums font-medium text-text">{row.gapTenths === null ? copy.intel.notEnough : ppFromTenths(row.gapTenths)}</dd></div>
+              {row.contractor ? <div className="flex items-center justify-between gap-3 px-3.5 py-2.5"><dt className="text-text-secondary">{copy.dashboard.table.contractor}</dt><dd className="font-medium text-text">{row.contractor}</dd></div> : null}
             </dl>
             <DualBar financialBp={row.financialBp} physicalBp={row.physicalBp} basis={row.basis} copy={copy} />
             <div className="ctr-chips">
               {row.flags.length === 0 ? <span className="ctr-small">{copy.flags.none}</span> : row.flags.map((f) => <Chip key={f.code} tone={f.severity === "HIGH" ? "critical" : f.severity === "MEDIUM" ? "pending" : "neutral"}>{flagText(copy, { code: f.code, params: {} }, locale).label} · {copy.flags.confidence[f.confidence]}</Chip>)}
             </div>
-            <Link className="ctr-btn is-primary" href={`/projects/${row.id}/finance`}>{copy.common.openFinance}</Link>
+            <Link className="ctr-btn is-primary w-full justify-center" href={`/projects/${row.id}/finance`}>{copy.common.openFinance}</Link>
           </div>
         ) : null}
       </SheetContent>
@@ -175,7 +186,13 @@ export function FinanceDashboard() {
         ) : null}
 
         {summary.error ? <div role="alert" className="rounded-lg border border-border bg-surface ctr-panel"><p className="ctr-error">{err(summary.error)}</p><div><button type="button" className="ctr-btn" onClick={() => void summary.refetch()}>{copy.common.retry}</button></div></div> : null}
-        <div role="group" aria-label={copy.title} className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <section
+          data-slot="fiscal-signal-strip"
+          role="group"
+          aria-label={copy.title}
+          className="overflow-hidden rounded-lg border border-border bg-surface"
+        >
+          <div className="grid grid-cols-2 divide-y divide-border lg:grid-cols-5 lg:divide-x lg:divide-y-0">
           {summary.isLoading ? (
             [0, 1, 2, 3, 4].map((i) => <FinKpi key={i} label={copy.title} loading />)
           ) : s ? (
@@ -218,8 +235,15 @@ export function FinanceDashboard() {
               />
             </>
           ) : null}
-        </div>
-        {s?.truncated ? <p className="ctr-small">{fill(copy.dashboard.table.truncated, { n: 500 })}</p> : null}
+          </div>
+          <div
+            data-slot="provisional-paid-note"
+            className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface-muted/40 px-4 py-2 text-xs text-text-secondary"
+          >
+            <span>Stored PAID figures are provisional recorded payments, not bank-reconciled expenditure.</span>
+            {s?.truncated ? <span className="font-medium text-[var(--status-warning-fg)]">{fill(copy.dashboard.table.truncated, { n: 500 })}</span> : null}
+          </div>
+        </section>
 
         <section className="rounded-lg border border-border bg-surface ctr-panel" aria-label={copy.dashboard.quadrant.title}>
           <div className="ctr-bar"><h2>{copy.dashboard.quadrant.title}</h2>

@@ -26,15 +26,33 @@ function Card({ row, copy, locale, onStart, starting }: { row: InspectionRow; co
     : row.status === "REQUIRES_REVIEW" ? <Link className="ctr-btn is-primary" href={`/inspections/${row.id}/report`}>{copy.my.revise}</Link>
     : <Link className="ctr-btn" href={`/inspections/${row.id}`}>{copy.my.view}</Link>;
   return (
-    <div className="ins-card" data-overdue={row.overdue}>
+    <div
+      data-slot="inspection-agenda-card"
+      className="ins-card rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong"
+      data-overdue={row.overdue}
+    >
       <div className="ins-card-top">
-        <div><strong>{fmtTime(row.inspectionDate, locale)}</strong> · <Link className="ins-link" href={`/inspections/${row.id}`}>{row.projectCode}</Link><br /><span className="ins-muted">{row.projectTitle}</span></div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="tabular-nums text-sm text-text">{fmtTime(row.inspectionDate, locale)}</strong>
+            <Link className="ins-link font-mono text-xs font-semibold" href={`/inspections/${row.id}`}>
+              {row.projectCode}
+            </Link>
+            <span className="font-mono text-xs text-text-muted">{row.inspectionNo}</span>
+          </div>
+          <p className="mt-0.5 truncate text-sm text-text-secondary">{row.projectTitle}</p>
+        </div>
         <PriorityChip priority={row.priority} copy={copy} />
       </div>
-      <div className="ctr-row"><StatusBadge status={row.status} overdue={row.overdue} copy={copy} />{row.dueIn24h ? <span className="ins-prio" data-p="HIGH">{copy.my.dueSoon}</span> : null}</div>
-      <span className="ins-muted">{copy.type[row.inspectionType]} · {fmtDate(row.inspectionDate, locale)} · {row.inspectionNo}</span>
-      {row.status === "SCHEDULED" && row.canStart === false ? <span className="ins-muted">{copy.my.windowNote}</span> : null}
-      <div className="ctr-row">{action}</div>
+      <div className="ctr-row mt-2">
+        <StatusBadge status={row.status} overdue={row.overdue} copy={copy} />
+        {row.dueIn24h ? <span className="ins-prio" data-p="HIGH">{copy.my.dueSoon}</span> : null}
+      </div>
+      <span className="ins-muted mt-1 block text-xs">
+        {copy.type[row.inspectionType]} · {fmtDate(row.inspectionDate, locale)}
+      </span>
+      {row.status === "SCHEDULED" && row.canStart === false ? <span className="ins-muted text-xs">{copy.my.windowNote}</span> : null}
+      <div className="ctr-row mt-3 [&>*]:min-h-11">{action}</div>
     </div>
   );
 }
@@ -68,6 +86,36 @@ export function MyWorkClient() {
         <p><strong>{fill(copy.my.greeting, { date: fmtDayLong(new Date(), locale) })}</strong></p>
         {q.isPending ? <Skeletons /> : q.isError ? <ErrorState error={q.error} copy={copy} onRetry={() => void q.refetch()} /> : (
           <>
+            <section
+              data-slot="inspection-workload-strip"
+              aria-label={copy.my.title}
+              className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+            >
+              <div className="px-4 py-3">
+                <p className="text-xs font-medium text-text-secondary">{copy.my.overdue}</p>
+                <p className={`mt-1 tabular-nums text-xl font-bold ${q.data.overdue.length > 0 ? "text-[var(--status-danger-fg)]" : "text-text"}`}>
+                  {q.data.overdue.length}
+                </p>
+              </div>
+              <div className="px-4 py-3">
+                <p className="text-xs font-medium text-text-secondary">{copy.my.today}</p>
+                <p className="mt-1 tabular-nums text-xl font-bold text-[var(--status-info-fg)]">
+                  {q.data.today.length}
+                </p>
+              </div>
+              <div className="px-4 py-3">
+                <p className="text-xs font-medium text-text-secondary">{copy.my.revisions}</p>
+                <p className={`mt-1 tabular-nums text-xl font-bold ${q.data.revisions.length > 0 ? "text-[var(--status-warning-fg)]" : "text-text"}`}>
+                  {q.data.revisions.length}
+                </p>
+              </div>
+              <div className="px-4 py-3">
+                <p className="text-xs font-medium text-text-secondary">{copy.my.inProgress}</p>
+                <p className="mt-1 tabular-nums text-xl font-bold text-text">
+                  {q.data.inProgress.length}
+                </p>
+              </div>
+            </section>
             {q.data.overdue.length ? <Section title={copy.my.overdue} rows={q.data.overdue} empty="" {...common} /> : null}
             <Section title={copy.my.today} rows={q.data.today.filter((r) => !r.overdue)} empty={copy.my.nothingToday} {...common} />
             <Section title={copy.my.revisions} rows={q.data.revisions} empty={copy.my.nothingRevisions} {...common} />

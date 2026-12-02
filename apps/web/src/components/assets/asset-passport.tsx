@@ -196,10 +196,27 @@ export function AssetPassport({ id }: { id: string }) {
       <div className="ins ast ast-print">
         {q.isPending ? <Skeletons /> : q.isError ? <ErrorState error={q.error} copy={copy} onRetry={() => void q.refetch()} /> : a ? (
           <>
-            <section className="ins-panel">
-              <div className="ctr-row">
-                <ConditionChip value={a.condition.value} copy={copy} /><BasisChip basis={a.condition.basis} copy={copy} /><OpStatusChip status={a.operationalStatus} copy={copy} />
-                <Chip tone="neutral">{copy.origin[a.origin as keyof typeof copy.origin] ?? a.origin}</Chip>
+            <section
+              data-slot="asset-passport-bar"
+              className="ins-panel rounded-lg border border-border border-l-4 border-l-primary bg-surface p-4"
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-text">
+                    {a.assetNo ?? "—"}
+                  </span>
+                  <ConditionChip value={a.condition.value} copy={copy} />
+                  <BasisChip basis={a.condition.basis} copy={copy} />
+                  <OpStatusChip status={a.operationalStatus} copy={copy} />
+                  <Chip tone="neutral">{copy.origin[a.origin as keyof typeof copy.origin] ?? a.origin}</Chip>
+                </div>
+                <Link
+                  href="/maintenance"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-text-secondary hover:bg-surface-muted hover:text-text"
+                >
+                  <WrenchIcon aria-hidden="true" className="size-3.5" />
+                  <span>{copy.maintPanel.title}</span>
+                </Link>
               </div>
               <Kv rows={[
                 [ps.owner, a.owner.name], [ps.builtBy, a.constructionAgency?.name ?? null], [ps.handover, a.handoverAt ? fmtDate(a.handoverAt, locale) : null],

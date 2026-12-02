@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { FilterIcon, PlusIcon, XIcon } from "lucide-react";
+import { EyeIcon, FilterIcon, PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -71,6 +71,7 @@ export function ContractorsPageClient() {
   const [searchDraft, setSearchDraft] = useState(urlState.q);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [intent, setIntent] = useState<RowIntent | null>(null);
+  const [previewRow, setPreviewRow] = useState<DirectoryRow | null>(null);
   if (tracked !== serialized) { setTracked(serialized); setState(urlState); setSearchDraft(urlState.q); }
 
   useEffect(() => {
@@ -138,6 +139,22 @@ export function ContractorsPageClient() {
       { id: "evidence", header: copy.directory.columnEvidence, enableSorting: false, cell: ({ row }) => <EvidenceMeter level={row.original.evidenceLevel} copy={copy} /> } as ColumnDef<DirectoryRow, unknown>,
       { id: "band", header: copy.directory.columnBand, enableSorting: false, cell: ({ row }) => <BandChip band={row.original.reliabilityBand} copy={copy} /> } as ColumnDef<DirectoryRow, unknown>,
     ] : []),
+    {
+      id: "inspect",
+      header: () => <span className="ctr-sr">Inspect</span>,
+      enableSorting: false,
+      cell: ({ row }) => (
+        <button
+          type="button"
+          onClick={() => setPreviewRow(row.original)}
+          aria-label={`Quick view ${row.original.name}`}
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text"
+        >
+          <EyeIcon aria-hidden="true" className="size-3.5" />
+          <span>Inspect</span>
+        </button>
+      ),
+    },
     { id: "actions", header: () => <span className="ctr-sr">{copy.common.actions}</span>, enableSorting: false, cell: ({ row }) => <RowActions row={row.original} copy={copy} roleKey={keys.roleKey} onIntent={setIntent} /> },
   ];
 
@@ -354,6 +371,55 @@ export function ContractorsPageClient() {
       {intent?.kind === "assign" ? (
         <AssignDialog open onOpenChange={(o) => { if (!o) intentDone(); }} copy={copy} locale={locale} contractor={{ id: intent.row.id, name: intent.row.name }} />
       ) : null}
+
+      <Sheet open={previewRow !== null} onOpenChange={(o) => { if (!o) setPreviewRow(null); }}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md" data-slot="partner-evidence-lens">
+          <SheetHeader className="border-b border-border pb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {previewRow?.registrationNumber ? (
+                <span className="rounded bg-surface-muted px-2 py-0.5 font-mono text-xs font-semibold text-text-secondary">
+                  {previewRow.registrationNumber}
+                </span>
+              ) : null}
+              {previewRow ? <StatusBadge status={previewRow.status} copy={copy} /> : null}
+            </div>
+            <SheetTitle className="text-base">{previewRow?.name}</SheetTitle>
+            <SheetDescription>
+              {previewRow?.category ? copy.categories[previewRow.category] : copy.title}
+            </SheetDescription>
+          </SheetHeader>
+          {previewRow ? (
+            <div className="space-y-4 pt-4 text-sm">
+              <dl className="divide-y divide-border rounded-lg border border-border bg-background/50">
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <dt className="text-text-secondary">{copy.filters.status}</dt>
+                  <dd><StatusBadge status={previewRow.status} copy={copy} /></dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <dt className="text-text-secondary">{copy.filters.category}</dt>
+                  <dd className="font-medium text-text">{previewRow.category ? copy.categories[previewRow.category] : "—"}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <dt className="text-text-secondary">Certifications</dt>
+                  <dd><CertChip counts={previewRow.certifications} copy={copy} /></dd>
+                </div>
+                {showRisk ? (
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                    <dt className="text-text-secondary">Recorded Reliability</dt>
+                    <dd className="flex items-center gap-2">
+                      <BandChip band={previewRow.reliabilityBand} copy={copy} />
+                      <EvidenceMeter level={previewRow.evidenceLevel} copy={copy} />
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+              <Link className="ctr-btn is-primary w-full justify-center" href={`/contractors/${previewRow.id}`}>
+                Open Partner Profile →
+              </Link>
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </StaffWorkspaceShell>
   );
 }
