@@ -31,12 +31,24 @@ export function RecordHeader({
 }) {
   const context = [eyebrow, scopeLabel].filter(Boolean).join(" · ");
   return (
-    <section className={cn("mb-4 space-y-3 border-b border-border pb-4", className)}>
+    <section
+      data-slot="project-studio-header"
+      className={cn(
+        "mb-4 space-y-3 rounded-lg border border-border bg-surface px-5 py-4",
+        className,
+      )}
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
-          {context ? <p className="type-caption text-text-secondary">{context}</p> : null}
-          <h1 className="type-page-title text-text">{title}</h1>
-          {subtitle ? <div className="type-body-small text-text-secondary">{subtitle}</div> : null}
+          {context ? (
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.05em] text-text-muted">
+              {context}
+            </p>
+          ) : null}
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-text sm:text-2xl">
+            {title}
+          </h1>
+          {subtitle ? <div className="text-sm text-text-secondary">{subtitle}</div> : null}
         </div>
         {primaryAction || secondaryActions ? (
           <div className="flex shrink-0 flex-wrap items-center gap-2">

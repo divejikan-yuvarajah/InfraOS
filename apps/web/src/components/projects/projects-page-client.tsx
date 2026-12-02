@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
+import { EyeIcon, MapPinIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -10,6 +11,7 @@ import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { StatusBadge } from "@/components/common/status-badge";
+import { ProjectQuickViewDrawer } from "./project-quick-view-drawer";
 import type { ProjectStatus } from "@infraos/shared-types";
 import { projectStatusVisual } from "@/lib/design/semantic-colors";
 import { ApiError } from "@/lib/api/client";
@@ -58,6 +60,7 @@ export function ProjectsPageClient() {
   const dash = getDashboardCopy(locale);
   const statusName = (status: string) => dashboardStatusLabel(status, dash);
   const [density, setDensity] = useState<Density>("comfortable");
+  const [selectedProject, setSelectedProject] = useState<ProjectSummary | null>(null);
   const serialized = searchParams.toString();
   const urlState = useMemo(() => parseProjectListParams(new URLSearchParams(serialized)), [serialized]);
   const [state, setState] = useState<ProjectListState>(urlState);
@@ -137,7 +140,24 @@ export function ProjectsPageClient() {
         accessorKey: "plannedEndDate",
         meta: { label: copy.columnEnd },
         header: ({ column }) => <DataTableColumnHeader column={column} title={copy.columnEnd} />,
-        cell: ({ row }) => <span className="spl-date">{utcDateLabel(row.original.plannedEndDate, "—")}</span>,
+        cell: ({ row }) => <span className="spl-date tabular-nums">{utcDateLabel(row.original.plannedEndDate, "—")}</span>,
+      },
+      {
+        id: "quickView",
+        meta: { label: "Inspect" },
+        enableSorting: false,
+        header: () => <span className="sr-only">Inspect</span>,
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={() => setSelectedProject(row.original)}
+            aria-label={`Quick view ${row.original.projectCode}`}
+            className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-muted hover:text-text focus-visible:outline-2"
+          >
+            <EyeIcon aria-hidden="true" className="size-3.5" />
+            <span>Inspect</span>
+          </button>
+        ),
       },
     ],
     // statusName depends only on `dash`, which is derived from `locale`.
@@ -165,6 +185,10 @@ export function ProjectsPageClient() {
       breadcrumbs={[{ label: copy.breadcrumbWorkspace, href: "/dashboard" }, { label: copy.breadcrumbProjects }]}
       actions={
         <>
+          <Link className="spp-btn inline-flex items-center gap-1.5" href="/inframap">
+            <MapPinIcon aria-hidden="true" className="size-3.5" />
+            <span>InfraMap</span>
+          </Link>
           {canHintProjectReview(roleKey) ? (
             <Link className="spp-btn" href="/projects/reviews">
               {getReviewCopy(locale).title}
@@ -232,9 +256,49 @@ export function ProjectsPageClient() {
         </form>
 
         <div className="spl-bar">
-          <p className="spl-count" role="status">
-            {!list.isLoading && !error ? `${total} ${copy.title.toLowerCase()}` : " "}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="spl-count tabular-nums" role="status">
+              {!list.isLoading && !error
+                ? total === 0
+                  ? `0 ${copy.title.toLowerCase()}`
+                  : `Showing ${(state.page - 1) * state.limit + 1}–${Math.min(state.page * state.limit, total)} of ${total} ${copy.title.toLowerCase()}`
+                : "\u00a0"}
+            </p>
+            {filtered ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {state.status ? (
+                  <button
+                    type="button"
+                    onClick={() => setState((c) => resetProjectListPage(c, { status: "" }))}
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-text-secondary hover:text-text"
+                  >
+                    <span>{statusName(state.status)}</span>
+                    <XIcon aria-hidden="true" className="size-3" />
+                  </button>
+                ) : null}
+                {state.type ? (
+                  <button
+                    type="button"
+                    onClick={() => setState((c) => resetProjectListPage(c, { type: "" }))}
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-text-secondary hover:text-text"
+                  >
+                    <span>{copy.types[state.type as keyof typeof copy.types] ?? state.type}</span>
+                    <XIcon aria-hidden="true" className="size-3" />
+                  </button>
+                ) : null}
+                {state.agencyId ? (
+                  <button
+                    type="button"
+                    onClick={() => setState((c) => resetProjectListPage(c, { agencyId: "" }))}
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-text-secondary hover:text-text"
+                  >
+                    <span className="font-mono">{state.agencyId}</span>
+                    <XIcon aria-hidden="true" className="size-3" />
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
           <div className="spl-density" role="group" aria-label="Row density">
             {(["comfortable", "compact"] as const).map((item) => (
               <button key={item} type="button" aria-pressed={density === item} className={density === item ? "is-current" : undefined} onClick={() => setDensity(item)}>
@@ -279,6 +343,14 @@ export function ProjectsPageClient() {
           </p>
         ) : null}
       </div>
+      <ProjectQuickViewDrawer
+        project={selectedProject}
+        listQuery={listQuery}
+        roleKey={roleKey}
+        copy={copy}
+        statusName={statusName}
+        onClose={() => setSelectedProject(null)}
+      />
     </StaffWorkspaceShell>
   );
 }
