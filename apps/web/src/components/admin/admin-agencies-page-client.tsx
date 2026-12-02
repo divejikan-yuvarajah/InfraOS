@@ -442,19 +442,20 @@ export function AdminAgenciesPageClient() {
                 </div>
               </div>
 
-              {/* Col 3: Gazette Attestation & Commit */}
-              <div className="lg:col-span-4 p-space-md rounded-lg bg-primary-container text-surface-container-lowest flex flex-col justify-between gap-3">
+              {/* Col 3: Reference & Commit */}
+              <div className="lg:col-span-4 p-4 rounded-lg border border-border bg-surface-muted flex flex-col justify-between gap-3">
                 <div className="flex flex-col gap-2">
-                  <span className="font-label-sm text-label-sm text-secondary-fixed">
-                    3. Statutory Gazette Attestation
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    3. Change Reference &amp; Confirmation
                   </span>
                   <input
                     type="text"
                     value={gazetteRef}
                     onChange={(e) => setGazetteRef(e.target.value)}
+                    placeholder="Optional reference note (e.g., ticket or approval ID)"
                     className="h-8 px-2.5 rounded bg-surface border border-border text-xs font-mono text-text"
                   />
-                  <label className="flex items-start gap-2 text-xs text-primary-fixed-dim cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-text-secondary cursor-pointer">
                     <input
                       type="checkbox"
                       checked={dualCustodyChecked}

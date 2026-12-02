@@ -348,7 +348,7 @@ export function AdminRolesPageClient() {
 
             <div className="overflow-x-auto max-h-[520px]">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="sticky top-0 z-10 bg-primary-container text-surface-container-lowest font-mono text-xs">
+                <thead className="sticky top-0 z-10 border-b border-border bg-surface-muted text-text font-mono text-xs">
                   <tr>
                     <th className="py-2.5 px-3">Permission Key</th>
                     {roles.map((r) => (
