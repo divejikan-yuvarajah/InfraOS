@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { RoleDashboard } from "@/components/dashboard/role-dashboard";
 import { AppShell } from "@/components/shell/app-shell";
@@ -24,6 +24,20 @@ export function DashboardRolesPreview() {
   const [role, setRole] = useState<RoleKey>("AGENCY_OFFICER");
   const [state, setState] = useState<RoleFixtureKey>("normal");
   const [locale, setLocale] = useState<AuthLocale>("en");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const r = params.get("role") as RoleKey | null;
+    if (r && ROLE_KEYS.includes(r)) setRole(r);
+    const s = params.get("state") as RoleFixtureKey | null;
+    if (s && ROLE_FIXTURE_KEYS.includes(s)) setState(s);
+    const l = params.get("locale") as AuthLocale | null;
+    if (l && LOCALES.includes(l)) setLocale(l);
+    if (params.get("theme") === "dark") {
+      document.documentElement.setAttribute("data-app-theme", "dark");
+    }
+  }, []);
+
   const copy = getDashboardCopy(locale);
 
   return (
