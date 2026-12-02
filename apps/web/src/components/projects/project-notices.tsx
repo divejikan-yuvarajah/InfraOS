@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { Section } from "@/components/common/section";
+import { IntelligenceInboxNav } from "@/components/common/intelligence-inbox-nav";
 import { StatusBadge } from "@/components/common/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -89,6 +90,7 @@ export function ProjectNotices() {
   const [readTab, setReadTab] = useState<ReadTab>("all");
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
+  const [selectedNoticeId, setSelectedNoticeId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
 
   const epoch = useSyncExternalStore(subscribeAuth, getAuthEpoch, () => 0);
@@ -198,7 +200,8 @@ export function ProjectNotices() {
         </>
       }
     >
-      <div className="mx-auto max-w-[1440px] space-y-6 pb-12">
+      <div className="mx-auto max-w-[1440px] space-y-5 pb-12" data-slot="intelligence-inbox-three-region">
+        <IntelligenceInboxNav active="notifications" />
         <div className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center">
           <div
             className="flex items-center gap-1 self-start rounded-md border border-border bg-surface-muted p-1"
@@ -275,7 +278,7 @@ export function ProjectNotices() {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
+          <div className="space-y-4 lg:col-span-7">
             <Section title={`Notifications (${filteredItems.length})`}>
               {!hasToken || query.isPending ? (
                 <LoadingState variant="section" label={copy.loading} />
@@ -305,80 +308,46 @@ export function ProjectNotices() {
                   }
                 />
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {filteredItems.map((n) => {
                     const meta = classifyNoticeCategory(n);
                     const unread = !n.isRead;
-                    const targetHref = noticeHref(n);
                     const Icon = meta.Icon;
+                    const isSelected = (selectedNoticeId ?? filteredItems[0]?.id) === n.id;
 
                     return (
                       <article
                         key={n.id}
-                        className={`rounded-lg border bg-surface p-4 ${
-                          unread ? "border-border-strong" : "border-border"
+                        onClick={() => setSelectedNoticeId(n.id)}
+                        className={`cursor-pointer rounded-lg border bg-surface p-3.5 transition-colors ${
+                          isSelected
+                            ? "border-primary ring-1 ring-primary/30"
+                            : unread
+                              ? "border-border-strong hover:bg-surface-muted/40"
+                              : "border-border hover:bg-surface-muted/40"
                         }`}
                       >
                         <div className="flex items-start gap-3">
-                          <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-muted text-text-secondary">
-                            <Icon className="size-5" aria-hidden="true" />
+                          <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-muted text-text-secondary">
+                            <Icon className="size-4" aria-hidden="true" />
                           </div>
-                          <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <StatusBadge variant={meta.variant} label={meta.badgeLabel} size="sm" />
                               {n.project ? (
-                                <span className="text-sm text-text-secondary">{n.project.projectCode}</span>
+                                <span className="font-mono text-xs text-text-secondary">{n.project.projectCode}</span>
                               ) : null}
                               {unread ? <StatusBadge variant="info" label={copy.unread} size="sm" /> : null}
-                              <span className="text-sm tabular-nums text-text-muted sm:ml-auto">
+                              <span className="text-xs tabular-nums text-text-muted sm:ml-auto">
                                 {formatWhen(n.createdAt, locale)}
                               </span>
                             </div>
-
-                            <h3 className="type-card-title text-text">{noticeTitle(copy, n.titleKey)}</h3>
-
+                            <h3 className="text-sm font-semibold text-text">{noticeTitle(copy, n.titleKey)}</h3>
                             {n.project ? (
-                              <p className="text-sm text-text-secondary">
-                                Project: <strong className="font-semibold text-text">{n.project.title}</strong> (
-                                {n.project.projectCode})
+                              <p className="truncate text-xs text-text-secondary">
+                                {n.project.title}
                               </p>
                             ) : null}
-
-                            <div className="flex flex-wrap items-center gap-2 pt-2">
-                              {targetHref ? (
-                                <Link
-                                  href={targetHref}
-                                  className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-primary-foreground"
-                                >
-                                  <ExternalLinkIcon className="size-4" aria-hidden="true" />
-                                  <span>
-                                    {n.project ? `${copy.openProject}: ${n.project.projectCode}` : "Open Record"}
-                                  </span>
-                                </Link>
-                              ) : null}
-                              <button
-                                type="button"
-                                disabled={toggle.isPending}
-                                onClick={() => toggle.mutate({ id: n.id, isRead: !n.isRead })}
-                                className={outlineBtn}
-                              >
-                                {n.isRead ? (
-                                  <MailIcon className="size-4" aria-hidden="true" />
-                                ) : (
-                                  <CheckIcon className="size-4" aria-hidden="true" />
-                                )}
-                                <span>{n.isRead ? copy.markUnread : copy.markRead}</span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={archiveMut.isPending}
-                                onClick={() => archiveMut.mutate(n.id)}
-                                className={outlineBtn}
-                              >
-                                <ArchiveIcon className="size-4" aria-hidden="true" />
-                                <span>Archive</span>
-                              </button>
-                            </div>
                           </div>
                         </div>
                       </article>
@@ -401,28 +370,107 @@ export function ProjectNotices() {
             ) : null}
           </div>
 
-          <div className="space-y-4 lg:col-span-4">
-            <Section title="Queue status">
-              <div className="space-y-3 rounded-lg border border-border bg-surface p-4 text-sm">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-text-secondary">{copy.unread}</span>
-                  <StatusBadge
-                    variant={unreadTotal === 0 ? "success" : "info"}
-                    label={unreadTotal === 0 ? "Inbox zero" : `${unreadTotal} unread`}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-text-secondary">
-                  <span>Scope: {agency || ROLE_LABELS[role] || "Staff"}</span>
-                  <Link href="/inframap" className="type-label text-link hover:underline">
-                    Open InfraMap
-                  </Link>
-                </div>
-                <button type="button" onClick={() => void query.refetch()} className={outlineBtn}>
-                  <RefreshCwIcon className="size-4" aria-hidden="true" />
-                  <span>Refresh</span>
-                </button>
-              </div>
-            </Section>
+          <div className="space-y-4 lg:col-span-5" data-slot="contextual-reading-pane">
+            {(() => {
+              const activeNotice =
+                filteredItems.find((n) => n.id === selectedNoticeId) ?? filteredItems[0] ?? null;
+              if (!activeNotice) {
+                return (
+                  <Section title="Contextual Reading Pane">
+                    <div className="space-y-3 rounded-lg border border-border bg-surface p-4 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-secondary">{copy.unread}</span>
+                        <StatusBadge
+                          variant={unreadTotal === 0 ? "success" : "info"}
+                          label={unreadTotal === 0 ? "Inbox zero" : `${unreadTotal} unread`}
+                        />
+                      </div>
+                      <p className="text-xs text-text-secondary">
+                        Select any notification in the inbox stream to inspect its full context, linked record, and authorized actions.
+                      </p>
+                      <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-text-secondary">
+                        <span>Scope: {ROLE_LABELS[role] || "Authorized Staff"}</span>
+                        <Link href="/inframap" className="font-semibold text-link hover:underline">
+                          Open InfraMap →
+                        </Link>
+                      </div>
+                      <button type="button" onClick={() => void query.refetch()} className={outlineBtn}>
+                        <RefreshCwIcon className="size-4" aria-hidden="true" />
+                        <span>Refresh</span>
+                      </button>
+                    </div>
+                  </Section>
+                );
+              }
+              const activeMeta = classifyNoticeCategory(activeNotice);
+              const activeHref = noticeHref(activeNotice);
+              return (
+                <Section title="Contextual Reading Pane">
+                  <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                      <StatusBadge variant={activeMeta.variant} label={activeMeta.badgeLabel} size="sm" />
+                      <span className="text-xs tabular-nums text-text-muted">
+                        {formatWhen(activeNotice.createdAt, locale)}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-base font-semibold text-text">
+                        {noticeTitle(copy, activeNotice.titleKey)}
+                      </h3>
+                      {activeNotice.project ? (
+                        <div className="rounded-md border border-border bg-surface-muted/50 p-3 text-xs">
+                          <span className="font-mono font-semibold text-primary">
+                            {activeNotice.project.projectCode}
+                          </span>
+                          <p className="mt-0.5 font-medium text-text">{activeNotice.project.title}</p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-text-secondary">
+                          No linked project record is attached or the referenced record is no longer accessible in your scope.
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                      {activeHref ? (
+                        <Link
+                          href={activeHref}
+                          className="type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:bg-primary/90"
+                        >
+                          <ExternalLinkIcon className="size-4" aria-hidden="true" />
+                          <span>
+                            {activeNotice.project
+                              ? `${copy.openProject}: ${activeNotice.project.projectCode}`
+                              : "Open Record"}
+                          </span>
+                        </Link>
+                      ) : null}
+                      <button
+                        type="button"
+                        disabled={toggle.isPending}
+                        onClick={() => toggle.mutate({ id: activeNotice.id, isRead: !activeNotice.isRead })}
+                        className={outlineBtn}
+                      >
+                        {activeNotice.isRead ? (
+                          <MailIcon className="size-4" aria-hidden="true" />
+                        ) : (
+                          <CheckIcon className="size-4" aria-hidden="true" />
+                        )}
+                        <span>{activeNotice.isRead ? copy.markUnread : copy.markRead}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={archiveMut.isPending}
+                        onClick={() => archiveMut.mutate(activeNotice.id)}
+                        className={outlineBtn}
+                      >
+                        <ArchiveIcon className="size-4" aria-hidden="true" />
+                        <span>Archive</span>
+                      </button>
+                    </div>
+                  </div>
+                </Section>
+              );
+            })()}
           </div>
         </div>
       </div>

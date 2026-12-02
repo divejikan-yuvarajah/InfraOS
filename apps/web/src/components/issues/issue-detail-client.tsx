@@ -159,19 +159,23 @@ export function IssueDetailClient({ id }: { id: string }) {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <h3 className="mb-2 text-sm font-semibold text-text-muted">Public Messages</h3>
+                  <div data-slot="issue-visibility-guardrail" className="rounded-lg border border-status-info-border bg-status-info-bg/50 p-3">
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-status-info-fg">
+                      Public Messages (Visible to Citizen on /portal/track)
+                    </h3>
                     <ul className="space-y-2 text-sm">
                       {detail.publicMessages.map((m, i) => (
-                        <li key={i} className="rounded bg-surface-muted p-2.5">
+                        <li key={i} className="rounded border border-border bg-surface p-2.5">
                           <div className="font-medium text-text-secondary">{m.authorLabel}</div>
                           <p className="mt-0.5 text-text">{m.body}</p>
                         </li>
                       ))}
                     </ul>
                   </div>
-                  <div>
-                    <h3 className="mb-2 text-sm font-semibold text-text-muted">Internal Notes</h3>
+                  <div className="rounded-lg border border-status-warning-border bg-status-warning-bg/40 p-3">
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-status-warning-fg">
+                      Internal Notes (Private Staff Only — Never Public)
+                    </h3>
                     <ul className="space-y-2 text-sm">
                       {detail.internalNotes.map((n, i) => (
                         <li key={i} className="rounded bg-status-warning-bg p-2.5 text-status-warning-fg">

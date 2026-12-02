@@ -123,6 +123,18 @@ export function PortalShell({
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         {children}
       </main>
+
+      <footer
+        data-slot="civic-connect-disclosure-footer"
+        className="border-t border-slate-200 bg-white px-4 py-4 text-xs text-slate-600 sm:px-6"
+      >
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+          <p>
+            <strong className="font-semibold text-slate-800">INFRAOS Civic Connect</strong> — Academic &amp; demonstration public infrastructure portal. Submitting a report does not constitute an official government dispatch or guarantee repair timelines.
+          </p>
+          <p className="font-mono text-[11px] text-slate-500">Public-safe records only · No personal data published</p>
+        </div>
+      </footer>
     </div>
   );
 }

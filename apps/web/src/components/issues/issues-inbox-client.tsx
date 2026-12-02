@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { FilterBar } from "@/components/common/filter-bar";
-import { PageHeader } from "@/components/common/page-header";
 import { Pagination } from "@/components/common/pagination";
 import { Section } from "@/components/common/section";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -129,33 +128,33 @@ export function IssuesInboxClient() {
   const list = issuesQuery.data;
 
   return (
-    <StaffWorkspaceShell title="Citizen Issues Inbox">
+    <StaffWorkspaceShell
+      title="Staff Issue Resolution Desk"
+      subtitle="Triage, route, and update public infrastructure reports while separating internal staff notes from citizen-visible updates."
+      wide
+      actions={
+        <>
+          <button
+            type="button"
+            aria-pressed={unassignedOnly}
+            onClick={() => setUnassignedOnly((v) => !v)}
+            className={`type-label rounded-md border px-3 py-2 ${
+              unassignedOnly ? "border-status-selected-border bg-status-selected-bg text-status-selected-fg" : "border-border bg-surface text-text-secondary"
+            }`}
+          >
+            {unassignedOnly ? "Showing Unassigned Triage" : "Triage Queue (Unassigned)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRules((v) => !v)}
+            className="type-label rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
+          >
+            {showRules ? "Hide Routing Rules" : "Routing Rules"}
+          </button>
+        </>
+      }
+    >
       <div className="space-y-5 p-4 sm:p-6">
-        <PageHeader
-          title="Citizen Issues Inbox"
-          description="Triage, route, and update public infrastructure reports."
-          actions={
-            <>
-              <button
-                type="button"
-                aria-pressed={unassignedOnly}
-                onClick={() => setUnassignedOnly((v) => !v)}
-                className={`type-label rounded-md border px-3 py-2 ${
-                  unassignedOnly ? "border-status-selected-border bg-status-selected-bg text-status-selected-fg" : "border-border bg-surface text-text-secondary"
-                }`}
-              >
-                {unassignedOnly ? "Showing Unassigned Triage" : "Triage Queue (Unassigned)"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowRules((v) => !v)}
-                className="type-label rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted"
-              >
-                {showRules ? "Hide Routing Rules" : "Routing Rules"}
-              </button>
-            </>
-          }
-        />
 
         {showRules ? (
           <Section title="Auto-Routing Rules" className="rounded-lg border border-border bg-surface p-4">

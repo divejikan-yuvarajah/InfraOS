@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { GovernanceStudioNav } from "@/components/admin/governance-studio-nav";
 import { KpiCard } from "@/components/common/kpi-card";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
@@ -75,9 +76,7 @@ export function AdminAgenciesPageClient() {
   const [editType, setEditType] = useState("AUTHORITY");
   const [editDescription, setEditDescription] = useState("");
   const [parentAgencyId, setParentAgencyId] = useState("");
-  const [gazetteRef, setGazetteRef] = useState(
-    "GAZ-2026-EXT-2419/08 · Presidential Secretariat Reorganization",
-  );
+  const [gazetteRef, setGazetteRef] = useState("");
   const [dualCustodyChecked, setDualCustodyChecked] = useState(true);
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -292,6 +291,7 @@ export function AdminAgenciesPageClient() {
           </div>
         ) : null}
 
+        <GovernanceStudioNav active="agencies" />
         <div role="group" aria-label={copy.title} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <KpiCard label="Registered agencies" value={data.total} />
           <KpiCard label="Root agencies on this page" value={data.agencies.filter((a) => !a.parentAgencyId).length} />
@@ -547,25 +547,27 @@ export function AdminAgenciesPageClient() {
 
               {/* DAG Tree Visualization */}
               {viewMode !== "FLAT_DIRECTORY" && (
-                <div className="p-space-md bg-surface-container-low/20 border-b border-outline-variant/25 flex flex-col gap-3">
-                  <div className="p-3 rounded-lg bg-primary-container text-surface-container-lowest flex items-center justify-between shadow-2xs">
-                    <div className="flex items-center gap-3">
-                      <LandmarkIcon className="size-5.5 text-secondary-fixed" aria-hidden="true" />
-                      <div className="flex flex-col">
-                        <span className="font-mono text-xs text-secondary-fixed">
-                          ROOT SOVEREIGN AUTHORITY · LEVEL 0
+                <div className="p-4 bg-surface-muted/40 border-b border-border flex flex-col gap-3">
+                  <div className="p-3.5 rounded-lg border border-border bg-surface flex items-center justify-between shadow-2xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                        <LandmarkIcon className="size-4.5" aria-hidden="true" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                          Organization Directory Hierarchy
                         </span>
-                        <span className="font-title-md text-title-md">
-                          MIN-TRANS-HWY · Ministry of Transport, Highways &amp; Urban Development
+                        <span className="text-sm font-semibold text-text truncate">
+                          Registered Agencies &amp; Parent-Child Structure
                         </span>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-surface-container-high/20 text-primary-fixed font-mono text-xs">
-                      {data.agencies.length} Child Nodes
+                    <span className="shrink-0 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-text">
+                      {data.agencies.length} Nodes
                     </span>
                   </div>
 
-                  <div className="pl-5 border-l-2 border-outline-variant/60 ml-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="pl-5 border-l-2 border-border ml-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {data.agencies.map((ag) => {
                       const isNodeSelected = activeSelected?.id === ag.id;
                       const parentObj = ag.parentAgencyId
@@ -578,16 +580,16 @@ export function AdminAgenciesPageClient() {
                           onClick={() => selectAgency(ag)}
                           className={`text-left p-3 rounded-lg transition-all flex flex-col gap-1 ${
                             isNodeSelected
-                              ? "border-2 border-secondary bg-surface-container-lowest shadow-sm"
-                              : "border border-outline-variant/50 bg-surface-container-lowest hover:border-primary-container"
+                              ? "border-2 border-primary bg-surface shadow-sm"
+                              : "border border-border bg-surface hover:border-primary/60"
                           }`}
                         >
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <span
                               className={`px-2 py-0.5 rounded font-mono text-xs font-bold ${
                                 isNodeSelected
-                                  ? "bg-secondary text-on-secondary"
-                                  : "bg-primary-container text-primary-fixed"
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-surface-muted text-text border border-border"
                               }`}
                             >
                               {ag.code}
@@ -596,16 +598,16 @@ export function AdminAgenciesPageClient() {
                               className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                                 ag.status === "ACTIVE"
                                   ? "bg-status-success-bg text-status-success-fg border border-status-success-border"
-                                  : "bg-error-container text-on-error-container"
+                                  : "bg-status-danger-bg text-status-danger-fg border border-status-danger-border"
                               }`}
                             >
                               {ag.status}
                             </span>
                           </div>
-                          <span className="font-title-md text-title-md text-on-surface mt-0.5">
+                          <span className="text-sm font-semibold text-text mt-0.5">
                             {ag.name}
                           </span>
-                          <span className="text-xs text-on-surface-variant font-mono">
+                          <span className="text-xs text-text-secondary font-mono">
                             {ag.type} · Parent: {parentObj ? parentObj.code : "ROOT"}
                           </span>
                         </button>
@@ -712,22 +714,20 @@ export function AdminAgenciesPageClient() {
             </div>
           </div>
 
-          {/* section */}
-          <div className="xl:col-span-5 flex flex-col gap-space-md">
+          {/* Agency Evidence Lens Inspector */}
+          <div className="xl:col-span-5 flex flex-col gap-4" data-slot="agency-evidence-lens">
             {activeSelected ? (
-              <div className="bg-surface-container-lowest rounded-lg border-2 border-primary-container shadow-lg overflow-hidden">
-                <div className="bg-primary-container text-surface-container-lowest p-space-md flex items-center justify-between">
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <span className="font-label-sm text-label-sm text-on-primary-container">
-                        AGENCY GOVERNANCE STUDIO
-                      </span>
-                    </div>
-                    <h2 className="font-title-lg text-title-lg text-surface-container-lowest mt-1">
+              <div className="bg-surface rounded-lg border border-border shadow-sm overflow-hidden">
+                <div className="bg-surface-muted border-b border-border p-4 flex items-center justify-between gap-3">
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                      Organization Evidence Lens
+                    </span>
+                    <h2 className="text-base font-semibold text-text mt-0.5 truncate">
                       {activeSelected.code} · {activeSelected.name}
                     </h2>
                   </div>
-                  <BadgeCheckIcon className="size-6 text-secondary-fixed" aria-hidden="true" />
+                  <BadgeCheckIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
                 </div>
 
                 {/* Agency Metadata Passport */}

@@ -338,8 +338,8 @@ function ProfileWorkspaceGrid({
                 <span className="text-xs text-on-surface-variant font-medium">
                   {copy.verified}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs border border-dashed border-status-success-border bg-status-success-bg text-status-success-fg text-xs font-bold">
-                  <span>✓</span> [ {profile.status} · GOV VERIFIED ]
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-status-success-border bg-status-success-bg px-2.5 py-0.5 text-xs font-semibold text-status-success-fg">
+                  <span>✓</span> {profile.status} · Email Verified
                 </span>
               </div>
 
@@ -478,28 +478,59 @@ function ProfileWorkspaceGrid({
 
       {/* RIGHT COLUMN (8 Cols): Editable Profile Form & Workspace Preferences */}
       <div className="lg:col-span-8 space-y-6">
-        {/* SECTION 1: Personal & Operational Details Form */}
+        <nav
+          aria-label="Personal workspace sections"
+          data-slot="personal-workspace-nav"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs"
+        >
+          <div className="flex flex-wrap items-center gap-1">
+            <a
+              href="#account-identity"
+              className="rounded-md px-3 py-1.5 font-semibold text-text hover:bg-surface-muted"
+            >
+              Account Identity
+            </a>
+            <a
+              href="#preference-studio"
+              className="rounded-md px-3 py-1.5 font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"
+            >
+              Preference Studio
+            </a>
+          </div>
+          <Link
+            href="/settings/ai"
+            className="rounded-md border border-border bg-surface-muted px-2.5 py-1 font-semibold text-text-secondary hover:bg-surface-hover hover:text-text"
+          >
+            AI Assistant Settings →
+          </Link>
+        </nav>
+
+        {/* SECTION 1: Account Identity Form */}
         <section
-          aria-label="Personal and Operational Details Form"
-          className="bg-surface-container-lowest rounded border border-outline-variant/30 shadow-2xs overflow-hidden"
+          id="account-identity"
+          aria-label="Account Identity Form"
+          className="bg-surface rounded-lg border border-border shadow-2xs overflow-hidden"
         >
           {/* Section Header */}
-          <div className="p-5 border-b border-outline-variant/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-container-lowest">
+          <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-title-lg text-title-lg text-on-surface">
-                  Personal &amp; Operational Details
+                <h2 className="text-base font-semibold text-text">
+                  Account Identity
                 </h2>
-                <span className="px-2 py-0.5 text-xs font-mono font-bold bg-surface-container-low text-on-surface-variant rounded border border-outline-variant/30 tabular-nums">
+                <span className="px-2 py-0.5 text-xs font-mono font-semibold bg-surface-muted text-text-secondary rounded border border-border tabular-nums">
                   rev: {profile.revision}
                 </span>
               </div>
-              <p className="text-xs text-on-surface-variant mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 {copy.subtitle}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-outline-variant text-on-surface-variant text-xs font-bold self-start sm:self-center">
-              [ OPTIMISTIC LOCK ]
+            <span
+              data-slot="storage-scope-account"
+              className="inline-flex items-center gap-1 rounded-full border border-status-info-border bg-status-info-bg px-2.5 py-0.5 text-xs font-semibold text-status-info-fg self-start sm:self-center"
+            >
+              Synced to Account
             </span>
           </div>
 
@@ -713,25 +744,27 @@ function ProfileWorkspaceGrid({
           </form>
         </section>
 
-        {/* SECTION 2: Preferences & Regional Settings */}
+        {/* SECTION 2: Preference Studio */}
         <section
-          aria-label="Workspace Preferences and Regional Settings"
-          className="bg-surface-container-lowest rounded border border-outline-variant/30 shadow-2xs overflow-hidden"
+          id="preference-studio"
+          aria-label="Preference Studio"
+          className="bg-surface rounded-lg border border-border shadow-2xs overflow-hidden"
         >
-          <div className="p-5 border-b border-outline-variant/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="font-title-lg text-title-lg text-on-surface">
-                Preferences &amp; Regional Settings
+              <h2 className="text-base font-semibold text-text">
+                Preference Studio
               </h2>
-              <p className="text-xs text-on-surface-variant mt-0.5">
-                Configure trilingual display language, operational density, and telemetry preferences.
+              <p className="text-xs text-text-secondary mt-0.5">
+                Appearance, display language, density, and reduced-motion settings stored locally in this browser.
               </p>
             </div>
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border border-dashed border-status-warning-border bg-status-warning-bg text-status-warning-fg text-xs font-bold self-start sm:self-center"
-              title="Browser-persisted preferences"
+              data-slot="storage-scope-device"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text-secondary self-start sm:self-center"
+              title="Stored locally in this browser; does not alter public landing or sign-in pages"
             >
-              [ PROVISIONAL V2 ]
+              Saved on This Device
             </span>
           </div>
 

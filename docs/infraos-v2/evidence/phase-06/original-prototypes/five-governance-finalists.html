@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFRAOS V2 — Phase 06 Civic Governance & Public Service Finalists (Synthetic Data)</title>
+  <style>
+    :root {
+      --bg: #F6F7F9; --side: #FAFBFD; --surf: #FFFFFF; --sub: #F1F5F9;
+      --bdr: #E2E8F0; --bdr2: #CBD5E1; --txt: #14202D; --sec: #475569; --mut: #64748B;
+      --org: #FF5B00; --org-t: #B63D00; --org-s: #FFF4ED;
+      --blu: #1D4ED8; --blu-s: #EFF6FF; --grn: #166B30; --grn-s: #ECFDF3;
+      --wrn: #6C5311; --wrn-s: #FFF8E6; --dng: #8C1F28; --dng-s: #FDECEE;
+      --sans: "Public Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1018; --side: #101822; --surf: #141C27; --sub: #1D2838;
+      --bdr: #1F2B3D; --bdr2: #334155; --txt: #F8FAFC; --sec: #CBD5E1; --mut: #94A3B8;
+      --org: #FF9A62; --org-t: #FF9A62; --org-s: rgba(255,154,98,.14);
+      --blu: #60A5FA; --blu-s: rgba(59,130,246,.16); --grn: #4ADE80; --grn-s: rgba(34,197,94,.16);
+      --wrn: #FCD34D; --wrn-s: rgba(245,158,11,.16); --dng: #FCA5A5; --dng-s: rgba(239,68,68,.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--txt); line-height: 1.45; }
+    .mono { font-family: var(--mono); font-size: 11px; } .tab { font-variant-numeric: tabular-nums; }
+    .bar { position: sticky; top: 0; z-index: 20; background: var(--side); border-bottom: 1px solid var(--bdr); padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .mark { width: 26px; height: 26px; border-radius: 6px; background: var(--org); color: #fff; font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+    .bar h1 { font-size: 13.5px; font-weight: 600; } .bar .sub { font-size: 11px; color: var(--mut); }
+    .demo { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--wrn-s); color: var(--wrn); border: 1px solid var(--bdr); }
+    .ctrls { display: flex; flex-wrap: wrap; gap: 5px; }
+    .btn { background: var(--surf); color: var(--sec); border: 1px solid var(--bdr); border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 500; cursor: pointer; }
+    .btn.on { background: var(--org-s); color: var(--org-t); border-color: var(--org); }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 20px 36px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .mob { max-width: 390px; margin: 0 auto; border: 1px solid var(--bdr2); border-radius: 16px; padding: 10px; }
+    .card { background: var(--bg); border: 1px solid var(--bdr2); border-radius: 11px; overflow: hidden; }
+    .ch { background: var(--side); border-bottom: 1px solid var(--bdr); padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; border-radius: 4px; background: var(--org-s); color: var(--org-t); }
+    .sc { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--grn-s); color: var(--grn); }
+    .cb { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .pnl { background: var(--surf); border: 1px solid var(--bdr); border-radius: 8px; overflow: hidden; }
+    .ph { padding: 7px 10px; border-bottom: 1px solid var(--bdr); display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600; }
+    .pb { padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+    .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+    .mob .g12 { grid-template-columns: 1fr; }
+    .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; }
+    .mob .c4, .mob .c5, .mob .c6, .mob .c7, .mob .c8 { grid-column: span 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { text-align: left; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); padding: 6px 8px; background: var(--sub); border-bottom: 1px solid var(--bdr); }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--bdr); } tr:last-child td { border-bottom: 0; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--bdr); }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .b { font-size: 9.5px; font-weight: 600; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .bo { background: var(--org-s); color: var(--org-t); } .bb { background: var(--blu-s); color: var(--blu); }
+    .bg { background: var(--grn-s); color: var(--grn); } .bw { background: var(--wrn-s); color: var(--wrn); }
+    .bd { background: var(--dng-s); color: var(--dng); } .bm { background: var(--sub); color: var(--sec); }
+    .civic-cta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .mob .civic-cta { grid-template-columns: 1fr; }
+    .cta-box { background: var(--surf); border: 1px solid var(--bdr); border-top: 3px solid var(--org); border-radius: 8px; padding: 10px; min-height: 54px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <div class="mark">IN</div>
+      <div>
+        <h1>INFRAOS V2 — Phase 06 Civic Governance & Public Service Finalists</h1>
+        <div class="sub">Civic Atlas Enterprise · Tasks 24–28 · Design Approval Gate</div>
+      </div>
+      <span class="demo">SYNTHETIC DEMO DATA ONLY</span>
+    </div>
+    <div class="ctrls">
+      <button class="btn on" onclick="setWs('all', this)">All 5 Finalists</button>
+      <button class="btn" onclick="setWs('governance', this)">24. Governance Studio</button>
+      <button class="btn" onclick="setWs('trust', this)">25. Trust & Ops</button>
+      <button class="btn" onclick="setWs('inbox', this)">26. Intelligence Inbox</button>
+      <button class="btn" onclick="setWs('personal', this)">27. Personal</button>
+      <button class="btn" onclick="setWs('civic', this)">28. Civic Connect</button>
+      <button class="btn" id="mobBtn" onclick="toggleMob()">Mobile 390px</button>
+      <button class="btn" id="thBtn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="root" class="stack">
+
+      <!-- 24. GOVERNANCE STUDIO -->
+      <section class="card" data-ws="governance">
+        <div class="ch"><div><span class="tag">Task 24 · Pilot</span> <strong>Governance Studio (Alt 24A)</strong></div><span class="sc tab">Rubric 92 / 100</span></div>
+        <div class="cb">
+          <div class="g12">
+            <div class="pnl c8">
+              <div class="ph"><span>Staff Directory · WorkOS Pattern</span><span class="b bm">Active Agency Invariant Enforced</span></div>
+              <table>
+                <thead><tr><th>Staff Member</th><th>Role</th><th>Agency</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr style="background:var(--org-s)"><td><strong>N. Perera</strong> <span class="mono">n.perera@rda.demo</span></td><td><span class="b bb">PROJECT_MANAGER</span></td><td>RDA (Western)</td><td><span class="b bg">Active</span></td></tr>
+                  <tr><td><strong>S. Kumara</strong> <span class="mono">s.kumara@nwsdb.demo</span></td><td><span class="b bm">AGENCY_OFFICER</span></td><td>NWSDB</td><td><span class="b bg">Active</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pnl c4">
+              <div class="ph"><span>Access Evidence Lens</span><span class="b bb">Read-Only</span></div>
+              <div class="pb">
+                <div class="row"><span>Assigned Role</span><strong>PROJECT_MANAGER</strong></div>
+                <div class="row"><span>Agency Scope</span><span>RDA (Western)</span></div>
+                <div class="row"><span>Permission Groups</span><span class="b bm">Projects · RoadSync</span></div>
+                <div style="font-size:10px;color:var(--mut)">Privilege escalation blocked by backend role hierarchy.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 25. TRUST & OPERATIONS CENTRE -->
+      <section class="card" data-ws="trust">
+        <div class="ch"><div><span class="tag">Task 25</span> <strong>Trust & Operations Centre (Alt 25A)</strong></div><span class="sc tab">Rubric 93 / 100</span></div>
+        <div class="cb">
+          <div class="g12">
+            <div class="pnl c8">
+              <div class="ph"><span>Audit Chronicle · Append-Only Immutable Log</span><span class="b bm">Secrets Redacted</span></div>
+              <table>
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Outcome</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono tab">03 Dec 00:42</td><td>super@infraos.demo</td><td class="mono">user.role_updated</td><td>Staff Account</td><td><span class="b bg">Success</span></td></tr>
+                  <tr><td class="mono tab">03 Dec 00:18</td><td>auth.gateway</td><td class="mono">auth.login_failed</td><td>Session</td><td><span class="b bd">Denied</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pnl c4">
+              <div class="ph"><span>Service Health Grid</span><span class="b bg">Live Probe</span></div>
+              <div class="pb">
+                <div class="row"><span>Core API (`/health`)</span><span class="b bg">Responding</span></div>
+                <div class="row"><span>Database Ready</span><span class="b bg">Responding</span></div>
+                <div class="row"><span>AI Service</span><span class="b bm">Unknown</span></div>
+                <div style="font-size:10px;color:var(--mut)">Probe states only. Zero fabricated uptime %.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 26. INTELLIGENCE INBOX -->
+      <section class="card" data-ws="inbox">
+        <div class="ch"><div><span class="tag">Task 26</span> <strong>Intelligence Inbox & Global Search (Alt 26A)</strong></div><span class="sc tab">Rubric 91 / 100</span></div>
+        <div class="cb">
+          <div class="g12">
+            <div class="pnl c5">
+              <div class="ph"><span>Notifications · Linear Split Inbox</span><span class="b bo">2 Unread</span></div>
+              <div class="pb">
+                <div class="row" style="background:var(--org-s);padding:6px;border-radius:6px;"><span><strong>Conflict RSC-092</strong> · Ack SLA 18h</span><span class="b bd">Unread</span></div>
+                <div class="row"><span>Payment PAY-084 awaiting approval</span><span class="b bm">Read</span></div>
+              </div>
+            </div>
+            <div class="pnl c7">
+              <div class="ph"><span>Contextual Reading Pane</span><span class="mono">RSC-092</span></div>
+              <div class="pb">
+                <div><strong>RoadSync Conflict Acknowledgement Required</strong></div>
+                <div style="color:var(--sec)">NWSDB Water Main Excavation overlaps RDA Resurfacing on Corridor A2.</div>
+                <div style="font-size:11px;color:var(--org-t);font-weight:600;">Open Conflict Intelligence Lab →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 27. PERSONAL WORKSPACE -->
+      <section class="card" data-ws="personal">
+        <div class="ch"><div><span class="tag">Task 27</span> <strong>Personal Workspace (Alt 27A)</strong></div><span class="sc tab">Rubric 90 / 100</span></div>
+        <div class="cb">
+          <div class="g12">
+            <div class="pnl c5"><div class="ph"><span>Server Account Profile</span></div><div class="pb"><div class="row"><span>Role</span><strong>PROJECT_MANAGER</strong></div><div class="row"><span>Agency</span><span>RDA (Western)</span></div></div></div>
+            <div class="pnl c7"><div class="ph"><span>Local Device Preferences</span><span class="b bm">Browser Only</span></div><div class="pb"><div class="row"><span>Theme</span><span class="b bo">Light / Dark / System</span></div><div class="row"><span>Language</span><span class="b bb">EN · සිංහල · தமிழ்</span></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 28. CIVIC CONNECT -->
+      <section class="card" data-ws="civic">
+        <div class="ch"><div><span class="tag">Task 28 · Flagship</span> <strong>Civic Connect — Citizen Portal & Staff Resolution Desk (Alt 28A)</strong></div><span class="sc tab">Rubric 94 / 100</span></div>
+        <div class="cb">
+          <div class="civic-cta">
+            <div class="cta-box"><strong>1. Explore Public Projects</strong><div style="font-size:10.5px;color:var(--sec);margin-top:2px;">Public-safe MapLibre map & list</div></div>
+            <div class="cta-box"><strong>2. Report an Issue</strong><div style="font-size:10.5px;color:var(--sec);margin-top:2px;">Guided steps · Check Answers</div></div>
+            <div class="cta-box"><strong>3. Track a Report</strong><div style="font-size:10.5px;color:var(--sec);margin-top:2px;">Public status · Zero staff notes</div></div>
+          </div>
+          <div class="g12">
+            <div class="pnl c6">
+              <div class="ph"><span>Citizen Report Tracker</span><span class="mono">ISS-2026-0412</span></div>
+              <div class="pb">
+                <div class="row"><span>Public Status</span><span class="b bb">Under Inspection</span></div>
+                <div class="row"><span>Public Update</span><span>Field officer scheduled for inspection.</span></div>
+                <div style="font-size:10px;color:var(--mut)">Demo platform. For emergencies, contact local emergency services.</div>
+              </div>
+            </div>
+            <div class="pnl c6">
+              <div class="ph"><span>Staff Issue Resolution Desk</span><span class="b bw">Internal / Public Split</span></div>
+              <div class="pb">
+                <div class="row"><span>Internal Staff Note</span><span class="b bd">Private · Never Shown to Citizen</span></div>
+                <div class="row"><span>Citizen-Visible Update</span><span class="b bg">Published to Tracker</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+  <script>
+    const html = document.documentElement;
+    const root = document.getElementById("root");
+    const cards = Array.from(document.querySelectorAll(".card"));
+    let mob = false;
+    function toggleTheme() {
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("thBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    function toggleMob() { mob = !mob; document.getElementById("mobBtn").classList.toggle("on", mob); root.className = mob ? "stack mob" : "stack"; }
+    function setWs(ws, btn) {
+      document.querySelectorAll(".ctrls .btn").forEach(b => { if (b.id !== "mobBtn" && b.id !== "thBtn") b.classList.remove("on"); });
+      if (btn) btn.classList.add("on");
+      cards.forEach(c => c.classList.toggle("hidden", ws !== "all" && c.dataset.ws !== ws));
+    }
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("theme") === "dark") toggleTheme();
+    if (p.get("ws")) setWs(p.get("ws"));
+    if (p.get("mobile") === "1") toggleMob();
+  </script>
+</body>
+</html>
