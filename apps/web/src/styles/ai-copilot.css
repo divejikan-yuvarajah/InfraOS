@@ -96,15 +96,6 @@
   border-color: var(--brand-primary, #ff5b00);
   transform: translateY(-1px);
 }
-[data-app-theme="dark"] .cop-launcher {
-  background: #1b2532;
-  border-color: #3a4a5e;
-  color: #f1f5f9;
-}
-[data-app-theme="dark"] .cop-launcher:hover {
-  background: #243244;
-  border-color: #ff9a62;
-}
 .cop-launcher:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;

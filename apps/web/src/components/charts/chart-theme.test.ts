@@ -86,15 +86,8 @@ describe("chart tokens in tokens.css", () => {
     expect(beforeShell).not.toContain("--chart-axis-text");
   });
 
-  it("defines dark chart tokens with >= 3:1 series contrast and >= 4.5:1 axis text on dark surface", () => {
-    const darkBlock = css.slice(css.indexOf('[data-app-theme="dark"]'));
-    expect(contrastRatio(CHART_DARK_HEX.axisText, CHART_DARK_HEX.canvas)).toBeGreaterThanOrEqual(4.5);
-    CHART_DARK_HEX.series.forEach((hex, i) => {
-      expect(contrastRatio(hex, CHART_DARK_HEX.canvas), `dark chart-${i + 1} (${hex})`).toBeGreaterThanOrEqual(3);
-      expect(darkBlock).toContain(`--chart-${i + 1}: ${hex};`);
-    });
-    expect(darkBlock).toContain(`--chart-axis-text: ${CHART_DARK_HEX.axisText};`);
-    expect(darkBlock).toContain(`--chart-grid: ${CHART_DARK_HEX.grid};`);
+  it("does not define dark chart overrides (light-only mode)", () => {
+    expect(css).not.toContain('[data-app-theme="dark"]');
   });
 });
 

@@ -293,16 +293,11 @@ describe("Dark theme foundation contrast (Phase 5b WCAG AA)", () => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("dark theme tokens match tokens.css [data-app-theme=\"dark\"] block", () => {
+  it("dark theme override block is removed from tokens.css (light-only mode)", () => {
     const css = fs.readFileSync(
       path.join(process.cwd(), "src/styles/tokens.css"),
       "utf8",
     );
-    const darkBlock = css.slice(css.indexOf('[data-app-theme="dark"]'));
-    expect(darkBlock).toContain(`--background: ${DARK_FOUNDATION_COLORS.background};`);
-    expect(darkBlock).toContain(`--surface: ${DARK_FOUNDATION_COLORS.surface};`);
-    expect(darkBlock).toContain(`--text: ${DARK_FOUNDATION_COLORS.text};`);
-    expect(darkBlock).toContain(`--primary: ${DARK_FOUNDATION_COLORS.primary};`);
-    expect(darkBlock).toContain(`--focus-ring: ${DARK_FOUNDATION_COLORS.focusRing};`);
+    expect(css).not.toContain('[data-app-theme="dark"]');
   });
 });
