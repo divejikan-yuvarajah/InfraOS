@@ -132,16 +132,20 @@ function OverviewBody({
   const physicalPct = typeof project.physicalProgress === "number" ? project.physicalProgress : null;
   const financialPct = financial.withheld ? null : financial.value;
 
-  // Explicit As-Of schedule elapsed calculation (never uses updatedAt; preserves >100% overruns)
+  // Explicit As-Of planned duration elapsed calculation (never uses updatedAt; distinguishes elapsed duration from delivery delay)
   const asOfIso = project.status === "COMPLETED" && project.actualEndDate ? project.actualEndDate.slice(0, 10) : todayIso;
   const asOfSourceLabel = project.status === "COMPLETED" && project.actualEndDate ? `Actual end ${asOfIso}` : `As-of ${asOfIso}`;
   let scheduleElapsedPct: number | null = null;
+  let daysPastPlannedEnd: number | null = null;
   if (project.startDate && project.plannedEndDate) {
     const startMs = new Date(project.startDate).getTime();
     const endMs = new Date(project.plannedEndDate).getTime();
     const asOfMs = new Date(`${asOfIso}T00:00:00.000Z`).getTime();
     if (Number.isFinite(startMs) && Number.isFinite(endMs) && Number.isFinite(asOfMs) && endMs > startMs) {
       scheduleElapsedPct = Math.max(0, Math.round(((asOfMs - startMs) / (endMs - startMs)) * 100));
+      if (asOfMs > endMs) {
+        daysPastPlannedEnd = Math.round((asOfMs - endMs) / 86_400_000);
+      }
     }
   }
   const scheduleOverrun = scheduleElapsedPct !== null && scheduleElapsedPct > 100;
@@ -378,32 +382,43 @@ function OverviewBody({
           )}
         </div>
 
-        {/* 3. Schedule Elapsed (Explicit As-Of Date; Preserves >100% Overruns) */}
+        {/* 3. Planned Duration Elapsed (Explicit As-Of Date; Distinguishes Elapsed Duration from Delivery Delay) */}
         <div className="rounded-xl border border-border bg-surface p-4 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-text-secondary">Schedule Elapsed</span>
+            <span className="text-xs font-semibold text-text-secondary">Planned Duration Elapsed</span>
             <StatusBadge
-              variant={scheduleElapsedPct === null ? "neutral" : scheduleOverrun ? "danger" : "info"}
+              variant={scheduleElapsedPct === null ? "neutral" : scheduleOverrun ? "warning" : "info"}
               size="sm"
-              label={scheduleElapsedPct === null ? "Dates missing" : scheduleOverrun ? `+${scheduleElapsedPct - 100}% Overdue` : asOfSourceLabel}
+              label={
+                scheduleElapsedPct === null
+                  ? "Dates missing"
+                  : scheduleOverrun
+                    ? `Beyond planned +${scheduleElapsedPct - 100}%`
+                    : asOfSourceLabel
+              }
             />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className={`text-3xl font-bold tracking-tight font-mono tabular-nums ${scheduleOverrun ? "text-status-danger-fg" : "text-text"}`}>
+            <span className={`text-3xl font-bold tracking-tight font-mono tabular-nums ${scheduleOverrun ? "text-status-warning-fg" : "text-text"}`}>
               {scheduleElapsedPct === null ? "—" : `${scheduleElapsedPct}%`}
             </span>
             <span className="text-xs text-text-muted">
-              {scheduleElapsedPct === null ? "Set start & planned end dates" : asOfSourceLabel}
+              {scheduleElapsedPct === null
+                ? "Set start & planned end dates"
+                : daysPastPlannedEnd !== null
+                  ? `${daysPastPlannedEnd}d past planned end · ${asOfSourceLabel}`
+                  : asOfSourceLabel}
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
             <div
-              className={`h-full rounded-full transition-all ${scheduleOverrun ? "bg-status-danger-fg" : "bg-[var(--chart-3)]"}`}
+              className={`h-full rounded-full transition-all ${scheduleOverrun ? "bg-status-warning-fg" : "bg-[var(--chart-3)]"}`}
               style={{ width: `${Math.min(100, Math.max(0, scheduleElapsedPct ?? 0))}%` }}
             />
           </div>
           <p className="text-xs text-text-secondary font-mono tabular-nums">
             Planned end: <strong className="text-text">{utcDateLabel(project.plannedEndDate, copy.notProvided)}</strong>
+            {project.status === "COMPLETED" && project.actualEndDate ? ` · Completed ${utcDateLabel(project.actualEndDate, "")}` : ""}
           </p>
         </div>
       </section>

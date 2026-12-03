@@ -5,7 +5,7 @@ import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { FinanceDashboard } from "@/components/finance/finance-dashboard";
 
 export const metadata: Metadata = {
-  title: "Finance · INFRAOS",
+  title: "Finance",
   robots: { index: false, follow: false },
 };
 

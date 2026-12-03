@@ -393,14 +393,16 @@ function CopilotWorkspace({
   return (
     <CopilotContext.Provider value={contextValue}>
       {children}
-      <CopilotLauncher
-        buttonRef={launcherRef}
-        open={open}
-        featureStatus={featureStatus}
-        unreadCount={unreadCount}
-        copy={copy}
-        onClick={() => handleOpenChange(!open)}
-      />
+      {pageContext.route.startsWith("/copilot") ? null : (
+        <CopilotLauncher
+          buttonRef={launcherRef}
+          open={open}
+          featureStatus={featureStatus}
+          unreadCount={unreadCount}
+          copy={copy}
+          onClick={() => handleOpenChange(!open)}
+        />
+      )}
       <CopilotPanel
         open={open}
         wide={wide}

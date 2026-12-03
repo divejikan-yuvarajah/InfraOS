@@ -78,22 +78,32 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.9rem;
-  padding: 0.5rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.95rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--text);
-  background: var(--text);
-  color: var(--destructive-foreground);
+  border: 1px solid var(--shell-sidebar-border, #233345);
+  background: var(--shell-sidebar-bg, #14202d);
+  color: var(--shell-sidebar-text, #f1f5f9);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: transform 160ms var(--mc-ease), background-color 160ms var(--mc-ease);
+  transition: transform 160ms var(--mc-ease), background-color 160ms var(--mc-ease), border-color 160ms var(--mc-ease);
 }
 .cop-launcher:hover {
-  background: var(--text-secondary);
+  background: var(--shell-sidebar-bg-hover, #1e2f42);
+  border-color: var(--brand-primary, #ff5b00);
   transform: translateY(-1px);
+}
+[data-app-theme="dark"] .cop-launcher {
+  background: #1b2532;
+  border-color: #3a4a5e;
+  color: #f1f5f9;
+}
+[data-app-theme="dark"] .cop-launcher:hover {
+  background: #243244;
+  border-color: #ff9a62;
 }
 .cop-launcher:focus-visible {
   outline: 2px solid var(--focus-ring);

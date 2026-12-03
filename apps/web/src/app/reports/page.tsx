@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ReportsClient } from "@/components/reports/reports-client";
 
 export const metadata: Metadata = {
-  title: "Reports & KPIs · INFRAOS",
+  title: "Reports & KPIs",
   robots: { index: false, follow: false },
 };
 

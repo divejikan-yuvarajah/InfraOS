@@ -5,7 +5,7 @@ import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { InspectionsDashboard } from "@/components/inspections/inspections-dashboard";
 
 export const metadata: Metadata = {
-  title: "Inspections · INFRAOS",
+  title: "Inspections",
   robots: { index: false, follow: false },
 };
 
