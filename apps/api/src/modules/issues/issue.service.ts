@@ -15,8 +15,8 @@ async function issueScopeFilter(actor: AuthenticatedActor): Promise<Record<strin
   const scope = await resolveResourceScope(actor);
   if (scope.kind === "platform") return {};
   if (scope.kind === "none") return { _id: { $in: [] } };
-  // Staff without platform access see issues assigned to their agency
-  if (actor.roleKey === "AGENCY_OFFICER" || actor.roleKey === "PROJECT_MANAGER") {
+  // Staff without platform access see issues assigned to their agency (or descendant agencies for GOV_ADMIN)
+  if (actor.roleKey === "GOV_ADMIN" || actor.roleKey === "AGENCY_OFFICER" || actor.roleKey === "PROJECT_MANAGER") {
     return { assignedAgency: { $in: scope.agencyIds } };
   }
   return { _id: { $in: [] } };

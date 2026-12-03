@@ -1,0 +1,393 @@
+{
+  "capturedAt": "2026-12-03T11:54:46.777Z",
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "file": "01-dashboard-super-admin-1440-light.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1200,
+      "mainClientWidth": 1200,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "01-dashboard-super-admin-1440-dark.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1200,
+      "mainClientWidth": 1200,
+      "tabOverflow": false,
+      "dark": true,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "01-dashboard-super-admin-1920.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1680,
+      "mainClientWidth": 1680,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "01-dashboard-super-admin-1280.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1280x800",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1025,
+      "mainClientWidth": 1025,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "01-dashboard-super-admin-768.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "768x1024",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 753,
+      "mainClientWidth": 753,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content Workspace Search projects, works, conflicts... Ctrl K EN සිංහල தமிழ் ES Signed in as Super Administrator Overview Super Administrator Gove"
+    },
+    {
+      "file": "01-dashboard-super-admin-390.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "390x844",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 390,
+      "mainClientWidth": 390,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content EN සිං த ES Signed in as Super Administrator Overview Super Administrator Government Administrator Agency Officer Project Manager Contract"
+    },
+    {
+      "file": "01-dashboard-super-admin-320.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "320x720",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 320,
+      "mainClientWidth": 320,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content EN සිං த ES Signed in as Super Administrator Overview Super Administrator Government Administrator Agency Officer Project Manager Contract"
+    },
+    {
+      "file": "07-project-overview-1440-light.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/projects/6b115675d9b68e93cac7997e",
+      "title": "INFRAOS",
+      "h1s": [],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": null,
+      "mainClientWidth": null,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Copilot"
+    },
+    {
+      "file": "07-project-overview-1440-dark.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "path": "/projects/6b115675d9b68e93cac7997e",
+      "title": "INFRAOS",
+      "h1s": [],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": null,
+      "mainClientWidth": null,
+      "tabOverflow": false,
+      "dark": true,
+      "textSample": "Skip to main content Copilot"
+    },
+    {
+      "file": "07-project-overview-390.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "390x844",
+      "theme": "light",
+      "path": "/projects/6b115675d9b68e93cac7997e",
+      "title": "INFRAOS",
+      "h1s": [],
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "mainScrollWidth": null,
+      "mainClientWidth": null,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Copilot"
+    },
+    {
+      "file": "08-roadsync-conflicts-1440.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/roadsync/conflicts",
+      "title": "Conflicts · INFRAOS · INFRAOS",
+      "h1s": [
+        "Something went wrong"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1440,
+      "mainClientWidth": 1440,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content RUNTIME FAULT BOUNDARY Something went wrong An unexpected error occurred while rendering this view. Your session and data remain safe. Try again Back to Ho"
+    },
+    {
+      "file": "09-inframap-1440.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/inframap",
+      "title": "InfraMap · INFRAOS · INFRAOS",
+      "h1s": [
+        "InfraMap"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1185,
+      "mainClientWidth": 1185,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Projects Operations Work Requests Conflicts Coordination Approvals History InfraMap"
+    },
+    {
+      "file": "10-doctrace-1440.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/documents",
+      "title": "DocTrace · INFRAOS · INFRAOS",
+      "h1s": [
+        "DocTrace"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1170,
+      "mainClientWidth": 1170,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Projects Operations Finance & Resources Knowledge & Reports Documents & AI AI Docum"
+    },
+    {
+      "file": "11-copilot-1440.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/copilot",
+      "title": "Copilot · INFRAOS · INFRAOS",
+      "h1s": [
+        "Infrastructure Copilot"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1200,
+      "mainClientWidth": 1200,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Projects Operations Finance & Resources Knowledge & Reports Documents & AI Reports "
+    },
+    {
+      "file": "12-finance-1440.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/finance",
+      "title": "Finance · INFRAOS · INFRAOS",
+      "h1s": [
+        "Finance dashboard"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1185,
+      "mainClientWidth": 1185,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Projects Operations Finance & Resources Contractors Assets Knowledge & Reports Docu"
+    },
+    {
+      "file": "13-citizen-portal-1440.png",
+      "role": "SUPER_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/portal",
+      "title": "Public Transparency Portal · INFRAOS · INFRAOS",
+      "h1s": [
+        "Public Infrastructure Directory"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1280,
+      "mainClientWidth": 1280,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content INFRAOS Public Transparency Portal ● Public Release Public infrastructure works, Sri Lanka corridor map, and anonymous citizen issue reporting. Projects Dire"
+    },
+    {
+      "file": "02-dashboard-gov-admin-1440.png",
+      "role": "GOV_ADMIN",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [
+        "ProjectTrace dashboard"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1185,
+      "mainClientWidth": 1185,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "03-dashboard-project-manager-1440.png",
+      "role": "PROJECT_MANAGER",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1200,
+      "mainClientWidth": 1200,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "04-dashboard-agency-officer-1440.png",
+      "role": "AGENCY_OFFICER",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1200,
+      "mainClientWidth": 1200,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Finance & Resources Knowledge & Reports Documents"
+    },
+    {
+      "file": "05-dashboard-contractor-1440.png",
+      "role": "CONTRACTOR",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS · INFRAOS",
+      "h1s": [],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1200,
+      "mainClientWidth": 1200,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Public Portal Projects Operations Resources Contractor Agency scope Sign out Collap"
+    },
+    {
+      "file": "06-dashboard-inspector-1440.png",
+      "role": "INSPECTOR",
+      "viewport": "1440x900",
+      "theme": "light",
+      "path": "/inspections/my",
+      "title": "My inspections · INFRAOS · INFRAOS",
+      "h1s": [
+        "My work"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "mainScrollWidth": 1185,
+      "mainClientWidth": 1185,
+      "tabOverflow": false,
+      "dark": false,
+      "textSample": "Skip to main content Skip to main content INFRAOS Infrastructure Coordination Workspace Overview Projects Operations Work Requests Conflicts Coordination Approvals History InfraMap"
+    }
+  ]
+}

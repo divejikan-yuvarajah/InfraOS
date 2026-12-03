@@ -1,0 +1,134 @@
+{
+  "capturedAt": "2026-12-03T13:01:34.005Z",
+  "errors": [],
+  "ledger": [
+    {
+      "file": "pilot-super-admin-1440-light.png",
+      "pilot": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "dark": false
+    },
+    {
+      "file": "pilot-super-admin-1440-dark.png",
+      "pilot": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "theme": "dark",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "dark": true
+    },
+    {
+      "file": "pilot-super-admin-768-light.png",
+      "pilot": "SUPER_ADMIN",
+      "vp": "768x1024",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflow": false,
+      "dark": false
+    },
+    {
+      "file": "pilot-super-admin-390-light.png",
+      "pilot": "SUPER_ADMIN",
+      "vp": "390x844",
+      "theme": "light",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "dark": false
+    },
+    {
+      "file": "pilot-project-overview-1440-light.png",
+      "pilot": "PROJECT_OVERVIEW",
+      "vp": "1440x900",
+      "theme": "light",
+      "path": "/projects/6b11677880bde9b1161b71e4/overview",
+      "title": "Project overview · INFRAOS · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Central Corridor Road Resurfacing (Demo)"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "overflow": false,
+      "dark": false
+    },
+    {
+      "file": "pilot-project-overview-1440-dark.png",
+      "pilot": "PROJECT_OVERVIEW",
+      "vp": "1440x900",
+      "theme": "dark",
+      "path": "/projects/6b11677880bde9b1161b71e4/overview",
+      "title": "Project overview · INFRAOS · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Central Corridor Road Resurfacing (Demo)"
+      ],
+      "innerWidth": 1440,
+      "scrollWidth": 1425,
+      "overflow": false,
+      "dark": true
+    },
+    {
+      "file": "pilot-project-overview-768-light.png",
+      "pilot": "PROJECT_OVERVIEW",
+      "vp": "768x1024",
+      "theme": "light",
+      "path": "/projects/6b11677880bde9b1161b71e4/overview",
+      "title": "Project overview · INFRAOS · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Central Corridor Road Resurfacing (Demo)"
+      ],
+      "innerWidth": 768,
+      "scrollWidth": 753,
+      "overflow": false,
+      "dark": false
+    },
+    {
+      "file": "pilot-project-overview-390-light.png",
+      "pilot": "PROJECT_OVERVIEW",
+      "vp": "390x844",
+      "theme": "light",
+      "path": "/projects/6b11677880bde9b1161b71e4/overview",
+      "title": "Project overview · INFRAOS · INFRAOS",
+      "skipLinks": 1,
+      "h1s": [
+        "Central Corridor Road Resurfacing (Demo)"
+      ],
+      "innerWidth": 425,
+      "scrollWidth": 425,
+      "overflow": false,
+      "dark": false
+    }
+  ]
+}

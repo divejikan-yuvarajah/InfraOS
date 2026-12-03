@@ -12,9 +12,9 @@ function sha256(s: string): string {
 export async function seedPhase11Demo(): Promise<void> {
   const agencies = await Agency.find({ status: "ACTIVE" }).select("_id code").lean();
   const byCode = new Map(agencies.map((a) => [a.code, a._id]));
-  const rdaId = byCode.get("RDA") ?? agencies[0]?._id;
-  const nwsdbId = byCode.get("NWSDB") ?? agencies[0]?._id;
-  const cebId = byCode.get("CEB") ?? agencies[0]?._id;
+  const rdaId = byCode.get("DEMO_RDA") ?? byCode.get("RDA") ?? agencies[0]?._id;
+  const nwsdbId = byCode.get("DEMO_WATER") ?? byCode.get("NWSDB") ?? agencies[0]?._id;
+  const cebId = byCode.get("DEMO_ELEC") ?? byCode.get("CEB") ?? agencies[0]?._id;
   if (!rdaId) return;
 
   // 1. Mark up to 3 active/completed non-draft projects as publicRelease

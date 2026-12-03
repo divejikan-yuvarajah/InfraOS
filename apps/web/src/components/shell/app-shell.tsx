@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { GlobalCommandPalette } from "@/components/auth/global-command-palette";
 import { PageHeader } from "@/components/common/page-header";
 import { RealtimeProvider } from "@/components/notifications/realtime-provider";
+import { MAIN_CONTENT_ID } from "@/lib/accessibility/document-landmarks";
 import type { AuthLocale } from "@/lib/auth/types";
 import {
   useAuthenticatedThemeRoot,
@@ -97,17 +98,10 @@ export function AppShell({
       data-density={density}
       data-reduced-motion={reducedMotion ? "true" : "false"}
     >
-      <a
-        href="#workspace-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-text focus:border focus:border-border"
-      >
-        {copy.skipToContent}
-      </a>
-
       <aside
         aria-label={copy.primaryNavLabel}
         className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-[var(--motion-slow)] ease-[var(--motion-ease)] ${
-          s.collapsed ? "w-16" : "w-60"
+          s.collapsed ? "w-16" : "w-64"
         }`}
       >
         <Sidebar
@@ -159,7 +153,7 @@ export function AppShell({
         />
 
         <main
-          id="workspace-main"
+          id={MAIN_CONTENT_ID}
           tabIndex={-1}
           className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-(--shell-canvas) focus:outline-none"
         >

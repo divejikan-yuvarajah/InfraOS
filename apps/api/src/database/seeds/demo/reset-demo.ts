@@ -24,7 +24,12 @@ import { RiskAssessment } from "../../../modules/risk/models/risk-assessment.mod
 import { RiskResolution } from "../../../modules/risk/models/risk-resolution.model.js";
 import { RiskRun } from "../../../modules/risk/models/risk-run.model.js";
 import { ConflictRecord } from "../../../modules/roadsync/models/conflict-record.model.js";
+import { Conflict } from "../../../modules/roadsync/models/conflict.model.js";
+import { CoordinationRequest } from "../../../modules/roadsync/models/coordination-request.model.js";
 import { WorkRequest } from "../../../modules/roadsync/models/work-request.model.js";
+import { RegistrationRequest } from "../../../modules/identity/models/registration-request.model.js";
+import { SystemAlert } from "../../../modules/notifications/models/system-alert.model.js";
+import { Notification } from "../../../modules/notifications/models/notification.model.js";
 import { Contractor } from "../../../modules/contractors/models/contractor.model.js";
 import { ProjectBudgetRevision } from "../../../modules/finance/models/project-budget-revision.model.js";
 import { ProjectExpense } from "../../../modules/finance/models/project-expense.model.js";
@@ -83,6 +88,8 @@ export async function resetDemoData(seedEnv: SeedEnvSlice): Promise<void> {
         ...DEMO_LIFECYCLE_PROJECT_CODES,
         ...DEMO_RISK_PROJECT_CODES,
         ...SHOWCASE_CODES,
+        "INF-REV-001",
+        "INF-REV-002",
       ],
     },
   }).select("_id");
@@ -155,10 +162,25 @@ export async function resetDemoData(seedEnv: SeedEnvSlice): Promise<void> {
     await removeDocTraceDemo(demoProjectIds);
     await Document.deleteMany({ projectId: { $in: demoProjectIds } });
     await ProjectPayment.deleteMany({ projectId: { $in: demoProjectIds } });
+    const demoWorkRequestIds = (await WorkRequest.find({ projectId: { $in: demoProjectIds } }).select("_id").lean()).map((w) => w._id);
+    if (demoWorkRequestIds.length > 0) {
+      const demoConflicts = await Conflict.find({
+        $or: [{ workRequestA: { $in: demoWorkRequestIds } }, { workRequestB: { $in: demoWorkRequestIds } }],
+      }).select("_id").lean();
+      const demoConflictIds = demoConflicts.map((c) => c._id);
+      if (demoConflictIds.length > 0) {
+        await CoordinationRequest.deleteMany({ conflictId: { $in: demoConflictIds } });
+        await Conflict.deleteMany({ _id: { $in: demoConflictIds } });
+      }
+    }
     await WorkRequest.deleteMany({ projectId: { $in: demoProjectIds } });
     await Milestone.deleteMany({ projectId: { $in: demoProjectIds } });
     await Project.deleteMany({ _id: { $in: demoProjectIds } });
   }
+
+  await RegistrationRequest.deleteMany({ referenceCode: /^REG-DEMO-/ });
+  await SystemAlert.deleteMany({ dedupeKey: /^demo:alert:/ });
+  await Notification.deleteMany({ dedupeKey: /^demo:notice:/ });
 
   await Contractor.deleteMany({
     registrationNumber: { $in: [...DEMO_CONTRACTOR_REGS] },

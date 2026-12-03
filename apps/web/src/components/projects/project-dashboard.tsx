@@ -72,6 +72,9 @@ export function ProjectDashboard({
   const [quarterWindow, setQuarterWindow] = useState<"ALL" | "ACTIVE_ONLY">("ALL");
   const [viewMode, setViewMode] = useState<CommandViewMode>(initialViewMode);
 
+  const previewRole = resolveEffectiveView(viewMode, sessionUser?.roleKey ?? "");
+  const isOverviewMode = previewRole === "CIVIC_COMMAND";
+
   const query = useQuery({
     queryKey: ["projects", "dashboard", epoch],
     queryFn: fetchProjectDashboard,
@@ -82,7 +85,7 @@ export function ProjectDashboard({
   const projectsListQuery = useQuery({
     queryKey: ["projects", "dashboard-table", epoch, page],
     queryFn: () => fetchProjects({ page, limit: 6 }),
-    enabled: hasToken,
+    enabled: hasToken && isOverviewMode,
     staleTime: 30_000,
     retry: false,
   });
@@ -90,7 +93,7 @@ export function ProjectDashboard({
   const conflictSummaryQuery = useQuery({
     queryKey: ["roadsync", "conflicts-summary", epoch],
     queryFn: fetchRecordSummary,
-    enabled: hasToken,
+    enabled: hasToken && isOverviewMode,
     staleTime: 30_000,
     retry: false,
   });
@@ -98,7 +101,7 @@ export function ProjectDashboard({
   const conflictRecordsQuery = useQuery({
     queryKey: ["roadsync", "conflicts-top", epoch],
     queryFn: () => fetchRecords("page=1&limit=3"),
-    enabled: hasToken,
+    enabled: hasToken && isOverviewMode,
     staleTime: 30_000,
     retry: false,
   });
@@ -106,7 +109,7 @@ export function ProjectDashboard({
   const coordSummaryQuery = useQuery({
     queryKey: ["roadsync", "coordination-summary", epoch],
     queryFn: fetchHubSummary,
-    enabled: hasToken,
+    enabled: hasToken && isOverviewMode,
     staleTime: 30_000,
     retry: false,
   });

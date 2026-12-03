@@ -302,15 +302,20 @@ export async function readInspection(actor: AuthenticatedActor, rawId: string): 
   }
 }
 
-/** Platform conflict read is the stored roadsync.conflict.read grant. It does not grant resolve. */
-async function superAdminMayReadConflicts(actor: AuthenticatedActor): Promise<boolean> {
+/** Live MongoDB permission verification for platform-scoped SUPER_ADMIN reads. */
+async function superAdminHasGrant(actor: AuthenticatedActor, permission: Parameters<typeof hasPermission>[1]): Promise<boolean> {
   if (mongoose.connection.readyState !== 1) throw new Error("database unavailable");
   const user = await User.findById(actor.userId).select("roleId");
   if (!user?.roleId || user.roleId.toString() !== actor.roleId) return false;
   const role = await Role.findById(actor.roleId).select("key isActive permissions");
   if (!role?.isActive || role.key !== "SUPER_ADMIN" || role.key !== actor.roleKey) return false;
   const granted = Array.isArray(role.permissions) ? role.permissions : [];
-  return hasPermission(granted, "roadsync.conflict.read");
+  return hasPermission(granted, permission);
+}
+
+/** Platform conflict read is the stored roadsync.conflict.read grant. It does not grant resolve. */
+async function superAdminMayReadConflicts(actor: AuthenticatedActor): Promise<boolean> {
+  return superAdminHasGrant(actor, "roadsync.conflict.read");
 }
 
 export async function readConflict(actor: AuthenticatedActor, rawId: string): Promise<AccessSuccess<{ id: string; status: string }> | AccessFailure> {
@@ -397,9 +402,15 @@ export async function readCoordination(
   const id = objectId(rawId);
   const agencyId = objectId(actor.agencyId);
   if (!id) return fail(400, "VALIDATION_ERROR");
-  if (!agencyId || actor.roleKey === "SUPER_ADMIN") return fail(actor.roleKey === "SUPER_ADMIN" ? 403 : 404, actor.roleKey === "SUPER_ADMIN" ? "FORBIDDEN" : "NOT_FOUND");
+  if (actor.roleKey !== "SUPER_ADMIN" && !agencyId) return fail(404, "NOT_FOUND");
   try {
     const scope = await resolveResourceScope(actor);
+    if (scope.kind === "platform") {
+      if (!(await superAdminHasGrant(actor, "roadsync.coordination.read"))) return fail(403, "FORBIDDEN");
+      const row = await CoordinationRequest.findById(id).select("status");
+      if (!row) return fail(404, "NOT_FOUND");
+      return { ok: true, data: { id: row._id.toString(), status: row.status } };
+    }
     const allowed = scope.kind === "agencies" ? scope.agencyIds : [];
     const row = await CoordinationRequest.findOne({
       _id: id,
@@ -421,13 +432,20 @@ export async function readCitizenIssue(
   const agencyId = objectId(actor.agencyId);
   if (!id) return fail(400, "VALIDATION_ERROR");
   if (!userId) return fail(404, "NOT_FOUND");
-  const filter: Filter =
-    actor.roleKey === "CITIZEN"
-      ? { _id: id, citizenId: userId }
-      : actor.roleKey === "AGENCY_OFFICER" && agencyId
-        ? { _id: id, assignedAgency: agencyId }
-        : MATCH_NONE;
   try {
+    let filter: Filter = MATCH_NONE;
+    if (actor.roleKey === "CITIZEN") {
+      filter = { _id: id, citizenId: userId };
+    } else if (actor.roleKey === "SUPER_ADMIN") {
+      if (!(await superAdminHasGrant(actor, "citizen_issue.read"))) return fail(403, "FORBIDDEN");
+      const scope = await resolveResourceScope(actor);
+      filter = scope.kind === "platform" ? { _id: id } : MATCH_NONE;
+    } else if (actor.roleKey === "GOV_ADMIN") {
+      const scope = await resolveResourceScope(actor);
+      filter = scope.kind === "agencies" && scope.agencyIds.length ? { _id: id, assignedAgency: { $in: scope.agencyIds } } : MATCH_NONE;
+    } else if (actor.roleKey === "AGENCY_OFFICER" && agencyId) {
+      filter = { _id: id, assignedAgency: agencyId };
+    }
     const issue = await CitizenIssue.findOne(filter).select("status");
     if (!issue) return fail(404, "NOT_FOUND");
     return { ok: true, data: { id: issue._id.toString(), status: issue.status } };

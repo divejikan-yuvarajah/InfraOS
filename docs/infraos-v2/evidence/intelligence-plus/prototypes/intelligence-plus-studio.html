@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>INFRAOS V2 — Civic Atlas Intelligence Plus Pro (Stage A Interactive Prototypes)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: #F4F6F8;
+      --surface: #FFFFFF;
+      --surface-2: #F0F3F6;
+      --sidebar: #14202D;
+      --sidebar-border: #233345;
+      --sidebar-text: #D7E1EC;
+      --sidebar-muted: #8FA3B8;
+      --text: #14202D;
+      --text-2: #526071;
+      --border: #DCE3EA;
+      --brand: #FF5B00;
+      --brand-btn: #C94300;
+      --brand-text: #B63D00;
+      --brand-soft: rgba(255, 91, 0, 0.10);
+      --ok: #0F766E;
+      --ok-soft: rgba(15, 118, 110, 0.12);
+      --warn: #B45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --danger: #B91C1C;
+      --danger-soft: rgba(185, 28, 28, 0.12);
+      --info: #1D4ED8;
+      --info-soft: rgba(29, 78, 216, 0.12);
+      --violet: #6D28D9;
+      --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    html.dark {
+      color-scheme: dark;
+      --canvas: #0B1018;
+      --surface: #141C27;
+      --surface-2: #1B2532;
+      --sidebar: #0C1420;
+      --sidebar-border: #1E2C3E;
+      --sidebar-text: #E2E8F0;
+      --sidebar-muted: #8FA3B8;
+      --text: #F1F5F9;
+      --text-2: #AAB8C9;
+      --border: #2D3948;
+      --brand: #FF9A62;
+      --brand-btn: #FF9A62;
+      --brand-text: #FF9A62;
+      --brand-soft: rgba(255, 154, 98, 0.14);
+      --ok: #2DD4BF;
+      --ok-soft: rgba(45, 212, 191, 0.14);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --info: #60A5FA;
+      --info-soft: rgba(96, 165, 250, 0.14);
+      --violet: #A78BFA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--canvas);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .proto-banner {
+      background: #1E293B;
+      color: #F8FAFC;
+      padding: 6px 16px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+    }
+    .proto-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .proto-controls select, .proto-controls button {
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+    .proto-controls button.active { background: #FF5B00; border-color: #FF5B00; color: #FFFFFF; font-weight: 600; }
+    .shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: calc(100vh - 38px); }
+    .sidebar {
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      border-right: 1px solid var(--sidebar-border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .brand-mark { display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 8px; background: #FF5B00;
+      color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px;
+    }
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; color: #F8FAFC; }
+    .brand-sub { font-size: 11px; color: var(--sidebar-muted); }
+    .nav-group-title { font-size: 11px; font-weight: 600; color: var(--sidebar-muted); padding: 0 10px 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--sidebar-text);
+      cursor: pointer; border-left: 3px solid transparent; text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); }
+    .nav-item.active { background: rgba(255, 91, 0, 0.14); border-left-color: #FF5B00; color: #FFFFFF; font-weight: 600; }
+    .nav-badge { font-family: var(--font-mono); font-size: 11px; background: rgba(255,255,255,0.12); padding: 1px 6px; border-radius: 99px; }
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 54px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .crumbs { font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crumbs strong { color: var(--text); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .search-pill {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 10px; font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 14px;
+    }
+    .status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 8px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-weight: 500; }
+    .status-dot.warn { background: var(--warn-soft); color: var(--warn); }
+    .workspace { padding: 20px 24px 36px; display: flex; flex-direction: column; gap: 18px; min-width: 0; max-width: 1520px; width: 100%; }
+    .ctx-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .ctx-header h1 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
+    .ctx-meta { font-size: 13px; color: var(--text-2); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn.primary { background: var(--brand-btn); border-color: var(--brand-btn); color: #FFFFFF; }
+    html.dark .btn.primary { color: #0B1018; }
+    .metric-band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .metric-band.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; min-width: 0;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-2); font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .kpi-val { font-size: 28px; font-weight: 700; line-height: 1.15; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .pill.info { background: var(--info-soft); color: var(--info); }
+    .pill.brand { background: var(--brand-soft); color: var(--brand-text); }
+    .grid-7-5 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+    .grid-8-4 { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .panel-head h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+    .panel-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+    .bar-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 56px; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
+    .bar-track { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; display: flex; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+    .queue-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .queue-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .queue-item:hover .q-title { color: var(--brand-text); }
+    .q-title { font-weight: 600; font-size: 13px; }
+    .q-meta { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+    /* Scrollable single-row tabs per modern-web-guidance */
+    .tab-bar {
+      display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--border);
+      scroll-snap-type: inline proximity; padding-bottom: 0;
+    }
+    .tab-btn {
+      flex: none; background: none; border: 0; padding: 10px 14px; font-size: 13px; font-weight: 500;
+      color: var(--text-2); cursor: pointer; position: relative; scroll-snap-align: start;
+      font-family: var(--font-sans);
+    }
+    .tab-btn[aria-selected="true"] { color: var(--brand-text); font-weight: 600; }
+    .tab-btn[aria-selected="true"]::after {
+      content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--brand);
+    }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-2); cursor: pointer;
+    }
+    .chip.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-text); font-weight: 600; }
+    .table-wrap { overflow-x: auto; container-type: inline-size; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    thead th {
+      text-align: left; font-size: 12px; color: var(--text-2); font-weight: 600;
+      padding: 8px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 1;
+    }
+    tbody td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: var(--surface-2); cursor: pointer; }
+    /* Schedule Ribbon */
+    .ribbon-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 84px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .ribbon-track { position: relative; height: 22px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+    .ribbon-bar { position: absolute; top: 3px; height: 16px; border-radius: 4px; background: var(--info); opacity: 0.25; }
+    .ribbon-done { position: absolute; top: 3px; height: 16px; border-radius: 4px; background: var(--info); }
+    .ribbon-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--brand); left: 68%; z-index: 2; }
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 16, 24, 0.45); display: none;
+      justify-content: flex-end; z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(440px, 100vw); background: var(--surface); height: 100%; padding: 20px;
+      border-left: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .metric-band, .metric-band.cols-3, .grid-7-5, .grid-8-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .workspace { padding: 14px; }
+      .topbar { padding: 0 14px; }
+      .search-pill { display: none; }
+      .ribbon-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-banner">
+    <div><strong>STAGE A SYNTHETIC PROTOTYPE</strong> · Civic Atlas Intelligence Plus Pro · Sample State Only (Outside Production Routes)</div>
+    <div class="proto-controls">
+      <select id="screenSelect" aria-label="Select prototype screen">
+        <option value="project-overview">7. Project Overview — Project Studio (Priority)</option>
+        <option value="super-admin">1. Super Admin — Platform Intelligence Centre</option>
+        <option value="gov-admin">2. Government Admin — National Portfolio Intelligence</option>
+        <option value="project-manager">3. Project Manager — Project Delivery Command</option>
+        <option value="agency-officer">4. Agency Officer — Coordination Intelligence</option>
+        <option value="contractor">5. Contractor — Delivery &amp; Commitments</option>
+        <option value="inspector">6. Inspector — Field Intelligence Centre</option>
+        <option value="modules">8. Module Compositions (RoadSync · InfraMap · DocTrace · Copilot · Civic Connect)</option>
+      </select>
+      <button type="button" id="altA" class="active">Option A (Finalist)</button>
+      <button type="button" id="altB">Option B (Alternative)</button>
+      <button type="button" id="themeBtn">Toggle Dark</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand-mark">
+        <div class="brand-icon">IO</div>
+        <div>
+          <div class="brand-title">INFRAOS</div>
+          <div class="brand-sub">Civic Atlas Intelligence+</div>
+        </div>
+      </div>
+      <div>
+        <div class="nav-group-title">Workspace</div>
+        <div class="nav-item active" data-nav="super-admin"><span>Platform Intelligence</span><span class="nav-badge">24</span></div>
+        <div class="nav-item" data-nav="project-overview"><span>Project Studio</span><span class="nav-badge">INF-01</span></div>
+      </div>
+      <div>
+        <div class="nav-group-title">Spatial Operations</div>
+        <div class="nav-item" data-nav="modules"><span>RoadSync Conflicts</span><span class="nav-badge">3</span></div>
+        <div class="nav-item" data-nav="modules"><span>InfraMap GIS</span></div>
+      </div>
+      <div>
+        <div class="nav-group-title">Resources &amp; Evidence</div>
+        <div class="nav-item" data-nav="gov-admin"><span>Fiscal Command</span></div>
+        <div class="nav-item" data-nav="inspector"><span>Field Inspections</span><span class="nav-badge">5</span></div>
+        <div class="nav-item" data-nav="modules"><span>DocTrace Studio</span><span class="nav-badge">31</span></div>
+        <div class="nav-item" data-nav="modules"><span>AI Copilot</span></div>
+      </div>
+      <div>
+        <div class="nav-group-title">Governance</div>
+        <div class="nav-item" data-nav="super-admin"><span>Agencies &amp; IAM</span></div>
+        <div class="nav-item" data-nav="super-admin"><span>Audit Chronology</span></div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="crumbs" id="crumbs">Workspace / <strong>Project Studio</strong></div>
+        <div class="topbar-right">
+          <div class="search-pill"><span>Search projects, works, conflicts...</span><span class="mono">Ctrl K</span></div>
+          <span class="status-dot">● API Connected</span>
+          <span class="status-dot warn">● AI Mocked (Stage A)</span>
+          <span class="pill brand" id="roleBadge">Signed in: SUPER_ADMIN</span>
+        </div>
+      </header>
+
+      <main class="workspace" id="stage" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="panel-head">
+        <div>
+          <h2 id="drawerTitle">EvidenceLens Inspector</h2>
+          <div class="panel-sub" id="drawerSub">Synthetic Stage A sample record</div>
+        </div>
+        <button type="button" class="btn" id="closeDrawer">Close (Esc)</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const crumbs = document.getElementById('crumbs');
+    const roleBadge = document.getElementById('roleBadge');
+    const screenSelect = document.getElementById('screenSelect');
+    const altA = document.getElementById('altA');
+    const altB = document.getElementById('altB');
+    const themeBtn = document.getElementById('themeBtn');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerSub = document.getElementById('drawerSub');
+    const drawerBody = document.getElementById('drawerBody');
+    const closeDrawer = document.getElementById('closeDrawer');
+
+    const params = new URLSearchParams(location.search);
+    let state = {
+      screen: params.get('screen') || 'project-overview',
+      alt: params.get('alt') || 'A',
+      filter: 'ALL',
+      tab: 'overview',
+      showTable: false
+    };
+    if (params.get('theme') === 'dark') document.documentElement.classList.add('dark');
+
+    function openDrawer(title, sub, html) {
+      drawerTitle.textContent = title;
+      drawerSub.textContent = sub;
+      drawerBody.innerHTML = html;
+      drawerBackdrop.classList.add('open');
+      closeDrawer.focus();
+    }
+    function hideDrawer() { drawerBackdrop.classList.remove('open'); }
+    closeDrawer.onclick = hideDrawer;
+    drawerBackdrop.onclick = (e) => { if (e.target === drawerBackdrop) hideDrawer(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideDrawer(); });
+
+    const sampleProjects = [
+      { code: 'INF-ROAD-001', title: 'Colombo–Kandy A1 Corridor Widening [DEMO]', agency: 'DEMO_RDA', status: 'DELAYED', reported: 64, verified: 52, elapsed: 118, budget: 'LKR 1,420M', paid: 'LKR 890M' },
+      { code: 'INF-WATER-004', title: 'Kelani Right Bank Trunk Main Upgrade [DEMO]', agency: 'DEMO_WATER', status: 'ACTIVE', reported: 78, verified: 74, elapsed: 71, budget: 'LKR 680M', paid: 'LKR 495M' },
+      { code: 'INF-ELEC-002', title: 'Biyagama 132kV Grid Substation Bay [DEMO]', agency: 'DEMO_ELEC', status: 'ACTIVE', reported: 45, verified: 45, elapsed: 48, budget: 'LKR 910M', paid: 'LKR 380M' },
+      { code: 'INF-DRAIN-003', title: 'Colombo North Canal Retention Wall [DEMO]', agency: 'DEMO_DRAIN', status: 'COMPLETED', reported: 100, verified: 100, elapsed: 96, budget: 'LKR 410M', paid: 'LKR 402M' }
+    ];
+
+    function renderProjectOverview() {
+      crumbs.innerHTML = 'Projects / <strong>INF-ROAD-001 · Project Studio</strong>';
+      roleBadge.textContent = 'Signed in: SUPER_ADMIN (Platform Read)';
+      const tabs = [
+        ['overview', 'Overview'], ['milestones', 'Milestones (5)'], ['progress', 'Physical Progress'],
+        ['timeline', 'Timeline'], ['finance', 'Finance'], ['inspections', 'Inspections (4)'],
+        ['risk', 'Risk (High)'], ['activity', 'Activity']
+      ];
+      if (state.alt === 'B') {
+        return `
+          <div class="ctx-header">
+            <div>
+              <h1>Colombo–Kandy A1 Corridor Widening [DEMO]</h1>
+              <div class="ctx-meta"><span class="mono">INF-ROAD-001</span><span class="pill danger">Delayed · 118% elapsed</span><span>DEMO_RDA · Option B: Dual-Column Report</span></div>
+            </div>
+            <div class="actions"><button class="btn primary">Submit Review</button><button class="btn">Export Dossier</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="panel-head"><h2>Executive Progress Summary</h2></div>
+              <div class="bar-row"><span>Reported Physical</span><div class="bar-track"><div class="bar-fill" style="width:64%;background:var(--info)"></div></div><span class="mono">64%</span></div>
+              <div class="bar-row"><span>Verified Field</span><div class="bar-track"><div class="bar-fill" style="width:52%;background:var(--ok)"></div></div><span class="mono">52%</span></div>
+              <div class="bar-row"><span>Schedule (As-Of)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--danger)"></div></div><span class="mono">118%</span></div>
+            </div>
+            <div class="card">
+              <div class="panel-head"><h2>Financial &amp; Spatial Context</h2></div>
+              <p class="panel-sub">Approved: <strong class="mono">LKR 1,420,000,000</strong> · Provisional Paid: <strong class="mono">LKR 890,000,000 (62.7%)</strong></p>
+              <p class="panel-sub">Corridor: Western Province · LineString (4 vertices) — demoted to evidence metadata.</p>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="ctx-header">
+          <div>
+            <h1>Colombo–Kandy A1 Corridor Widening [DEMO]</h1>
+            <div class="ctx-meta">
+              <span class="mono">INF-ROAD-001</span>
+              <span class="pill danger">Delayed</span>
+              <span>Lead: <strong>DEMO_RDA</strong></span>
+              <span>Manager: <strong>N. Perera</strong></span>
+              <span class="mono">2025-02-01 → 2026-09-30</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary" onclick="openDrawer('Project Review Decision','INF-ROAD-001 · Authorized Action','<p>Maker-checker separation enforced. Submitter cannot self-approve.</p>')">Open Review</button>
+            <button type="button" class="btn" onclick="openDrawer('More Project Actions','Consolidated Overflow Menu','<div class=queue-item><span>View in InfraMap (filtered)</span></div><div class=queue-item><span>RoadSync Conflicts (2)</span></div><div class=queue-item><span>Export Scoped Dossier</span></div>')">More Actions ▾</button>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Project sections">
+          ${tabs.map(([id, label]) => `<button type="button" role="tab" class="tab-btn" aria-selected="${state.tab === id}" onclick="setTab('${id}')">${label}</button>`).join('')}
+        </div>
+
+        <section class="metric-band cols-3" aria-label="Delivery intelligence summary">
+          <div class="card">
+            <div class="kpi-label"><span>Physical Progress</span><span class="pill ok">Verified 52%</span></div>
+            <div class="kpi-val mono">64% <span style="font-size:13px;font-weight:500;color:var(--text-2)">reported</span></div>
+            <div class="kpi-sub">12 pt gap between contractor report and last field inspection (2026-11-18)</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label"><span>Financial Disbursement</span><span class="pill warn">Provisional PAID</span></div>
+            <div class="kpi-val mono">62.7%</div>
+            <div class="kpi-sub mono">LKR 890.0M paid / LKR 1,420.0M approved</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label"><span>Schedule Elapsed (As-Of 2026-12-03)</span><span class="pill danger">+18% Overdue</span></div>
+            <div class="kpi-val mono" style="color:var(--danger)">118%</div>
+            <div class="kpi-sub">Non-clamped overrun · Planned end 2026-09-30 (never uses updatedAt)</div>
+          </div>
+        </section>
+
+        <div class="grid-8-4">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <h2>ScheduleRibbon · Milestones &amp; Delivery Track</h2>
+                <div class="panel-sub">Time-scaled planned vs verified completion · Vertical orange line = As-Of 2026-12-03</div>
+              </div>
+              <button type="button" class="btn" onclick="toggleTable()">${state.showTable ? 'Show Visual Track' : 'Data Table View'}</button>
+            </div>
+            ${state.showTable ? `
+              <div class="table-wrap"><table><thead><tr><th>Milestone</th><th>Planned End</th><th>Reported</th><th>Verified</th><th>Status</th></tr></thead><tbody>
+                <tr><td>M1 · Land Clearance</td><td class="mono">2025-06-30</td><td class="mono">100%</td><td class="mono">100%</td><td><span class="pill ok">Verified</span></td></tr>
+                <tr><td>M2 · Sub-base &amp; Drainage</td><td class="mono">2026-01-15</td><td class="mono">100%</td><td class="mono">92%</td><td><span class="pill warn">Pending Verify</span></td></tr>
+                <tr><td>M3 · Asphalt Overlay (Km 4–12)</td><td class="mono">2026-09-30</td><td class="mono">48%</td><td class="mono">35%</td><td><span class="pill danger">Overdue</span></td></tr>
+              </tbody></table></div>
+            ` : `
+              <div class="ribbon-row"><div><strong>M1 · Land Clearance</strong><div class="q-meta mono">Completed 2025-06-24</div></div><div class="ribbon-track"><div class="ribbon-bar" style="left:0;width:28%"></div><div class="ribbon-done" style="left:0;width:28%;background:var(--ok)"></div><div class="ribbon-today"></div></div><span class="pill ok">100%</span></div>
+              <div class="ribbon-row"><div><strong>M2 · Sub-base &amp; Drainage</strong><div class="q-meta mono">Due 2026-01-15</div></div><div class="ribbon-track"><div class="ribbon-bar" style="left:22%;width:36%"></div><div class="ribbon-done" style="left:22%;width:33%;background:var(--info)"></div><div class="ribbon-today"></div></div><span class="pill info">92%</span></div>
+              <div class="ribbon-row"><div><strong>M3 · Asphalt Overlay</strong><div class="q-meta mono">Planned 2026-09-30</div></div><div class="ribbon-track"><div class="ribbon-bar" style="left:45%;width:38%"></div><div class="ribbon-done" style="left:45%;width:18%;background:var(--danger)"></div><div class="ribbon-today"></div></div><span class="pill danger">Overdue</span></div>
+            `}
+          </div>
+
+          <div class="card">
+            <div class="panel-head"><h2>Active Risks &amp; Next Actions</h2><span class="pill danger">Score 74</span></div>
+            <div class="queue-item" onclick="openDrawer('Spatial Conflict RSC-2026-900001','RoadSync Overlap Evidence','<p>Water trunk main excavation overlaps Km 7.2 corridor window by 14 days.</p>')">
+              <div><div class="q-title">RoadSync Overlap · Km 7.2 Utility Cut</div><div class="q-meta">DEMO_WATER · High Severity · Open</div></div>
+              <span class="pill danger">Inspect →</span>
+            </div>
+            <div class="queue-item" onclick="openDrawer('Pending Inspection Verification','Field Evidence Studio','<p>Contractor reported 64% physical progress; inspector verified 52%.</p>')">
+              <div><div class="q-title">12 pt Reported vs Verified Gap</div><div class="q-meta">Requires field verification sign-off</div></div>
+              <span class="pill warn">Verify →</span>
+            </div>
+            <div class="queue-item">
+              <div><div class="q-title">Spatial Evidence (Demoted Metadata)</div><div class="q-meta mono">LineString · 4 vertices · Colombo District</div></div>
+              <span class="pill info">Map</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card"><div class="kpi-label"><span>Connected Contractors</span><span class="mono">2</span></div><div class="q-title" style="margin-top:6px">Alpha Civil Engineering [SYNTH]</div><div class="q-meta">Primary Roadworks · Active Assignment</div></div>
+          <div class="card"><div class="kpi-label"><span>Linked Documents (DocTrace)</span><span class="mono">6</span></div><div class="q-title" style="margin-top:6px">BOQ Revision 3 &amp; Soil Survey</div><div class="q-meta">2 verified · 1 archived (Super Admin restorable)</div></div>
+          <div class="card"><div class="kpi-label"><span>Assets &amp; Audit Activity</span><span class="mono">3 events</span></div><div class="q-title" style="margin-top:6px">Last audited 2026-12-02</div><div class="q-meta">Payment PAY-DEMO-0104 approved by Gov Admin</div></div>
+        </div>`;
+    }
+
+    function renderRoleDashboard(cfg) {
+      crumbs.innerHTML = `Workspace / <strong>${cfg.title}</strong>`;
+      roleBadge.textContent = cfg.roleLabel;
+      const filtered = state.filter === 'ALL' ? sampleProjects : sampleProjects.filter(p => p.status === state.filter);
+      if (state.alt === 'B') {
+        return `
+          <div class="ctx-header"><div><h1>${cfg.title}</h1><div class="ctx-meta">${cfg.subtitle} · <strong>Option B (Alternative Composition)</strong></div></div><div class="actions"><button class="btn primary">${cfg.cta}</button></div></div>
+          <div class="grid-3">${cfg.kpis.slice(0,3).map(k => `<div class="card"><div class="kpi-label"><span>${k.l}</span></div><div class="kpi-val mono">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('')}</div>
+          <div class="card"><div class="panel-head"><h2>${cfg.altBTitle}</h2></div><p class="panel-sub">${cfg.altBNote}</p></div>`;
+      }
+      return `
+        <div class="ctx-header">
+          <div><h1>${cfg.title}</h1><div class="ctx-meta">${cfg.subtitle}</div></div>
+          <div class="actions">
+            <button type="button" class="btn primary" onclick="openDrawer('${cfg.cta}','Authorized Role Action','<p>Executes within verified backend permission scope.</p>')">${cfg.cta}</button>
+          </div>
+        </div>
+        <section class="metric-band">${cfg.kpis.map(k => `<div class="card"><div class="kpi-label"><span>${k.l}</span><span class="pill ${k.tone}">${k.tag}</span></div><div class="kpi-val mono">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('')}</section>
+        <div class="${cfg.grid}">
+          <div class="card">
+            <div class="panel-head"><div><h2>${cfg.chartTitle}</h2><div class="panel-sub">${cfg.chartSub}</div></div></div>
+            ${cfg.bars.map(b => `<div class="bar-row"><span>${b.l}</span><div class="bar-track"><div class="bar-fill" style="width:${b.p}%;background:${b.c}"></div></div><span class="mono">${b.v}</span></div>`).join('')}
+          </div>
+          <div class="card">
+            <div class="panel-head"><h2>${cfg.queueTitle}</h2><span class="pill brand">${cfg.queue.length} open</span></div>
+            ${cfg.queue.map(q => `<div class="queue-item" onclick="openDrawer('${q.t}','${q.m}','<p>Inspecting synthetic operational record inside contextual EvidenceLens drawer.</p>')"><div><div class="q-title">${q.t}</div><div class="q-meta">${q.m}</div></div><span class="pill ${q.tone}">${q.badge}</span></div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="panel-head"><div><h2>Operational Register (Interactive Filter Sample)</h2><div class="panel-sub">Click any row to open contextual EvidenceLens drawer</div></div></div>
+          <div class="filter-chips">
+            ${['ALL','ACTIVE','DELAYED','COMPLETED'].map(f => `<button type="button" class="chip ${state.filter===f?'active':''}" onclick="setFilter('${f}')">${f}</button>`).join('')}
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Code</th><th>Project</th><th>Agency</th><th>Reported / Verified</th><th>Budget</th><th>Status</th></tr></thead><tbody>
+            ${filtered.map(p => `<tr onclick="openDrawer('${p.code} · ${p.title}','${p.agency} · ${p.status}','<p>Reported: <strong>${p.reported}%</strong> · Verified: <strong>${p.verified}%</strong> · Schedule Elapsed: <strong>${p.elapsed}%</strong></p><p>Budget: ${p.budget} · Provisional Paid: ${p.paid}</p>')"><td class="mono">${p.code}</td><td><strong>${p.title}</strong></td><td class="mono">${p.agency}</td><td class="mono">${p.reported}% / ${p.verified}%</td><td class="mono">${p.budget}</td><td><span class="pill ${p.status==='DELAYED'?'danger':p.status==='COMPLETED'?'ok':'info'}">${p.status}</span></td></tr>`).join('')}
+          </tbody></table></div>
+        </div>`;
+    }
+
+    function renderModules() {
+      crumbs.innerHTML = 'Modules / <strong>Priority Workspace Compositions</strong>';
+      roleBadge.textContent = 'Signed in: SUPER_ADMIN';
+      return `
+        <div class="ctx-header"><div><h1>Priority Module Compositions (Stage A)</h1><div class="ctx-meta">RoadSync 3-Pane Lab · InfraMap GIS · DocTrace 3-Region · AI Copilot · Civic Connect</div></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="panel-head"><h2>RoadSync · 3-Pane Conflict Lab</h2><span class="pill warn">SIMULATED — NOT APPLIED</span></div>
+            <p class="panel-sub">Left: Conflict Queue (RSC-2026-900001) · Center: MapLibre Corridor Overlap · Right: Recorded vs Simulated Window Shift (-14 days)</p>
+            <div class="bar-row"><span>Recorded Window</span><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--danger)"></div></div><span class="mono">Overlap</span></div>
+            <div class="bar-row"><span>Simulated Shift</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--ok)"></div></div><span class="mono">Clear</span></div>
+          </div>
+          <div class="card">
+            <div class="panel-head"><h2>InfraMap · Immersive GIS Canvas</h2><span class="pill info">MapLibre GL + ResizeObserver</span></div>
+            <p class="panel-sub">Collapsible Layer Dock (Projects, Work Requests, Assets, Hazards) + Resizable Feature Inspector + Camera Preservation + Mobile Bottom Sheet (no CSS dark-mode tile inversion).</p>
+          </div>
+          <div class="card">
+            <div class="panel-head"><h2>DocTrace · 3-Region Evidence Studio</h2><span class="pill ok">31 Docs · 34 Versions</span></div>
+            <p class="panel-sub">Region 1: Library &amp; Version Nav · Region 2: Document Preview / Honest Fallback · Region 3: Provenance &amp; Super Admin Restore/Delete Governance.</p>
+          </div>
+          <div class="card">
+            <div class="panel-head"><h2>AI Copilot &amp; Civic Connect</h2><span class="pill brand">GOV.UK Check-Answers</span></div>
+            <p class="panel-sub">Copilot: Full-page single-provider conversation canvas with citation inspector (no competing floating chat). Civic Connect: Accessible summary review + Error Summary focus shift + anti-enumeration public tracking.</p>
+          </div>
+        </div>`;
+    }
+
+    const roleConfigs = {
+      'super-admin': {
+        title: 'Platform Intelligence Centre', subtitle: 'Platform-wide governance across 8 agencies, 24 projects, IAM & audit chronology (Maker-checker preserved)',
+        roleLabel: 'Signed in: SUPER_ADMIN · PLATFORM', cta: 'Review Registrations (2)', grid: 'grid-7-5',
+        kpis: [
+          { l: 'Active Agencies', v: '8', tag: '4 core + 4 demo', tone: 'info', s: '100% active hierarchy' },
+          { l: 'Projects in Scope', v: '24', tag: '3 delayed', tone: 'warn', s: 'Platform read scope' },
+          { l: 'Pending Registrations', v: '2', tag: 'Action needed', tone: 'brand', s: 'REG-DEMO-2026-001..002' },
+          { l: 'API Liveness', v: 'OK', tag: 'Point-in-time', tone: 'ok', s: 'Historical uptime: Not instrumented' }
+        ],
+        chartTitle: 'Portfolio Distribution by Agency', chartSub: 'Sorted horizontal bar · Denominator: 24 platform projects',
+        bars: [
+          { l: 'DEMO_RDA', p: 88, v: '9', c: 'var(--info)' }, { l: 'DEMO_WATER', p: 65, v: '6', c: 'var(--ok)' },
+          { l: 'DEMO_ELEC', p: 50, v: '5', c: 'var(--brand)' }, { l: 'DEMO_DRAIN', p: 40, v: '4', c: 'var(--violet)' }
+        ],
+        queueTitle: 'Governance & Audit Queue',
+        queue: [
+          { t: 'REG-DEMO-2026-001 · Agency Officer', m: 'DEMO_RDA · Pending admin verification', badge: 'Review', tone: 'brand' },
+          { t: 'DOC-2026-900018 · Archived BOQ', m: 'Platform governance restore available', badge: 'Archived', tone: 'info' },
+          { t: 'AUDIT · Role Permission Check', m: '2026-12-03 · 0 policy violations', badge: 'Logged', tone: 'ok' }
+        ],
+        altBTitle: 'Option B · 3-Column Platform Telemetry Matrix', altBNote: 'Rejected in favor of Option A: 3 equal columns flatten hierarchy and push the governance review queue below the fold at 1280px.'
+      },
+      'gov-admin': {
+        title: 'National Portfolio Intelligence', subtitle: 'Organization delivery risk, urgent approvals & provisional LKR disbursement',
+        roleLabel: 'Signed in: GOV_ADMIN · ORGANIZATION', cta: 'Open Approval Queue', grid: 'grid-8-4',
+        kpis: [
+          { l: 'Portfolio Projects', v: '24', tag: '3 delayed', tone: 'danger', s: 'Across subordinate agencies' },
+          { l: 'Pending Approvals', v: '4', tag: '2 proj · 2 pay', tone: 'brand', s: 'Maker-checker enforced' },
+          { l: 'Provisional Paid', v: 'LKR 2.36B', tag: '13 paid rows', tone: 'warn', s: 'Recorded PAID (provisional)' },
+          { l: 'High-Risk Projects', v: '3', tag: 'Score ≥ 70', tone: 'danger', s: 'Deterministic risk rules' }
+        ],
+        chartTitle: 'Delivery Status by Agency (Stacked)', chartSub: 'Denominator: 24 organization projects',
+        bars: [
+          { l: 'DEMO_RDA (9)', p: 78, v: '2 delayed', c: 'var(--danger)' }, { l: 'DEMO_WATER (6)', p: 82, v: '5 active', c: 'var(--ok)' },
+          { l: 'DEMO_ELEC (5)', p: 64, v: '1 hold', c: 'var(--warn)' }, { l: 'DEMO_DRAIN (4)', p: 100, v: '2 done', c: 'var(--info)' }
+        ],
+        queueTitle: 'Urgent Executive Decisions',
+        queue: [
+          { t: 'PAY-DEMO-0109 · LKR 48.5M', m: 'DEMO_RDA · Ready for Gov Admin approval', badge: 'Approve', tone: 'brand' },
+          { t: 'INF-REV-002 · Submitted Draft', m: 'DEMO_WATER · Awaiting project approval', badge: 'Review', tone: 'warn' }
+        ],
+        altBTitle: 'Option B · Executive Split-Card Summary', altBNote: 'Rejected: duplicates financial summary cards and lacks immediate agency risk comparison.'
+      },
+      'project-manager': {
+        title: 'Project Delivery Command', subtitle: 'Assigned milestones, verified vs reported progress & upcoming deadlines (DEMO_RDA)',
+        roleLabel: 'Signed in: PROJECT_MANAGER · ASSIGNED', cta: 'Create Draft Project', grid: 'grid-8-4',
+        kpis: [
+          { l: 'Assigned Projects', v: '6', tag: 'Write scope', tone: 'info', s: 'Manager-assigned in DEMO_RDA' },
+          { l: 'Milestones Due (14d)', v: '4', tag: '1 overdue', tone: 'danger', s: 'As-of 2026-12-03' },
+          { l: 'Verified vs Reported', v: '58% / 66%', tag: '8 pt gap', tone: 'warn', s: 'Across assigned active works' },
+          { l: 'Open Work Requests', v: '3', tag: '1 conflict', tone: 'brand', s: 'RoadSync linked' }
+        ],
+        chartTitle: 'Milestone Completion Tracks', chartSub: 'Assigned projects only (zero cross-agency substitution)',
+        bars: [
+          { l: 'INF-ROAD-001', p: 52, v: '52% ver', c: 'var(--danger)' }, { l: 'INF-ROAD-002', p: 80, v: '80% ver', c: 'var(--ok)' },
+          { l: 'INF-BRIDGE-01', p: 65, v: '65% ver', c: 'var(--info)' }
+        ],
+        queueTitle: 'Next Delivery Actions',
+        queue: [
+          { t: 'Submit Progress Report · INF-ROAD-001', m: 'M3 Asphalt Overlay overdue', badge: 'Due', tone: 'danger' },
+          { t: 'Assign Field Inspection · INF-BRIDGE-01', m: 'Pier cap pour complete', badge: 'Assign', tone: 'info' }
+        ],
+        altBTitle: 'Option B · Kanban-by-Phase Board', altBNote: 'Rejected: horizontal columns clip at 1280px and hide schedule dates.'
+      },
+      'agency-officer': {
+        title: 'Coordination Intelligence', subtitle: 'RoadSync work-request pipeline, spatial conflicts & inter-agency negotiation (DEMO_RDA)',
+        roleLabel: 'Signed in: AGENCY_OFFICER · AGENCY', cta: 'New Work Request', grid: 'grid-7-5',
+        kpis: [
+          { l: 'Work Requests', v: '6', tag: '3 active', tone: 'info', s: 'DEMO_RDA pipeline' },
+          { l: 'Spatial Conflicts', v: '3', tag: '2 high', tone: 'danger', s: 'Requires acknowledgement' },
+          { l: 'Coordination Cases', v: '2', tag: '1 negotiating', tone: 'warn', s: 'With DEMO_WATER & DEMO_ELEC' },
+          { l: 'Citizen Issues Assigned', v: '4', tag: '2 open', tone: 'brand', s: 'Routed to DEMO_RDA' }
+        ],
+        chartTitle: 'Work-Request Pipeline & Conflict Severity', chartSub: 'Complete agency scope (≤4 severity categories)',
+        bars: [
+          { l: 'Approved Works', p: 70, v: '3', c: 'var(--ok)' }, { l: 'Under Review', p: 45, v: '2', c: 'var(--info)' },
+          { l: 'High Severity Conflicts', p: 66, v: '2', c: 'var(--danger)' }, { l: 'Medium Conflicts', p: 33, v: '1', c: 'var(--warn)' }
+        ],
+        queueTitle: 'Coordination Decision Queue',
+        queue: [
+          { t: 'RSC-2026-900001 · A1 Corridor Overlap', m: 'DEMO_WATER · High · Unacknowledged', badge: 'Ack', tone: 'danger' },
+          { t: 'CRD-2026-001 · Joint Trench Proposal', m: 'DEMO_ELEC · In Negotiation', badge: 'Respond', tone: 'warn' }
+        ],
+        altBTitle: 'Option B · Map-First Split Feed', altBNote: 'Rejected: heavy MapLibre boot on dashboard landing slows cold LCP; InfraMap already provides full GIS canvas.'
+      },
+      'contractor': {
+        title: 'Delivery & Commitments Workspace', subtitle: 'Assigned project deliverables, evidence submissions & authorized payment status',
+        roleLabel: 'Signed in: CONTRACTOR · ASSIGNED', cta: 'Submit Progress Evidence', grid: 'grid-7-5',
+        kpis: [
+          { l: 'Assigned Contracts', v: '2', tag: 'Active', tone: 'info', s: 'Shows honest empty state if unlinked' },
+          { l: 'Upcoming Milestones', v: '3', tag: 'Next: 7d', tone: 'warn', s: 'Deliverables due' },
+          { l: 'Evidence Submissions', v: '5', tag: '4 verified', tone: 'ok', s: '1 pending inspector check' },
+          { l: 'Authorized Payments', v: 'LKR 142M', tag: 'Provisional', tone: 'brand', s: '2 paid · 1 pending approval' }
+        ],
+        chartTitle: 'Commitment Progress (Reported vs Verified)', chartSub: 'Assigned contracts only',
+        bars: [
+          { l: 'INF-ROAD-001 (Rep)', p: 64, v: '64%', c: 'var(--info)' }, { l: 'INF-ROAD-001 (Ver)', p: 52, v: '52%', c: 'var(--ok)' },
+          { l: 'INF-WATER-004 (Ver)', p: 74, v: '74%', c: 'var(--ok)' }
+        ],
+        queueTitle: 'Upcoming Deliverables & Evidence',
+        queue: [
+          { t: 'Upload Compaction Test PDF', m: 'INF-ROAD-001 · M3 Evidence', badge: 'Upload', tone: 'brand' },
+          { t: 'Payment PAY-DEMO-0108 Status', m: 'Approved · Awaiting disbursement', badge: 'Approved', tone: 'ok' }
+        ],
+        altBTitle: 'Option B · Compact Table-Only View', altBNote: 'Rejected: buries upcoming deliverable deadlines and payment status.'
+      },
+      'inspector': {
+        title: 'Field Intelligence Centre', subtitle: 'Mobile-first inspection agenda, overdue verifications & observed vs verified field records',
+        roleLabel: 'Signed in: INSPECTOR · ASSIGNED', cta: 'Start Inspection Report', grid: 'grid-7-5',
+        kpis: [
+          { l: 'Due Today / Week', v: '3', tag: '1 overdue', tone: 'danger', s: 'Assigned to inspector' },
+          { l: 'Completed Reports', v: '12', tag: 'Verified', tone: 'ok', s: 'With photo evidence' },
+          { l: 'Pending Verification', v: '2', tag: 'Needs sign-off', tone: 'warn', s: 'Contractor claims awaiting check' },
+          { l: 'Evidence Uploads', v: '100%', tag: 'Online sync', tone: 'info', s: 'Honest upload state (no fake offline)' }
+        ],
+        chartTitle: 'Observed vs Contractor-Reported Progress', chartSub: 'Assigned inspections only',
+        bars: [
+          { l: 'INF-ROAD-001', p: 52, v: '52% obs', c: 'var(--ok)' }, { l: 'INF-WATER-004', p: 74, v: '74% obs', c: 'var(--ok)' },
+          { l: 'INF-ELEC-002', p: 45, v: '45% obs', c: 'var(--info)' }
+        ],
+        queueTitle: 'Field Inspection Agenda',
+        queue: [
+          { t: 'INSP-014 · Km 7.2 Asphalt Thickness', m: 'INF-ROAD-001 · Overdue 2 days', badge: 'Inspect', tone: 'danger' },
+          { t: 'INSP-015 · Valve Chamber Pressure Test', m: 'INF-WATER-004 · Scheduled tomorrow', badge: 'Scheduled', tone: 'info' }
+        ],
+        altBTitle: 'Option B · Desktop Calendar Grid', altBNote: 'Rejected: poor usability on 390px/320px field mobile viewports.'
+      }
+    };
+
+    window.setFilter = (f) => { state.filter = f; render(); };
+    window.setTab = (t) => { state.tab = t; render(); };
+    window.toggleTable = () => { state.showTable = !state.showTable; render(); };
+    window.openDrawer = openDrawer;
+
+    function render() {
+      screenSelect.value = state.screen;
+      altA.classList.toggle('active', state.alt === 'A');
+      altB.classList.toggle('active', state.alt === 'B');
+      if (state.screen === 'project-overview') stage.innerHTML = renderProjectOverview();
+      else if (state.screen === 'modules') stage.innerHTML = renderModules();
+      else stage.innerHTML = renderRoleDashboard(roleConfigs[state.screen] || roleConfigs['super-admin']);
+    }
+
+    screenSelect.onchange = () => { state.screen = screenSelect.value; render(); };
+    altA.onclick = () => { state.alt = 'A'; render(); };
+    altB.onclick = () => { state.alt = 'B'; render(); };
+    themeBtn.onclick = () => { document.documentElement.classList.toggle('dark'); };
+    document.querySelectorAll('.nav-item[data-nav]').forEach(el => {
+      el.onclick = () => { state.screen = el.dataset.nav; render(); };
+    });
+
+    render();
+  </script>
+</body>
+</html>
