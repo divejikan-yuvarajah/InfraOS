@@ -125,7 +125,12 @@ function rowOf(v: View, rec: RecordPlain) {
     conflictNo: rec.conflictNo,
     recordType: rec.recordType,
     status: rec.status,
-    severity: rec.severity.current,
+    severity: {
+      ...rec.severity.current,
+      band: (typeof rec.severity.current?.band === "string"
+        ? rec.severity.current.band.toLowerCase()
+        : "info") as typeof rec.severity.current.band,
+    },
     parties: { a: party(v, rec, "a"), b: party(v, rec, "b") },
     affectedAgencies: rec.affectedAgencies.filter((a) => !a.excluded || v.w.national).map((a) => ({ agencyId: a.agencyId, agencyName: v.names.get(a.agencyId) ?? null, roles: a.roles, required: a.required, ackStatus: a.ack.status, active: a.active && !a.excluded })),
     myAgency: mine ? { agencyId: mine.agencyId, roles: mine.roles, required: mine.required, ackStatus: mine.ack.status, ackDueAt: iso(mine.ackDueAt), overdue: isOverdue(mine, rec, v.now) } : null,

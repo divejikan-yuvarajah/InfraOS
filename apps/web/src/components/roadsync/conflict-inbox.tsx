@@ -22,7 +22,7 @@ import { workRequestQueryKey } from "@/lib/roadsync/work-requests-view";
 
 import { ConflictMap } from "./conflict-map";
 import { AckSegments, SlaChip, StatusPill, TimeRing, useNow } from "./conflict-primitives";
-import { BandPill, ScoreRing } from "./risk-visuals";
+import { BandPill, normalizeBand, ScoreRing } from "./risk-visuals";
 
 function useAuthPart(read: () => string): string {
   return useSyncExternalStore(subscribeAuth, read, () => "");
@@ -155,7 +155,7 @@ function Inbox() {
   };
   const activeFilterCount = FILTER_KEYS.filter((k) => k !== "sort" && params.get(k)).length;
   const clearAll = () => { setSearch(""); router.replace(pathname, { scroll: false }); };
-  const mapFeatures = useMemo(() => rows.filter((r) => r.hotspot && Array.isArray(r.hotspot.coordinates) && r.hotspot.coordinates.length >= 2).map((r) => ({ type: "Feature" as const, geometry: r.hotspot, properties: { id: r.id, band: r.severity?.band ?? "info", recordType: r.recordType, conflictNo: r.conflictNo } })), [rows]);
+  const mapFeatures = useMemo(() => rows.filter((r) => r.hotspot && Array.isArray(r.hotspot.coordinates) && r.hotspot.coordinates.length >= 2).map((r) => ({ type: "Feature" as const, geometry: r.hotspot, properties: { id: r.id, band: normalizeBand(r.severity?.band), recordType: r.recordType, conflictNo: r.conflictNo } })), [rows]);
 
   const rail = (
     <nav className="cr-rail" aria-label={copy.filters.presets}>
@@ -288,7 +288,7 @@ function PartyLine({ row, copy }: { row: RecordRow; copy: ReturnType<typeof getC
 }
 
 function Row({ row, index, active, selected, copy, ac, locale, now, onFocus, onOpen, onSelect }: { row: RecordRow; index: number; active: boolean; selected: boolean; copy: ReturnType<typeof getConflictCopy>; ac: ReturnType<typeof getAssessmentCopy>; locale: string; now: number; onFocus: () => void; onOpen: () => void; onSelect: (on: boolean) => void }) {
-  const band = row.severity?.band ?? "info";
+  const band = normalizeBand(row.severity?.band);
   const classes = row.severity?.classes ?? [];
   return (
     <div id={`cr-row-${row.id}`} role="option" aria-selected={selected} data-active={active} data-band={band} data-kind={row.recordType} className="cr-row" style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }} onClick={onFocus}>
@@ -315,7 +315,7 @@ function Row({ row, index, active, selected, copy, ac, locale, now, onFocus, onO
 }
 
 function Preview({ row, copy, ac, locale, now, canAck, onAck, onWatch, compact }: { row: RecordRow; copy: ReturnType<typeof getConflictCopy>; ac: ReturnType<typeof getAssessmentCopy>; locale: string; now: number; canAck: boolean; onAck: () => void; onWatch: () => void; compact?: boolean }) {
-  const band = row.severity?.band ?? "info";
+  const band = normalizeBand(row.severity?.band);
   const score = row.severity?.score ?? 0;
   const coords = Array.isArray(row.hotspot?.coordinates) && row.hotspot.coordinates.length >= 2 ? row.hotspot.coordinates : null;
   const partyList = [row.parties?.a, row.parties?.b].filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -347,7 +347,7 @@ function Board({ rows, copy, ac, locale, now, onOpen }: { rows: RecordRow[]; cop
   return (
     <div className="cr-board">
       {lanes.map((band) => {
-        const cards = rows.filter((r) => (r.severity?.band ?? "info") === band).sort((x, y) => (x.overlapWindow?.start ?? "9").localeCompare(y.overlapWindow?.start ?? "9"));
+        const cards = rows.filter((r) => normalizeBand(r.severity?.band) === band).sort((x, y) => (x.overlapWindow?.start ?? "9").localeCompare(y.overlapWindow?.start ?? "9"));
         const collapsed = closed.has(band);
         return (
           <section key={band} className="cr-lane" data-band={band}>

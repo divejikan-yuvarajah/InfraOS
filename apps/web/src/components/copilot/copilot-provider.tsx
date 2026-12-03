@@ -44,6 +44,47 @@ import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
 import { CopilotLauncher } from "./copilot-launcher";
 import { CopilotPanel, type CopilotTab } from "./copilot-panel";
 
+import type { LiteFeatureStatus } from "@/lib/ai-admin/types";
+import type { CopilotSuggestionDto, CopilotThreadSummaryDto } from "@/lib/copilot/types";
+
+export type CopilotWorkspaceBinding = {
+  tab: CopilotTab;
+  includeContext: boolean;
+  pageContext: CopilotPageContext;
+  turns: readonly CopilotTurnDto[];
+  suggestions: readonly CopilotSuggestionDto[];
+  suggestionsLoading: boolean;
+  threads: readonly CopilotThreadSummaryDto[];
+  activeThreadId?: string;
+  threadsLoading: boolean;
+  featureStatus: LiteFeatureStatus;
+  notConfigured: boolean;
+  busy: boolean;
+  cancelling: boolean;
+  pollTimedOut: boolean;
+  startedAtMs: number;
+  draft: string;
+  maxLength: number;
+  focusTrigger: number;
+  rateLimitUntilMs: number | null;
+  budgetResetAt: string | null;
+  errorMessage: string | null;
+  epoch: number;
+  userId: string;
+  onTabChange: (next: CopilotTab) => void;
+  onToggleContext: () => void;
+  onNewChat: () => void;
+  onSelectThread: (id: string) => void;
+  onDeleteThread: (id: string) => void;
+  onDraftChange: (next: string) => void;
+  onSend: (prompt?: string) => void;
+  onCancel: () => void;
+  onRefreshTurn: () => void;
+  onRetry: (turn: CopilotTurnDto) => void;
+  onFollowUp: (prefix: string) => void;
+  onNavigate: () => void;
+};
+
 export type CopilotContextValue = {
   open: boolean;
   openCopilot: () => void;
@@ -51,6 +92,7 @@ export type CopilotContextValue = {
   toggleCopilot: () => void;
   openQuickFacts: () => void;
   pageContext: CopilotPageContext;
+  workspace: CopilotWorkspaceBinding | null;
 };
 
 const DEFAULT_CONTEXT: CopilotContextValue = {
@@ -60,6 +102,7 @@ const DEFAULT_CONTEXT: CopilotContextValue = {
   toggleCopilot: () => undefined,
   openQuickFacts: () => undefined,
   pageContext: { type: "OTHER", route: "/" },
+  workspace: null,
 };
 
 const CopilotContext = createContext<CopilotContextValue>(DEFAULT_CONTEXT);
@@ -375,90 +418,140 @@ function CopilotWorkspace({
     }
   }, []);
 
-  const contextValue = useMemo<CopilotContextValue>(
-    () => ({
-      open,
-      openCopilot: () => handleOpenChange(true),
-      closeCopilot: () => handleOpenChange(false),
-      toggleCopilot: () => handleOpenChange(!open),
-      openQuickFacts: () => {
-        setTab("quickFacts");
-        handleOpenChange(true);
-      },
-      pageContext,
-    }),
-    [handleOpenChange, open, pageContext],
-  );
+  const isCopilotPage = pageContext.route.startsWith("/copilot");
+
+  const workspaceBinding: CopilotWorkspaceBinding = {
+    tab,
+    includeContext,
+    pageContext,
+    turns,
+    suggestions: suggestionsQuery.data?.suggestions ?? [],
+    suggestionsLoading: suggestionsQuery.isPending,
+    threads: threadsQuery.data?.threads ?? [],
+    activeThreadId,
+    threadsLoading: threadsQuery.isPending,
+    featureStatus,
+    notConfigured,
+    busy,
+    cancelling,
+    pollTimedOut,
+    startedAtMs,
+    draft,
+    maxLength: 800,
+    focusTrigger,
+    rateLimitUntilMs,
+    budgetResetAt,
+    errorMessage,
+    epoch,
+    userId,
+    onTabChange: setTab,
+    onToggleContext: () => setIncludeContext((v) => !v),
+    onNewChat: handleNewChat,
+    onSelectThread: handleSelectThread,
+    onDeleteThread: (id) => void handleDeleteThread(id),
+    onDraftChange: setDraft,
+    onSend: (p) => void handleSend(p),
+    onCancel: () => void handleCancel(),
+    onRefreshTurn: () => {
+      setPollTimedOut(false);
+      setStartedAtMs(Date.now());
+      if (activeTurnId) {
+        void qc.invalidateQueries({ queryKey: ["copilot", "turn", epoch, userId, activeTurnId] });
+      }
+    },
+    onRetry: (turn) => void handleSend(turn.message),
+    onFollowUp: (prefix) => {
+      setDraft(prefix);
+      setTab("chat");
+      setFocusTrigger((n) => n + 1);
+    },
+    onNavigate: handleNavigate,
+  };
+
+  const contextValue: CopilotContextValue = {
+    open,
+    openCopilot: () => handleOpenChange(true),
+    closeCopilot: () => handleOpenChange(false),
+    toggleCopilot: () => handleOpenChange(!open),
+    openQuickFacts: () => {
+      setTab("quickFacts");
+      handleOpenChange(true);
+    },
+    pageContext,
+    workspace: workspaceBinding,
+  };
 
   return (
     <CopilotContext.Provider value={contextValue}>
       {children}
-      {pageContext.route.startsWith("/copilot") ? null : (
-        <CopilotLauncher
-          buttonRef={launcherRef}
-          open={open}
-          featureStatus={featureStatus}
-          unreadCount={unreadCount}
-          copy={copy}
-          onClick={() => handleOpenChange(!open)}
-        />
+      {isCopilotPage ? null : (
+        <>
+          <CopilotLauncher
+            buttonRef={launcherRef}
+            open={open}
+            featureStatus={featureStatus}
+            unreadCount={unreadCount}
+            copy={copy}
+            onClick={() => handleOpenChange(!open)}
+          />
+          <CopilotPanel
+            open={open}
+            wide={wide}
+            tab={tab}
+            includeContext={includeContext}
+            pageContext={pageContext}
+            turns={turns}
+            suggestions={suggestionsQuery.data?.suggestions ?? []}
+            suggestionsLoading={suggestionsQuery.isPending}
+            threads={threadsQuery.data?.threads ?? []}
+            activeThreadId={activeThreadId}
+            threadsLoading={threadsQuery.isPending}
+            featureStatus={featureStatus}
+            notConfigured={notConfigured}
+            busy={busy}
+            cancelling={cancelling}
+            pollTimedOut={pollTimedOut}
+            startedAtMs={startedAtMs}
+            draft={draft}
+            maxLength={800}
+            focusTrigger={focusTrigger}
+            rateLimitUntilMs={rateLimitUntilMs}
+            budgetResetAt={budgetResetAt}
+            errorMessage={errorMessage}
+            liveAnnouncement={liveAnnouncement}
+            epoch={epoch}
+            userId={userId}
+            copy={copy}
+            locale={locale}
+            launcherRef={launcherRef}
+            onOpenChange={handleOpenChange}
+            onToggleWide={() => setWide((v) => !v)}
+            onTabChange={setTab}
+            onToggleContext={() => setIncludeContext((v) => !v)}
+            onOpenThreadMenu={() => void qc.invalidateQueries({ queryKey: ["copilot", "threads", epoch, userId] })}
+            onNewChat={handleNewChat}
+            onSelectThread={handleSelectThread}
+            onDeleteThread={(id) => void handleDeleteThread(id)}
+            onDraftChange={setDraft}
+            onSend={(p) => void handleSend(p)}
+            onCancel={() => void handleCancel()}
+            onRefreshTurn={() => {
+              setPollTimedOut(false);
+              setStartedAtMs(Date.now());
+              if (activeTurnId) {
+                void qc.invalidateQueries({ queryKey: ["copilot", "turn", epoch, userId, activeTurnId] });
+              }
+            }}
+            onRetry={(turn) => void handleSend(turn.message)}
+            onFollowUp={(prefix) => {
+              setDraft(prefix);
+              setTab("chat");
+              setFocusTrigger((n) => n + 1);
+            }}
+            onNavigate={handleNavigate}
+          />
+        </>
       )}
-      <CopilotPanel
-        open={open}
-        wide={wide}
-        tab={tab}
-        includeContext={includeContext}
-        pageContext={pageContext}
-        turns={turns}
-        suggestions={suggestionsQuery.data?.suggestions ?? []}
-        suggestionsLoading={suggestionsQuery.isPending}
-        threads={threadsQuery.data?.threads ?? []}
-        activeThreadId={activeThreadId}
-        threadsLoading={threadsQuery.isPending}
-        featureStatus={featureStatus}
-        notConfigured={notConfigured}
-        busy={busy}
-        cancelling={cancelling}
-        pollTimedOut={pollTimedOut}
-        startedAtMs={startedAtMs}
-        draft={draft}
-        maxLength={800}
-        focusTrigger={focusTrigger}
-        rateLimitUntilMs={rateLimitUntilMs}
-        budgetResetAt={budgetResetAt}
-        errorMessage={errorMessage}
-        liveAnnouncement={liveAnnouncement}
-        epoch={epoch}
-        userId={userId}
-        copy={copy}
-        locale={locale}
-        launcherRef={launcherRef}
-        onOpenChange={handleOpenChange}
-        onToggleWide={() => setWide((v) => !v)}
-        onTabChange={setTab}
-        onToggleContext={() => setIncludeContext((v) => !v)}
-        onOpenThreadMenu={() => void qc.invalidateQueries({ queryKey: ["copilot", "threads", epoch, userId] })}
-        onNewChat={handleNewChat}
-        onSelectThread={handleSelectThread}
-        onDeleteThread={(id) => void handleDeleteThread(id)}
-        onDraftChange={setDraft}
-        onSend={(p) => void handleSend(p)}
-        onCancel={() => void handleCancel()}
-        onRefreshTurn={() => {
-          setPollTimedOut(false);
-          setStartedAtMs(Date.now());
-          if (activeTurnId) {
-            void qc.invalidateQueries({ queryKey: ["copilot", "turn", epoch, userId, activeTurnId] });
-          }
-        }}
-        onRetry={(turn) => void handleSend(turn.message)}
-        onFollowUp={(prefix) => {
-          setDraft(prefix);
-          setTab("chat");
-          setFocusTrigger((n) => n + 1);
-        }}
-        onNavigate={handleNavigate}
-      />
     </CopilotContext.Provider>
   );
 }

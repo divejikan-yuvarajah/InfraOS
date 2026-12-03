@@ -117,7 +117,7 @@ export function GovDashboard({ locale }: { locale: AuthLocale }) {
               <span className="truncate">{kpi.label}</span>
               <ArrowUpRightIcon className="size-3.5 shrink-0 text-text-muted group-hover:text-text" aria-hidden="true" />
             </div>
-            <div className="mt-2 text-2xl font-bold tracking-tight text-text font-mono tabular-nums break-words">
+            <div className="mt-2 text-xl xl:text-[22px] font-bold tracking-tight text-text font-mono tabular-nums leading-snug">
               {kpi.value !== null ? kpi.value : "—"}
             </div>
             <p className="mt-1 text-xs text-text-muted">

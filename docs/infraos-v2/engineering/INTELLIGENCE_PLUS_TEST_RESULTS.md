@@ -35,3 +35,20 @@ Verified via `capture-intel-plus-final.mjs` against isolated local `MongoMemoryR
 - **Copilot Suppression & Dark-Mode Launcher:** Verified `.cop-launcher` count = `0` on `/copilot` and harmonized `#1B2532` high-contrast dark-mode launcher on authenticated pages.
 - **Responsive Reflow:** `1920×1080`, `1440×900`, `1280×800`, `1024×768`, `768×1024`, `390×844`, `320×720` — `0` horizontal overflow, `0` console errors.
 - **Protected Pages Regression:** `/` and `/login` captured in `evidence/intelligence-plus/protected-page-regression/` — `0` source changes, `0` CSS leakage.
+
+---
+
+## 3. Signature Edition Final Verification Addendum (2026-12-04)
+
+Following owner approval of Light-Only Mode (`85921ab`) and the Signature Edition refinements (`copilot-provider.tsx`, `copilot-page-client.tsx`, `gov-dashboard.tsx`, `project-dashboard.tsx`, `roadsync/conflicts/page.tsx`):
+
+| Gate | Command | Exit | Status | Measured Result |
+|---|---|---:|---|---|
+| **Frontend TypeScript** | `npm run type-check:web` | `0` | **PASS** | `0` errors |
+| **Frontend ESLint (Signature Modified Files)** | `eslint` on `copilot-provider.tsx`, `copilot-page-client.tsx`, `gov-dashboard.tsx`, `project-dashboard.tsx` | `0` | **PASS** | `0` errors, `0` warnings |
+| **Frontend Vitest Suite** | `npm run test:web` | `0` | **PASS** | **`100/100` files, `672/672` tests passed** (`8.54s`) |
+| **Frontend Production Build** | `NODE_OPTIONS=--max-old-space-size=4096 npm run build:web` | `0` | **PASS** | Compiled in `29.4s`, TypeScript `39.3s`, **`108/108` routes** |
+| **Backend TypeScript & ESLint** | `npm run type-check:api` + `npm run lint:api` | `0` | **PASS** | `0` errors |
+| **Git Diff Hygiene** | `git diff --check apps/api/src/ apps/web/src/` | `0` | **PASS** | `0` whitespace/conflict issues |
+| **Production Dependency Audit** | `npm audit --omit=dev --json` | `1` (3 high) | **HARDENED (0 Critical)** | `0` critical, `3` high, `0` moderate |
+| **Signature Edition Authenticated CDP** | `capture-signature-edition.mjs` + `repro-conflicts.mjs` against isolated `127.0.0.1:4054` | `0` | **12/12 CLEAN** | `12` captures (`signature-edition/`), `0` console errors, `0` overflow; **Inspector (`1440×900` & `390×844`) PASS**, **Gov Admin LKR single-line PASS**, **Full-Page `/copilot` (`launcherCount: 0`, `hasFullCopilot: true`) PASS**, **RoadSync `/roadsync/conflicts` (`Conflict Command Bridge`) PASS** |
