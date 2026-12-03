@@ -3,14 +3,17 @@ import { AuditLog } from "../../../modules/audit/models/audit-log.model.js";
 import { RegistrationRequest } from "../../../modules/identity/models/registration-request.model.js";
 import { Notification } from "../../../modules/notifications/models/notification.model.js";
 import { SystemAlert } from "../../../modules/notifications/models/system-alert.model.js";
+import { Project } from "../../../modules/projects/models/project.model.js";
+import { Conflict } from "../../../modules/roadsync/models/conflict.model.js";
+import { CoordinationRequest } from "../../../modules/roadsync/models/coordination-request.model.js";
+import { WorkRequest } from "../../../modules/roadsync/models/work-request.model.js";
 import type { DemoContext } from "./context.js";
 
 /**
  * Idempotent operational-coverage demo seeder.
- * Populates pending registration requests, operational system alerts,
- * staff notifications, and append-only audit ledger records so every
- * Phase 06 Governance, Trust, and Intelligence Inbox view has realistic
- * interconnected synthetic records.
+ * Populates pending registration requests, review-queue projects, paired RoadSync
+ * conflicts & coordination requests, operational system alerts, staff notifications,
+ * and append-only audit ledger records so every workspace has realistic synthetic records.
  */
 export async function seedDemoOperationalCoverage(
   context: DemoContext,
@@ -19,8 +22,12 @@ export async function seedDemoOperationalCoverage(
   alerts: number;
   notifications: number;
   auditEntries: number;
+  reviewProjects: number;
+  conflicts: number;
+  coordinationRequests: number;
 }> {
-  const firstAgencyId = context.agencies.values().next().value;
+  const firstAgencyId = context.agencies.get("DEMO_RDA") ?? context.agencies.values().next().value;
+  const secondAgencyId = context.agencies.get("DEMO_WATER") ?? firstAgencyId;
   const firstProjectEntry = context.projects.entries().next().value;
   const firstProjectCode = firstProjectEntry?.[0];
   const firstProjectId = firstProjectEntry?.[1];
@@ -30,6 +37,9 @@ export async function seedDemoOperationalCoverage(
   let alerts = 0;
   let notifications = 0;
   let auditEntries = 0;
+  let reviewProjects = 0;
+  let conflicts = 0;
+  let coordinationRequests = 0;
 
   // 1. Pending staff registration requests (idempotent by referenceCode)
   const demoPwHash = await bcrypt.hash("DemoApplicant!2026", 10);
@@ -199,6 +209,33 @@ export async function seedDemoOperationalCoverage(
         resourceId: firstUserId,
         newValue: { status: "ACTIVE", reason: "Demo governance identity baseline verified" },
       },
+      {
+        requestId: "demo-audit-seed-004",
+        userId: firstUserId,
+        agencyId: firstAgencyId,
+        action: "role.permissions.updated",
+        resourceType: "ROLE" as const,
+        resourceId: firstAgencyId,
+        newValue: { status: "ACTIVE", reason: "[DEMO] Quarterly RBAC review verified (AGENCY_OFFICER)" },
+      },
+      {
+        requestId: "demo-audit-seed-005",
+        userId: firstUserId,
+        agencyId: firstAgencyId,
+        action: "user.status.updated",
+        resourceType: "USER" as const,
+        resourceId: firstUserId,
+        newValue: { status: "ACTIVE", reason: "[DEMO] Staff onboarding verification complete" },
+      },
+      {
+        requestId: "demo-audit-seed-006",
+        userId: firstUserId,
+        agencyId: firstAgencyId,
+        action: "project.approved",
+        resourceType: "PROJECT" as const,
+        resourceId: firstProjectId,
+        newValue: { status: "APPROVED", reason: "[DEMO] Maker-checker review approved" },
+      },
     ];
 
     for (const entry of demoAudits) {
@@ -210,5 +247,88 @@ export async function seedDemoOperationalCoverage(
     }
   }
 
-  return { registrations, alerts, notifications, auditEntries };
+  // 5. Project review-queue showcase records (SUBMITTED & UNDER_REVIEW; idempotent by projectCode)
+  if (firstAgencyId && firstUserId) {
+    const reviewCandidates = [
+      {
+        projectCode: "INF-REV-001",
+        title: "Kelani Bridge Approach Stormwater Culvert [DEMO]",
+        description: "Synthetic submitted project awaiting agency/national review approval.",
+        projectType: "DRAINAGE" as const,
+        agencyId: firstAgencyId,
+        managerId: firstUserId,
+        createdBy: firstUserId,
+        status: "SUBMITTED" as const,
+        physicalProgress: 0,
+        startDate: new Date("2026-12-15T00:00:00.000Z"),
+        plannedEndDate: new Date("2027-09-30T00:00:00.000Z"),
+        budget: { amountMinor: 24500000000, currency: "LKR" as const },
+        location: { province: "Western", district: "Colombo", roadName: "Kelani Bridge Approach" },
+      },
+      {
+        projectCode: "INF-REV-002",
+        title: "Maharagama Trunk Water Main Reinforcement [DEMO]",
+        description: "Synthetic project currently under technical & fiscal review.",
+        projectType: "WATER" as const,
+        agencyId: secondAgencyId ?? firstAgencyId,
+        managerId: firstUserId,
+        createdBy: firstUserId,
+        status: "UNDER_REVIEW" as const,
+        physicalProgress: 0,
+        startDate: new Date("2027-01-10T00:00:00.000Z"),
+        plannedEndDate: new Date("2027-11-30T00:00:00.000Z"),
+        budget: { amountMinor: 18500000000, currency: "LKR" as const },
+        location: { province: "Western", district: "Colombo", roadName: "High Level Rd, Maharagama" },
+      },
+    ];
+    for (const p of reviewCandidates) {
+      const exists = await Project.exists({ projectCode: p.projectCode });
+      if (!exists) {
+        await Project.create(p);
+        reviewProjects += 1;
+      }
+    }
+  }
+
+  // 6. Paired RoadSync Conflicts & Coordination Requests between real seeded WorkRequests
+  const workRequests = await WorkRequest.find({}).sort({ createdAt: 1 }).limit(4).lean();
+  if (workRequests.length >= 2) {
+    const pairs: Array<[typeof workRequests[number], typeof workRequests[number], "HIGH" | "MEDIUM", "OPEN" | "COORDINATION_PENDING", number]> = [
+      [workRequests[0]!, workRequests[1]!, "HIGH", "OPEN", 12],
+    ];
+    if (workRequests.length >= 4) {
+      pairs.push([workRequests[2]!, workRequests[3]!, "MEDIUM", "COORDINATION_PENDING", 28]);
+    }
+    for (const [wrA, wrB, severity, status, distance] of pairs) {
+      const aHex = wrA._id.toHexString();
+      const bHex = wrB._id.toHexString();
+      const pairKey = aHex < bHex ? `${aHex}:${bHex}` : `${bHex}:${aHex}`;
+      let conflictDoc = await Conflict.findOne({ activePairKey: pairKey });
+      if (!conflictDoc) {
+        conflictDoc = await Conflict.create({
+          workRequestA: wrA._id,
+          workRequestB: wrB._id,
+          conflictType: "SCHEDULE_OVERLAP",
+          distance,
+          scheduleOverlap: true,
+          severity,
+          status,
+        });
+        conflicts += 1;
+      }
+      const existingCoord = await CoordinationRequest.exists({ conflictId: conflictDoc._id });
+      if (!existingCoord && wrA.agencyId && wrB.agencyId) {
+        await CoordinationRequest.create({
+          conflictId: conflictDoc._id,
+          fromAgency: wrA.agencyId,
+          toAgency: wrB.agencyId,
+          message: "[DEMO] Proposed joint trenching & 14-day schedule shift to avoid dual road excavation.",
+          status: "PENDING",
+        });
+        coordinationRequests += 1;
+      }
+    }
+  }
+
+  return { registrations, alerts, notifications, auditEntries, reviewProjects, conflicts, coordinationRequests };
 }

@@ -20,9 +20,16 @@ export function ConnectionStatus({ copy }: { copy: ShellCopy }) {
       : state === "reconnecting"
         ? copy.reconnecting
         : copy.offline;
+  const tooltip =
+    state === "connected"
+      ? "Realtime push updates connected"
+      : state === "reconnecting"
+        ? "Reconnecting realtime channel; REST API remains available"
+        : "Realtime push channel paused; REST API remains available";
   return (
     <span
       role="status"
+      title={tooltip}
       className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-text-secondary"
     >
       <span aria-hidden="true" className={`size-2 rounded-full ${DOT[state]}`} />

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ProjectOverviewClient } from "@/components/projects/project-overview-client";
 
 export const metadata: Metadata = {
-  title: "Project overview · INFRAOS",
+  title: "Project overview",
   robots: { index: false, follow: false },
 };
 

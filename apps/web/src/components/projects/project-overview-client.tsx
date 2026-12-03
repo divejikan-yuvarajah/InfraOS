@@ -3,20 +3,34 @@
 import { PublicReleaseCard } from "@/components/projects/public-release-card";
 import { LinkedDocumentsPanel } from "@/components/documents/linked-documents-panel";
 import { ProjectAssetsCard } from "@/components/assets/project-assets-card";
-import { OpenFinanceLink } from "@/components/finance/finance-links";
 import { ProjectContractorsCard } from "@/components/contractors/project-contractors-card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { AlertTriangleIcon, ClipboardCheckIcon, DownloadIcon, FilePenIcon, GavelIcon, HardHatIcon, LandmarkIcon, MapIcon, MapPinIcon, PencilIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  CalendarIcon,
+  ChevronDownIcon,
+  ClipboardCheckIcon,
+  DownloadIcon,
+  FilePenIcon,
+  GavelIcon,
+  HardHatIcon,
+  LandmarkIcon,
+  MapIcon,
+  MapPinIcon,
+  MoreHorizontalIcon,
+  PencilIcon,
+  WalletIcon,
+} from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
 import { ChartCard } from "@/components/charts/chart-card";
 import { BarChart } from "@/components/charts/lazy";
-import { RecordMetric, RecordProgress, RecordSourceBadge } from "@/components/projects/record-ui";
+import { RecordSourceBadge } from "@/components/projects/record-ui";
 import type { ProjectStatus } from "@infraos/shared-types";
 import { projectStatusVisual } from "@/lib/design/semantic-colors";
 import { ApiError } from "@/lib/api/client";
@@ -44,11 +58,11 @@ function useAuthPart(read: () => string, server: string): string {
 
 function FactsGrid({ facts }: { facts: { label: string; value: string; missing: string }[] }) {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
       {facts.map((f) => (
-        <div key={f.label}>
-          <dt className="text-text-muted">{f.label}</dt>
-          <dd className="text-text">{f.value || f.missing}</dd>
+        <div key={f.label} className="min-w-0">
+          <dt className="text-xs font-medium text-text-muted">{f.label}</dt>
+          <dd className="mt-0.5 text-sm text-text break-words">{f.value || f.missing}</dd>
         </div>
       ))}
     </dl>
@@ -65,6 +79,7 @@ type TransitionAction = "SUBMIT" | "HOLD" | "RESUME" | "REOPEN";
 
 function OverviewBody({
   project,
+  roleKey,
   copy,
   statusText,
   listQuery,
@@ -75,6 +90,7 @@ function OverviewBody({
   onTransition,
 }: {
   project: ProjectDetail;
+  roleKey: string;
   copy: ReturnType<typeof getProjectCopy>;
   statusText: string;
   listQuery: string | null;
@@ -85,21 +101,76 @@ function OverviewBody({
   onTransition: (action: TransitionAction, reason?: string) => void;
 }) {
   const [reason, setReason] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10));
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [menuOpen]);
+
   const needsReason = Boolean(project.availableActions?.includes("HOLD") || project.availableActions?.includes("RESUME"));
   const gaps = project.submissionGaps ?? [];
   const canSubmit = Boolean(project.availableActions?.includes("SUBMIT")) && gaps.length === 0;
   const hasAction = canSubmit || needsReason || Boolean(project.availableActions?.includes("REOPEN"));
+  const canCreateWorkRequest = roleKey !== "CONTRACTOR" && roleKey !== "INSPECTOR" && roleKey !== "CITIZEN";
   const gapText = (gap: string) =>
     gap === "dates" ? copy.gapDates : gap === "geometry" ? copy.gapGeometry : gap === "location" ? copy.gapLocation : gap === "budget" ? copy.gapBudget : copy.gapIdentity;
 
   const physicalPct = typeof project.physicalProgress === "number" ? project.physicalProgress : null;
-  const actionLink =
-    "type-label inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-text-secondary hover:bg-surface-muted";
+  const financialPct = financial.withheld ? null : financial.value;
+
+  // Explicit As-Of schedule elapsed calculation (never uses updatedAt; preserves >100% overruns)
+  const asOfIso = project.status === "COMPLETED" && project.actualEndDate ? project.actualEndDate.slice(0, 10) : todayIso;
+  const asOfSourceLabel = project.status === "COMPLETED" && project.actualEndDate ? `Actual end ${asOfIso}` : `As-of ${asOfIso}`;
+  let scheduleElapsedPct: number | null = null;
+  if (project.startDate && project.plannedEndDate) {
+    const startMs = new Date(project.startDate).getTime();
+    const endMs = new Date(project.plannedEndDate).getTime();
+    const asOfMs = new Date(`${asOfIso}T00:00:00.000Z`).getTime();
+    if (Number.isFinite(startMs) && Number.isFinite(endMs) && Number.isFinite(asOfMs) && endMs > startMs) {
+      scheduleElapsedPct = Math.max(0, Math.round(((asOfMs - startMs) / (endMs - startMs)) * 100));
+    }
+  }
+  const scheduleOverrun = scheduleElapsedPct !== null && scheduleElapsedPct > 100;
+  const financialOverrun = financialPct !== null && financialPct > 100;
+
   const primaryLink =
-    "type-label inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90";
+    "inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors";
+  const secondaryBtn =
+    "inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-muted hover:text-text transition-colors cursor-pointer";
 
   const handleExportDossier = () => {
-    const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+    setMenuOpen(false);
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      scope: "project_overview_authorized_fields",
+      projectCode: project.projectCode,
+      title: project.title,
+      status: project.status,
+      agencyCode: project.agencyCode ?? project.agencyId,
+      managerName: project.managerName ?? null,
+      startDate: project.startDate ?? null,
+      plannedEndDate: project.plannedEndDate ?? null,
+      actualEndDate: project.actualEndDate ?? null,
+      physicalProgressReported: physicalPct,
+      scheduleElapsedAsOf: { asOf: asOfIso, percent: scheduleElapsedPct },
+      budgetApprovedMinor: financial.withheld ? "WITHHELD" : (project.budget?.amountMinor ?? null),
+      financialDisbursedPercentProvisional: financial.withheld ? "WITHHELD" : financialPct,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -108,61 +179,64 @@ function OverviewBody({
     URL.revokeObjectURL(url);
   };
 
+  const telemetryRows: Array<{ metric: string; percent: number }> = [];
+  if (physicalPct !== null) telemetryRows.push({ metric: "Physical (Reported)", percent: physicalPct });
+  if (financialPct !== null) telemetryRows.push({ metric: "Financial (Paid)", percent: financialPct });
+  if (scheduleElapsedPct !== null) telemetryRows.push({ metric: "Schedule Elapsed", percent: scheduleElapsedPct });
+
   return (
     <div className="space-y-6">
-      <section aria-labelledby="project-overview-title" className="space-y-4 border-b border-border pb-5">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-          <div className="min-w-0 space-y-1">
+      {/* TOP: Compact Project Identity Context Bar */}
+      <section aria-labelledby="project-overview-title" className="rounded-xl border border-border bg-surface p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge variant="neutral" size="sm" label={copy.types[project.projectType as keyof typeof copy.types] ?? project.projectType} />
-              <span className="text-sm text-text-secondary">{project.projectCode}</span>
+              <span className="font-mono text-xs font-semibold tracking-tight text-text-secondary bg-surface-muted px-2 py-0.5 rounded border border-border">
+                {project.projectCode}
+              </span>
               <StatusBadge variant={projectStatusVisual(project.status as ProjectStatus)} label={statusText} />
+              <StatusBadge
+                variant="neutral"
+                size="sm"
+                label={copy.types[project.projectType as keyof typeof copy.types] ?? project.projectType}
+              />
+              <span className="text-xs text-text-muted font-mono">Rev #{project.revision}</span>
             </div>
-            <h2 id="project-overview-title" className="type-page-title text-text">
+            <h1 id="project-overview-title" className="text-2xl font-bold tracking-tight text-text leading-tight">
               {project.title}
-            </h2>
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-sm text-text-secondary">
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-text-secondary">
               <span className="inline-flex items-center gap-1.5">
-                <MapPinIcon className="size-4" aria-hidden="true" />
-                <span>{placeLine(project.location) || copy.notProvided}</span>
+                <LandmarkIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                <span>Lead: <strong className="font-semibold text-text">{project.agencyCode ?? project.agencyId}</strong></span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <LandmarkIcon className="size-4" aria-hidden="true" />
+                <HardHatIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                <span>{copy.fieldManager}: <strong className="font-semibold text-text">{project.managerName?.trim() || copy.notProvided}</strong></span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono">
+                <CalendarIcon className="size-3.5 text-text-muted" aria-hidden="true" />
                 <span>
-                  Lead Authority: <strong className="font-semibold text-text">{project.agencyCode ?? project.agencyId}</strong>
+                  {utcDateLabel(project.startDate, "—")} → {utcDateLabel(project.plannedEndDate, "—")}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <HardHatIcon className="size-4" aria-hidden="true" />
-                <span>
-                  {copy.fieldManager}: <strong className="font-semibold text-text">{project.managerName?.trim() || copy.notProvided}</strong>
+              {placeLine(project.location) ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPinIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                  <span className="truncate max-w-[260px]">{placeLine(project.location)}</span>
                 </span>
-              </span>
-            </p>
+              ) : null}
+            </div>
           </div>
 
+          {/* Single Primary Authorized Action + Consolidated Overflow Menu */}
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Link href="/roadsync/work-requests/new" className={actionLink}>
-              <FilePenIcon className="size-4" aria-hidden="true" />
-              <span>New Work Request</span>
-            </Link>
-            <Link href={`/projects/${project.id}/inspections`} className={actionLink}>
-              <ClipboardCheckIcon className="size-4" aria-hidden="true" />
-              <span>Inspections</span>
-            </Link>
-            <Link href="/roadsync/conflicts" className={actionLink}>
-              <AlertTriangleIcon className="size-4" aria-hidden="true" />
-              <span>RoadSync Conflicts</span>
-            </Link>
-            <Link href="/inframap" className={actionLink}>
-              <MapIcon className="size-4" aria-hidden="true" />
-              <span>View in InfraMap</span>
-            </Link>
-            <button type="button" onClick={handleExportDossier} className={actionLink}>
-              <DownloadIcon className="size-4" aria-hidden="true" />
-              <span>Export Dossier</span>
-            </button>
-            {project.canEditDraft ? (
+            {project.availableReviewActions && project.availableReviewActions.length > 0 ? (
+              <Link className={primaryLink} href={`/projects/${project.id}/review`}>
+                <GavelIcon className="size-4" aria-hidden="true" />
+                <span>{reviewLabel}</span>
+              </Link>
+            ) : project.canEditDraft ? (
               <Link
                 className={primaryLink}
                 href={`/projects/${project.id}/edit${listQuery ? `?list=${encodeURIComponent(listQuery)}` : ""}`}
@@ -171,75 +245,170 @@ function OverviewBody({
                 <span>{copy.editDraft}</span>
               </Link>
             ) : null}
-            {project.availableReviewActions && project.availableReviewActions.length > 0 ? (
-              <Link className={primaryLink} href={`/projects/${project.id}/review`}>
-                <GavelIcon className="size-4" aria-hidden="true" />
-                <span>{reviewLabel}</span>
-              </Link>
-            ) : null}
+
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                className={secondaryBtn}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((o) => !o)}
+              >
+                <MoreHorizontalIcon className="size-4" aria-hidden="true" />
+                <span>More Actions</span>
+                <ChevronDownIcon className="size-3.5" aria-hidden="true" />
+              </button>
+              {menuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-1.5 z-30 w-56 rounded-lg border border-border bg-surface py-1.5 shadow-lg"
+                >
+                  {canCreateWorkRequest ? (
+                    <Link
+                      role="menuitem"
+                      href="/roadsync/work-requests/new"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-text hover:bg-surface-muted"
+                    >
+                      <FilePenIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                      <span>New Work Request</span>
+                    </Link>
+                  ) : null}
+                  <Link
+                    role="menuitem"
+                    href={`/projects/${project.id}/inspections`}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-text hover:bg-surface-muted"
+                  >
+                    <ClipboardCheckIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                    <span>Project Inspections</span>
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/roadsync/conflicts"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-text hover:bg-surface-muted"
+                  >
+                    <AlertTriangleIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                    <span>RoadSync Conflicts</span>
+                  </Link>
+                  <Link
+                    role="menuitem"
+                    href="/inframap"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-text hover:bg-surface-muted"
+                  >
+                    <MapIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                    <span>View in InfraMap</span>
+                  </Link>
+                  <div className="my-1 border-t border-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportDossier}
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-text hover:bg-surface-muted cursor-pointer"
+                  >
+                    <DownloadIcon className="size-3.5 text-text-muted" aria-hidden="true" />
+                    <span>Export Scoped Dossier (JSON)</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECOND ROW: 3-Column Delivery Signal Strip (No Geometry in KPI; No Duplicate Progress/Budget) */}
+      <section aria-label="Delivery intelligence summary" className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* 1. Physical Progress: Reported vs Verified */}
+        <div className="rounded-xl border border-border bg-surface p-4 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-text-secondary">{copy.physicalProgress}</span>
+            <StatusBadge variant="info" size="sm" label="Reported" />
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold tracking-tight text-text font-mono tabular-nums">
+              {physicalPct === null ? "—" : `${physicalPct}%`}
+            </span>
+            <span className="text-xs text-text-muted">contractor / agency reported</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+            <div
+              className="h-full rounded-full bg-[var(--chart-1)] transition-all"
+              style={{ width: `${Math.min(100, Math.max(0, physicalPct ?? 0))}%` }}
+            />
+          </div>
+          <div className="pt-1">
+            <VerifiedProgressChip projectId={project.id} reported={project.physicalProgress} />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <RecordMetric
-            label={copy.physicalProgress}
-            value={physicalPct === null ? undefined : `${physicalPct}%`}
-            context={`Reported · Rev #${project.revision}`}
-          />
-          <RecordMetric label={copy.fieldGeometry} value={geometrySummary(project.geometry, copy.notProvided)} />
-          <RecordMetric label="Status" value={statusText} />
-          <RecordMetric
-            label={copy.fieldEnd}
-            value={utcDateLabel(project.plannedEndDate, copy.notProvided)}
-            context={project.budget ? lkrBudgetLabel(project.budget.amountMinor, copy.notProvided) : undefined}
-          />
+        {/* 2. Financial Utilization (Single Consolidated Provisional Card) */}
+        <div className="rounded-xl border border-border bg-surface p-4 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-text-secondary">Financial Disbursement</span>
+            <StatusBadge
+              variant={financial.withheld ? "neutral" : financialOverrun ? "danger" : "warning"}
+              size="sm"
+              label={financial.withheld ? "Withheld" : financialOverrun ? "Over-budget" : "Provisional PAID"}
+            />
+          </div>
+          {financial.withheld ? (
+            <p className="text-xs text-text-secondary py-2">
+              Financial figures are withheld for your role scope.
+            </p>
+          ) : (
+            <>
+              <div className="flex items-baseline gap-2">
+                <span className={`text-3xl font-bold tracking-tight font-mono tabular-nums ${financialOverrun ? "text-status-danger-fg" : "text-text"}`}>
+                  {financialPct === null ? "—" : `${financialPct}%`}
+                </span>
+                <span className="text-xs text-text-muted">recorded paid</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+                <div
+                  className={`h-full rounded-full transition-all ${financialOverrun ? "bg-status-danger-fg" : "bg-[var(--chart-2)]"}`}
+                  style={{ width: `${Math.min(100, Math.max(0, financialPct ?? 0))}%` }}
+                />
+              </div>
+              <p className="text-xs text-text-secondary font-mono tabular-nums">
+                Approved: <strong className="text-text">{project.budget ? lkrBudgetLabel(project.budget.amountMinor, copy.notProvided) : copy.notProvided}</strong>
+              </p>
+            </>
+          )}
         </div>
 
-        <RecordProgress
-          reportedPercent={physicalPct}
-          label={copy.physicalProgress}
-          reportedLabel="Reported progress"
-        />
+        {/* 3. Schedule Elapsed (Explicit As-Of Date; Preserves >100% Overruns) */}
+        <div className="rounded-xl border border-border bg-surface p-4 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-text-secondary">Schedule Elapsed</span>
+            <StatusBadge
+              variant={scheduleElapsedPct === null ? "neutral" : scheduleOverrun ? "danger" : "info"}
+              size="sm"
+              label={scheduleElapsedPct === null ? "Dates missing" : scheduleOverrun ? `+${scheduleElapsedPct - 100}% Overdue` : asOfSourceLabel}
+            />
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className={`text-3xl font-bold tracking-tight font-mono tabular-nums ${scheduleOverrun ? "text-status-danger-fg" : "text-text"}`}>
+              {scheduleElapsedPct === null ? "—" : `${scheduleElapsedPct}%`}
+            </span>
+            <span className="text-xs text-text-muted">
+              {scheduleElapsedPct === null ? "Set start & planned end dates" : asOfSourceLabel}
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+            <div
+              className={`h-full rounded-full transition-all ${scheduleOverrun ? "bg-status-danger-fg" : "bg-[var(--chart-3)]"}`}
+              style={{ width: `${Math.min(100, Math.max(0, scheduleElapsedPct ?? 0))}%` }}
+            />
+          </div>
+          <p className="text-xs text-text-secondary font-mono tabular-nums">
+            Planned end: <strong className="text-text">{utcDateLabel(project.plannedEndDate, copy.notProvided)}</strong>
+          </p>
+        </div>
       </section>
 
-      {/* Project Telemetry Comparison Chart (100% derived from stored project & finance records) */}
-      {(() => {
-        const telemetryRows: Array<{ metric: string; percent: number }> = [];
-        if (physicalPct !== null) {
-          telemetryRows.push({ metric: "Physical (Reported)", percent: Math.min(100, Math.max(0, physicalPct)) });
-        }
-        if (!financial.withheld && financial.value !== null) {
-          telemetryRows.push({ metric: "Financial Disbursed", percent: Math.min(100, Math.max(0, financial.value)) });
-        }
-        if (project.startDate && project.plannedEndDate && project.updatedAt) {
-          const start = new Date(project.startDate).getTime();
-          const end = new Date(project.plannedEndDate).getTime();
-          const asOf = new Date(project.updatedAt).getTime();
-          if (Number.isFinite(start) && Number.isFinite(end) && Number.isFinite(asOf) && end > start) {
-            const elapsed = Math.round(((asOf - start) / (end - start)) * 100);
-            telemetryRows.push({ metric: "Schedule Elapsed", percent: Math.min(100, Math.max(0, elapsed)) });
-          }
-        }
-        if (telemetryRows.length === 0) return null;
-        return (
-          <ChartCard
-            title="Delivery vs. Financial & Schedule Telemetry (%)"
-            description="Computed directly from recorded physical progress, stored disbursement percentage, and planned schedule dates"
-          >
-            <BarChart
-              data={telemetryRows}
-              xKey="metric"
-              xLabel="Dimension"
-              series={[{ key: "percent", label: "Percent (%)", color: "var(--chart-1)" }]}
-              orientation="rows"
-              ariaLabel="Project physical, financial, and schedule progress comparison"
-              height={Math.max(150, telemetryRows.length * 46)}
-              showLegend={false}
-            />
-          </ChartCard>
-        );
-      })()}
-
+      {/* Workflow Status Notices */}
       {project.status === "DRAFT" ? <p className="spp-note" role="status">{copy.draftOverview}</p> : null}
       {project.status === "SUBMITTED" || project.status === "UNDER_REVIEW" ? <p className="spp-note" role="note">{copy.waitingReview}</p> : null}
       {project.status === "REJECTED" ? <p className="spp-note is-critical" role="note">{copy.rejectedNote}</p> : null}
@@ -249,134 +418,95 @@ function OverviewBody({
         </p>
       ) : null}
 
-      <VerifiedProgressChip projectId={project.id} reported={project.physicalProgress} />
+      {/* MAIN ASYMMETRIC WORKSPACE (8 / 4) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (8 cols): Delivery Telemetry Chart, Scope/Schedule, Connected Infrastructure */}
+        <div className="lg:col-span-8 space-y-6 min-w-0">
+          {telemetryRows.length > 0 ? (
+            <ChartCard
+              title="Delivery vs. Financial & Schedule Telemetry (%)"
+              description={`Measured from stored project & finance records (${asOfSourceLabel}; financial disbursement is provisional recorded PAID; values >100% preserved).`}
+            >
+              <BarChart
+                data={telemetryRows}
+                xKey="metric"
+                xLabel="Dimension"
+                series={[{ key: "percent", label: "Percent (%)", color: "var(--chart-1)" }]}
+                orientation="rows"
+                ariaLabel="Project physical, financial, and schedule progress comparison"
+                height={Math.max(170, telemetryRows.length * 52)}
+                showLegend={false}
+              />
+            </ChartCard>
+          ) : null}
 
-      <div className="spp-cols grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="spp-col lg:col-span-8 space-y-6">
-          <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-labelledby="project-description">
-            <h3 id="project-description">{copy.sectionDescription}</h3>
-            <p className="spp-prose">{project.description?.trim() ? project.description : copy.notProvided}</p>
-          </section>
-          <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-labelledby="project-schedule">
-            <h3 id="project-schedule">{copy.sectionSchedule}</h3>
-            <FactsGrid
-              facts={[
-                { label: copy.fieldStart, value: utcDateLabel(project.startDate, ""), missing: copy.notProvided },
-                { label: copy.fieldEnd, value: utcDateLabel(project.plannedEndDate, ""), missing: copy.notProvided },
-                { label: copy.fieldActualEnd, value: utcDateLabel(project.actualEndDate, ""), missing: copy.notProvided },
-                { label: copy.fieldUpdated, value: utcStampLabel(project.updatedAt, ""), missing: copy.notProvided },
-              ]}
-            />
-          </section>
-          <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-labelledby="project-place">
-            <h3 id="project-place">{copy.sectionPlace}</h3>
-            <FactsGrid
-              facts={[
-                { label: copy.sectionPlace, value: placeLine(project.location), missing: copy.notProvided },
-                { label: copy.fieldPlaceNote, value: project.location?.description?.trim() || "", missing: copy.notProvided },
-                { label: copy.fieldGeometry, value: geometrySummary(project.geometry, ""), missing: copy.notProvided },
-              ]}
-            />
+          <section className="space-y-4 rounded-xl border border-border bg-surface p-5" aria-labelledby="project-description">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="project-description" className="text-base font-semibold text-text">{copy.sectionDescription} &amp; {copy.sectionSchedule}</h2>
+              <RecordSourceBadge label="ProjectTrace" />
+            </div>
+            <p className="text-sm text-text-secondary leading-relaxed">
+              {project.description?.trim() ? project.description : copy.notProvided}
+            </p>
+            <div className="pt-3 border-t border-border">
+              <FactsGrid
+                facts={[
+                  { label: copy.fieldStart, value: utcDateLabel(project.startDate, ""), missing: copy.notProvided },
+                  { label: copy.fieldEnd, value: utcDateLabel(project.plannedEndDate, ""), missing: copy.notProvided },
+                  { label: copy.fieldActualEnd, value: utcDateLabel(project.actualEndDate, ""), missing: copy.notProvided },
+                  { label: copy.fieldUpdated, value: utcStampLabel(project.updatedAt, ""), missing: copy.notProvided },
+                ]}
+              />
+            </div>
           </section>
 
-          {/* Inter-Agency Coordination & Clearances (honest link — no fabricated gazetted refs) */}
+          {/* Connected Infrastructure Records */}
           <section
-            className="rounded-lg border border-border bg-surface p-5 space-y-3"
+            className="rounded-xl border border-border bg-surface p-5 space-y-3"
             aria-label="Inter-Agency Coordination and Clearances"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-text">
+                <h2 className="text-base font-semibold text-text">
                   Inter-Agency Coordination &amp; Clearances
-                </h3>
+                </h2>
                 <RecordSourceBadge label="RoadSync" />
               </div>
-              <Link
-                href="/roadsync/coordination"
-                className="type-label text-link hover:underline"
-              >
+              <Link href="/roadsync/coordination" className="type-label text-link hover:underline">
                 Open Coordination Hub →
               </Link>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
               Utility clearances, joint work requests, and spatial conflict records for{" "}
-              <span className="font-semibold text-text">{project.projectCode}</span> are managed in RoadSync.
-              Check the conflict register before scheduling trenching or surface works.
+              <span className="font-mono font-semibold text-text">{project.projectCode}</span> are tracked in RoadSync.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/roadsync/conflicts"
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text hover:border-status-selected-border"
+                className="inline-flex min-h-[38px] items-center rounded-md border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text hover:border-border-strong"
               >
                 Check Spatial Conflicts
               </Link>
               <Link
                 href="/roadsync/work-requests"
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text hover:border-status-selected-border"
+                className="inline-flex min-h-[38px] items-center rounded-md border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text hover:border-border-strong"
               >
                 RoadSync Work Requests
               </Link>
             </div>
           </section>
 
-          <OpenFinanceLink projectId={project.id} />
           <ProjectContractorsCard projectId={project.id} projectLabel={`${project.projectCode} ${project.title}`} />
           <ProjectAssetsCard projectId={project.id} status={project.status} />
           <LinkedDocumentsPanel entity={{ type: "project", id: project.id, label: `${project.projectCode} ${project.title}` }} />
         </div>
 
-        {/* RIGHT COLUMN: Coordination Links, Financial Snapshot, Lifecycle Controls */}
-        <div className="spp-col lg:col-span-4 space-y-6">
-          {/* Financial snapshot (recorded budget and finance summary only) */}
-          <div className="rounded-lg border border-border bg-surface p-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold text-text">
-                  Financial Snapshot
-                </h3>
-              </div>
-              <RecordSourceBadge label={financial.withheld ? "Restricted" : project.budget ? "Recorded" : "Not recorded"} />
-            </div>
-
-            {financial.withheld ? (
-              <p className="text-xs text-text-secondary">Financial disbursement details are restricted for your role.</p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between text-xs">
-                  <span className="text-text-secondary">Approved Budget:</span>
-                  <span className="font-bold text-text tabular-nums">
-                    {project.budget ? lkrBudgetLabel(project.budget.amountMinor, copy.notProvided) : copy.notProvided}
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between text-xs">
-                  <span className="text-text-secondary">Disbursed (recorded):</span>
-                  <span className="font-bold text-text tabular-nums">
-                    {project.budget && financial.value !== null
-                      ? lkrBudgetLabel(Math.round((project.budget.amountMinor * financial.value) / 100), copy.notProvided)
-                      : copy.notProvided}
-                  </span>
-                </div>
-                <RecordProgress
-                  verifiedPercent={financial.value}
-                  label="Financial disbursement"
-                  verifiedLabel="Disbursed"
-                />
-                <div className="pt-2 border-t border-border flex justify-end">
-                  <Link
-                    href={`/projects/${project.id}/finance`}
-                    className="type-label text-link hover:underline"
-                  >
-                    Open Finance Ledger →
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
+        {/* RIGHT COLUMN (4 cols): Lifecycle Controls, Location/Geometry Evidence, Finance Ledger Shortcut */}
+        <div className="lg:col-span-4 space-y-5 min-w-0">
           {hasAction || gaps.length > 0 || notice ? (
-            <section className="rounded-lg border border-border bg-surface p-4 spp-next" aria-labelledby="project-lifecycle">
-              <h3 id="project-lifecycle">{copy.lifecycleTitle}</h3>
-              <p className="spp-small">{copy.lifecycleNote}</p>
+            <section className="rounded-xl border border-border bg-surface p-5 spp-next" aria-labelledby="project-lifecycle">
+              <h2 id="project-lifecycle" className="text-sm font-semibold text-text">{copy.lifecycleTitle}</h2>
+              <p className="spp-small mt-1">{copy.lifecycleNote}</p>
               {gaps.length > 0 ? (
                 <div className="spp-gaps" role="status">
                   <p>{copy.submissionNeeds}</p>
@@ -419,31 +549,45 @@ function OverviewBody({
             </section>
           ) : null}
 
-          <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-labelledby="project-progress">
-            <h3 id="project-progress">{copy.sectionRecorded}</h3>
-            <RecordProgress
-              reportedPercent={typeof project.physicalProgress === "number" ? project.physicalProgress : null}
-              verifiedPercent={financial.withheld ? null : financial.value}
-              label={copy.sectionRecorded}
-              reportedLabel={copy.physicalProgress}
-              verifiedLabel={financial.withheld ? "Financial progress (restricted)" : "Financial progress"}
+          {/* Location & Spatial Evidence (Technical Geometry Metadata Demoted Here) */}
+          <section className="space-y-3 rounded-xl border border-border bg-surface p-5" aria-labelledby="project-place">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="project-place" className="text-sm font-semibold text-text">{copy.sectionPlace} &amp; Spatial Evidence</h2>
+              <Link href="/inframap" className="text-xs font-medium text-link hover:underline">
+                InfraMap →
+              </Link>
+            </div>
+            <FactsGrid
+              facts={[
+                { label: copy.sectionPlace, value: placeLine(project.location), missing: copy.notProvided },
+                { label: copy.fieldPlaceNote, value: project.location?.description?.trim() || "", missing: copy.notProvided },
+                { label: copy.fieldGeometry, value: geometrySummary(project.geometry, ""), missing: copy.notProvided },
+              ]}
             />
-            <p className="spp-small">{copy.progressNote}</p>
-            <p className="spp-small">{copy.overviewOnly}</p>
           </section>
 
-          {project.budget ? (
-            <section className="space-y-3 rounded-lg border border-border bg-surface p-4" aria-labelledby="project-budget">
-              <h3 id="project-budget">
-                {copy.sectionBudget} <StatusBadge variant="warning" size="sm" label="Provisional" />
-              </h3>
-              <p className="spp-money">{lkrBudgetLabel(project.budget.amountMinor, copy.notProvided)}</p>
+          {/* Concise Finance Ledger Navigation */}
+          {!financial.withheld ? (
+            <section className="rounded-xl border border-border bg-surface p-5 space-y-2.5" aria-label="Project finance ledger">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-text inline-flex items-center gap-1.5">
+                  <WalletIcon className="size-4 text-text-muted" aria-hidden="true" />
+                  <span>Finance Ledger</span>
+                </h2>
+                <RecordSourceBadge label="Provisional" />
+              </div>
+              <p className="text-xs text-text-secondary">
+                Inspect approved budget revisions, submitted expenses, and maker-checker payment records for this project.
+              </p>
+              <Link href={`/projects/${project.id}/finance`} className="inline-flex text-xs font-semibold text-link hover:underline">
+                Open Project Finance Ledger →
+              </Link>
             </section>
           ) : null}
-
         </div>
       </div>
-      <p className="spp-small">{copy.readOnly}</p>
+
+      <p className="text-xs text-text-muted">{copy.readOnly}</p>
     </div>
   );
 }
@@ -504,9 +648,10 @@ export function ProjectOverviewClient({ id }: { id: string }) {
 
   return (
     <StaffWorkspaceShell
-      title={copy.overview}
+      title={project.data?.title ?? copy.overview}
       description={project.data?.projectCode}
       wide
+      hidePageHeader
       breadcrumbs={[
         { label: copy.breadcrumbProjects, href: back },
         { label: project.data?.projectCode ?? copy.overview },
@@ -529,6 +674,7 @@ export function ProjectOverviewClient({ id }: { id: string }) {
         <>
           <OverviewBody
             project={project.data}
+            roleKey={roleKey}
             copy={copy}
             statusText={dashboardStatusLabel(project.data.status, dash)}
             listQuery={listQuery}
