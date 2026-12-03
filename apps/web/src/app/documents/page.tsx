@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { DocTraceDashboard } from "@/components/documents/doctrace-dashboard";
 
-export const metadata: Metadata = { title: "DocTrace · INFRAOS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "DocTrace", robots: { index: false, follow: false } };
 
 export default function DocumentsPage() {
   return (

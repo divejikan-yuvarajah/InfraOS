@@ -99,20 +99,11 @@ describe("workspace theme preferences (Phase 5b)", () => {
     expect(resolveWorkspaceTheme("light", true)).toBe("light");
   });
 
-  it("persists light, dark, and system choices to localStorage", () => {
+  it("always resolves light mode even when dark or system is requested", () => {
     setWorkspaceTheme("dark");
-    expect(readWorkspaceTheme()).toBe("dark");
-    expect(resolveWorkspaceTheme("dark", false)).toBe("dark");
-
-    setWorkspaceTheme("system");
-    expect(readWorkspaceTheme()).toBe("system");
-
-    setWorkspaceTheme("light");
     expect(readWorkspaceTheme()).toBe("light");
-  });
-
-  it("follows prefers-color-scheme when set to system", () => {
-    expect(resolveWorkspaceTheme("system", true)).toBe("dark");
+    expect(resolveWorkspaceTheme("dark", false)).toBe("light");
+    expect(resolveWorkspaceTheme("system", true)).toBe("light");
     expect(resolveWorkspaceTheme("system", false)).toBe("light");
   });
 
@@ -128,32 +119,28 @@ describe("workspace theme preferences (Phase 5b)", () => {
     expect(() => setWorkspaceTheme("dark")).not.toThrow();
   });
 
-  it("sets and clears data-app-theme and color-scheme on documentElement cleanly", () => {
+  it("always enforces light mode on documentElement and removes dark attributes", () => {
     const root = globalThis.document.documentElement;
     applyAppThemeToRoot("dark");
-    expect(root.getAttribute(APP_THEME_ATTR)).toBe("dark");
-    expect(root.style.colorScheme).toBe("dark");
-
-    applyAppThemeToRoot("light");
-    expect(root.getAttribute(APP_THEME_ATTR)).toBe("light");
+    expect(root.getAttribute(APP_THEME_ATTR)).toBeNull();
     expect(root.style.colorScheme).toBe("light");
 
-    applyAppThemeToRoot("dark");
     clearAppThemeFromRoot();
     expect(root.getAttribute(APP_THEME_ATTR)).toBeNull();
     expect(root.style.colorScheme).toBe("");
   });
 
-  it("never wires dark theme root into public, landing, portal, or auth routes", () => {
-    const publicAndAuthFiles = [
+  it("never wires dark theme root into public, landing, portal, auth, or app shell routes", () => {
+    const files = [
       "src/app/layout.tsx",
       "src/app/page.tsx",
       "src/app/login/page.tsx",
       "src/app/register/page.tsx",
       "src/app/forgot-password/page.tsx",
       "src/app/reset-password/page.tsx",
+      "src/components/shell/app-shell.tsx",
     ];
-    for (const rel of publicAndAuthFiles) {
+    for (const rel of files) {
       const full = path.join(process.cwd(), rel);
       if (!fs.existsSync(full)) continue;
       const src = fs.readFileSync(full, "utf8");
@@ -164,11 +151,5 @@ describe("workspace theme preferences (Phase 5b)", () => {
         "data-app-theme",
       );
     }
-
-    const appShellSrc = fs.readFileSync(
-      path.join(process.cwd(), "src/components/shell/app-shell.tsx"),
-      "utf8",
-    );
-    expect(appShellSrc).toContain("useAuthenticatedThemeRoot()");
   });
 });

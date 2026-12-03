@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { InframapWorkspace } from "@/components/inframap/inframap-workspace";
 
 export const metadata: Metadata = {
-  title: "InfraMap · INFRAOS",
+  title: "InfraMap",
   robots: { index: false, follow: false },
 };
 

@@ -10,7 +10,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
-import { ThemeSwitch } from "@/components/shell/theme-switch";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
 import { ROLE_LABELS, initialsOf } from "@/components/auth/workspace-nav";
@@ -850,22 +849,6 @@ function ProfileWorkspaceGrid({
               <span className="block text-label-sm font-label-sm text-on-surface-variant">
                 Display Density &amp; Telemetry Options
               </span>
-
-              {/* Row 0: Appearance Theme */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded bg-surface-container-low/50 border border-outline-variant/30">
-                <div>
-                  <div className="text-xs font-semibold text-on-surface flex items-center gap-2">
-                    <span>Appearance Theme</span>
-                    <span className="px-1.5 py-0.5 text-xs font-mono bg-surface-container text-on-surface-variant rounded">
-                      Local Browser
-                    </span>
-                  </div>
-                  <p className="text-xs text-on-surface-variant mt-0.5">
-                    Switch the authenticated workspace between Light, Dark, or your operating system theme.
-                  </p>
-                </div>
-                <ThemeSwitch locale={locale} className="shrink-0 self-start sm:self-center" />
-              </div>
 
               {/* Row 1: Table & Ledger Density */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded bg-surface-container-low/50 border border-outline-variant/30">

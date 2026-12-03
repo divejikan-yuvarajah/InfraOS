@@ -103,10 +103,19 @@ function PmReady({
     return (
       <EmptyState
         title={copy.empty}
+        description="No projects are currently assigned to your agency or manager scope. Create a draft project or verify your agency assignment."
         action={
-          <Link href="/projects" className="text-sm font-medium text-link underline">
-            {copy.projects}
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/projects/new"
+              className="inline-flex min-h-[38px] items-center rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              Create Draft Project
+            </Link>
+            <Link href="/projects" className="text-sm font-medium text-link underline">
+              {copy.projects}
+            </Link>
+          </div>
         }
       />
     );
@@ -116,7 +125,7 @@ function PmReady({
     <div data-dashboard-role="pm" data-dashboard-edition="delivery-tracks" className="space-y-5">
       <AtlasContextBar
         eyebrow={scopeText}
-        title={copy.title}
+        title="Project Delivery Command"
         description={copy.description}
         locale={locale}
         freshnessLabel={copy.updated}

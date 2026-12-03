@@ -259,13 +259,13 @@ export async function seedDemoRiskProjects(): Promise<{ count: number; projectId
     severity: {
       current: {
         score: 75,
-        band: "HIGH",
+        band: "high",
         calculatedAt: d(15),
       },
     },
     affectedAgencies: [
-      { agencyId: rdaId, ack: { status: "unacknowledged" } },
-      { agencyId: waterId, ack: { status: "unacknowledged" } },
+      { agencyId: rdaId, ack: { status: "pending" } },
+      { agencyId: waterId, ack: { status: "pending" } },
     ],
     createdAt: d(15),
   });

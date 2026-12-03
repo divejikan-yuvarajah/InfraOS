@@ -9,7 +9,6 @@ import { RealtimeProvider } from "@/components/notifications/realtime-provider";
 import { MAIN_CONTENT_ID } from "@/lib/accessibility/document-landmarks";
 import type { AuthLocale } from "@/lib/auth/types";
 import {
-  useAuthenticatedThemeRoot,
   useWorkspaceDensity,
   useWorkspaceReducedMotion,
 } from "@/lib/i18n/workspace-preferences";
@@ -80,7 +79,6 @@ export function AppShell({
   const [notifOpen, setNotifOpen] = useState(false);
   const [density] = useWorkspaceDensity();
   const [reducedMotion] = useWorkspaceReducedMotion();
-  useAuthenticatedThemeRoot();
 
   const s = useShellState(previewOverride, scopeLabel, notifOpen);
   const { copy } = s;

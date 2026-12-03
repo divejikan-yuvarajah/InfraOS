@@ -1,0 +1,170 @@
+{
+  "capturedAt": "2026-12-03T20:58:37.690Z",
+  "errors": [],
+  "ledger": [
+    {
+      "file": "01-inspector-field-1440.png",
+      "role": "INSPECTOR",
+      "vp": "1440x900",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Field Intelligence Centre"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "01-inspector-field-390.png",
+      "role": "INSPECTOR",
+      "vp": "390x844",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Field Intelligence Centre"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "02-gov-admin-1440.png",
+      "role": "GOV_ADMIN",
+      "vp": "1440x900",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "National Portfolio Intelligence"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "03-super-admin-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "04-copilot-fullpage-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "COPILOT",
+      "path": "/copilot",
+      "title": "Copilot · INFRAOS",
+      "h1s": [
+        "Infrastructure Copilot"
+      ],
+      "launcherCount": 0,
+      "hasFullCopilot": true,
+      "overflow": false
+    },
+    {
+      "file": "05-project-studio-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "PROJECT_STUDIO",
+      "path": "/projects/6b11d788f64ac007725123d6/overview",
+      "title": "Project overview · INFRAOS",
+      "h1s": [
+        "Central Corridor Road Resurfacing (Demo)"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "06-roadsync-conflicts-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "ROADSYNC",
+      "path": "/roadsync/conflicts",
+      "title": "Conflicts · INFRAOS · INFRAOS",
+      "h1s": [
+        "Something went wrong"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "07-inframap-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "INFRAMAP",
+      "path": "/inframap",
+      "title": "InfraMap · INFRAOS",
+      "h1s": [
+        "InfraMap"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "08-finance-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "FINANCE",
+      "path": "/finance",
+      "title": "Finance · INFRAOS",
+      "h1s": [
+        "Finance dashboard"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "09-doctrace-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "DOCTRACE",
+      "path": "/documents",
+      "title": "DocTrace · INFRAOS",
+      "h1s": [
+        "DocTrace"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "10-risk-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "RISK",
+      "path": "/risk",
+      "title": "Risk Intelligence · INFRAOS",
+      "h1s": [
+        "Explainable Risk Intelligence"
+      ],
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "overflow": false
+    },
+    {
+      "file": "11-citizen-portal-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "module": "PORTAL",
+      "path": "/portal",
+      "title": "Public Transparency Portal · INFRAOS",
+      "h1s": [
+        "Public Infrastructure Directory"
+      ],
+      "launcherCount": 0,
+      "hasFullCopilot": false,
+      "overflow": false
+    }
+  ]
+}

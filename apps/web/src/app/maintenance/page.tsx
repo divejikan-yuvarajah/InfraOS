@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { MaintenanceWorkspace } from "@/components/assets/maintenance-workspace";
 
-export const metadata: Metadata = { title: "Maintenance · INFRAOS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Maintenance", robots: { index: false, follow: false } };
 
 export default function MaintenancePage() {
   return (

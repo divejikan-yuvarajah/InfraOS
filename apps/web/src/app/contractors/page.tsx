@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ContractorsPageClient } from "@/components/contractors/contractors-page-client";
 
 export const metadata: Metadata = {
-  title: "Contractors · INFRAOS",
+  title: "Contractors",
   robots: { index: false, follow: false },
 };
 
