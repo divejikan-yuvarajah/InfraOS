@@ -30,15 +30,15 @@ export function PerspectiveSwitcher({
   if (options.length < 2 && !previewing) return null;
 
   return (
-    <div className="mb-4 flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+    <div className="mb-4 flex flex-col gap-2 border-b border-border pb-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-text-secondary">
         <span>
           Signed in as{" "}
-          <strong className="font-medium text-text">{ROLE_LABELS[userRole] ?? userRole}</strong>
+          <strong className="font-semibold text-text">{ROLE_LABELS[userRole] ?? userRole}</strong>
         </span>
         {previewing ? (
           <span role="status" className="inline-flex items-center gap-2 text-status-warning-fg">
-            Viewing as {perspectiveLabel(effectiveView)}
+            Viewing perspective: {perspectiveLabel(effectiveView)}
             <button
               type="button"
               onClick={() => onSelectView(own)}
@@ -53,7 +53,7 @@ export function PerspectiveSwitcher({
       <div
         role="group"
         aria-label="Dashboard perspective"
-        className="flex flex-wrap items-center gap-1.5"
+        className="flex flex-wrap items-center gap-1"
       >
         {options.map((id) => {
           const active = effectiveView === id;
@@ -64,9 +64,9 @@ export function PerspectiveSwitcher({
               aria-pressed={active}
               onClick={() => onSelectView(id)}
               className={cn(
-                "min-h-11 rounded-md border px-3 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-9",
+                "min-h-11 rounded-md border px-2.5 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-8 cursor-pointer",
                 active
-                  ? "border-primary bg-surface-muted font-medium text-text"
+                  ? "border-primary bg-surface-muted font-semibold text-text"
                   : "border-border bg-surface text-text-secondary hover:bg-surface-muted hover:text-text",
               )}
             >

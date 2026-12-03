@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { WorkspaceHome } from "@/components/auth/workspace-home";
 
 export const metadata: Metadata = {
-  title: "Workspace · INFRAOS",
+  title: "Workspace",
   robots: { index: false, follow: false },
 };
 
