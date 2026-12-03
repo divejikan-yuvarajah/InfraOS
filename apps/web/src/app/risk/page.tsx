@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { RiskDashboard } from "@/components/risk/risk-dashboard";
 
 export const metadata: Metadata = {
-  title: "Risk Intelligence · INFRAOS",
+  title: "Risk Intelligence",
   description: "Explainable deterministic project risk indicators, delay, budget and cross-agency coordination monitoring.",
   robots: { index: false, follow: false },
 };

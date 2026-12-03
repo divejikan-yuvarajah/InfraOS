@@ -5,7 +5,7 @@ import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { CommandCenter } from "@/components/roadsync/command-center";
 
 export const metadata: Metadata = {
-  title: "RoadSync Dashboard · INFRAOS",
+  title: "RoadSync Dashboard",
   robots: { index: false, follow: false },
 };
 

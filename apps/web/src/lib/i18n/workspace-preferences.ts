@@ -37,33 +37,25 @@ function readReducedMotion(): boolean {
 }
 
 export function readWorkspaceTheme(): WorkspaceTheme {
-  if (typeof window === "undefined") return "light";
-  try {
-    const v = window.localStorage.getItem(THEME_KEY);
-    if (v === "light" || v === "dark" || v === "system") return v;
-  } catch {
-    /* private mode or blocked storage */
-  }
   return "light";
 }
 
 export function resolveWorkspaceTheme(
-  preference: WorkspaceTheme,
-  prefersDark: boolean,
+  _preference: WorkspaceTheme,
+  _prefersDark: boolean,
 ): ResolvedWorkspaceTheme {
-  if (preference === "dark") return "dark";
-  if (preference === "system") return prefersDark ? "dark" : "light";
   return "light";
 }
 
 export function applyAppThemeToRoot(
-  resolved: ResolvedWorkspaceTheme,
+  _resolved: ResolvedWorkspaceTheme,
   root?: HTMLElement | null,
 ): void {
   const target = root ?? (typeof document !== "undefined" ? document.documentElement : null);
   if (!target) return;
-  target.setAttribute(APP_THEME_ATTR, resolved);
-  target.style.colorScheme = resolved;
+  target.removeAttribute(APP_THEME_ATTR);
+  target.classList?.remove("dark");
+  target.style.colorScheme = "light";
 }
 
 export function clearAppThemeFromRoot(root?: HTMLElement | null): void {

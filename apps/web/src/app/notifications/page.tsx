@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ProjectNotices } from "@/components/projects/project-notices";
 
 export const metadata: Metadata = {
-  title: "Notices · INFRAOS",
+  title: "Notices",
   robots: { index: false, follow: false },
 };
 

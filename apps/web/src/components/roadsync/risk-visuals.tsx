@@ -10,36 +10,50 @@ import type { AssessmentCopy } from "@/lib/roadsync/assessment-copy";
 export const BAND_ICON: Record<Band, LucideIcon> = { info: InfoIcon, low: ShieldCheckIcon, medium: TriangleAlertIcon, high: OctagonAlertIcon, critical: FlameIcon };
 export const bandOfScore = (score: number): Band => BANDS_ASC.find((b) => score <= BAND_RANGE[b][1]) ?? "critical";
 
-export function BandPill({ band, copy }: { band: Band; copy: AssessmentCopy }) {
-  const Icon = BAND_ICON[band];
-  return <span className="rs-sev" data-band={band}><Icon aria-hidden="true" /><span>{copy.bands[band]}</span></span>;
+const VALID_BANDS = new Set<Band>(["info", "low", "medium", "high", "critical"]);
+
+/** Normalizes legacy/uppercase severity band values (e.g. "HIGH") to canonical lowercase Band keys. */
+export function normalizeBand(band: unknown): Band {
+  if (typeof band === "string") {
+    const lower = band.trim().toLowerCase();
+    if (VALID_BANDS.has(lower as Band)) return lower as Band;
+    if (lower === "moderate") return "medium";
+  }
+  return "info";
 }
 
-export function KindPill({ kind, band, copy }: { kind: Kind; band: Band; copy: AssessmentCopy }) {
+export function BandPill({ band, copy }: { band: Band | string | null | undefined; copy: AssessmentCopy }) {
+  const safeBand = normalizeBand(band);
+  const Icon = BAND_ICON[safeBand] ?? InfoIcon;
+  return <span className="rs-sev" data-band={safeBand}><Icon aria-hidden="true" /><span>{copy.bands[safeBand]}</span></span>;
+}
+
+export function KindPill({ kind, band, copy }: { kind: Kind; band: Band | string | null | undefined; copy: AssessmentCopy }) {
   if (kind === "conflict") return <BandPill band={band} copy={copy} />;
   const Icon = kind === "opportunity" ? LinkIcon : EyeIcon;
   return <span className="rs-sev" data-kind={kind}><Icon aria-hidden="true" /><span>{copy.kindOne[kind]}</span></span>;
 }
 
 /** Small ring + number, used on the hero, the list rows and the lens header. */
-export function ScoreRing({ score, band, size = 44, label }: { score: number; band: Band; size?: number; label?: string }) {
+export function ScoreRing({ score, band, size = 44, label }: { score: number; band: Band | string | null | undefined; size?: number; label?: string }) {
+  const safeBand = normalizeBand(band);
   const r = size / 2 - 4;
   const c = 2 * Math.PI * r;
   return (
     <svg className="rs-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label ?? String(score)}>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e2e8f0" strokeWidth="4" />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={BAND_COLOR[band]} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, score)) / 100) * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={BAND_COLOR[safeBand]} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(Math.max(0, Math.min(100, score)) / 100) * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fontSize={size * 0.34} fontWeight="700" fill="#0f172a">{score}</text>
     </svg>
   );
 }
 
 export function RiskChip({ value, band, copy }: { value: number; band: Band | null; copy: AssessmentCopy }) {
-  const shown = band ?? "info";
+  const shown = normalizeBand(band);
   return (
     <span className="rs-riskchip" data-band={shown}>
       <ScoreRing score={value} band={shown} size={30} label={fmt(copy.gaugeLabel, { value, band: copy.bands[shown] })} />
-      <span>{band ? copy.bands[band] : copy.noRisk}</span>
+      <span>{band ? copy.bands[shown] : copy.noRisk}</span>
     </span>
   );
 }

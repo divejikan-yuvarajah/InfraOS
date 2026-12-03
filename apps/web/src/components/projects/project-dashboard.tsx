@@ -78,7 +78,7 @@ export function ProjectDashboard({
   const query = useQuery({
     queryKey: ["projects", "dashboard", epoch],
     queryFn: fetchProjectDashboard,
-    enabled: hasToken,
+    enabled: hasToken && isOverviewMode,
     retry: false,
   });
 
@@ -114,7 +114,44 @@ export function ProjectDashboard({
     retry: false,
   });
 
-  if (!hasToken || query.isPending) {
+  const userRole = sessionUser?.roleKey ?? "CONTRACTOR";
+  const effectiveView = resolveEffectiveView(viewMode, userRole);
+
+  if (!hasToken) {
+    return (
+      <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
+        <LoadingState variant="section" label={copy.loading} />
+      </div>
+    );
+  }
+
+  if (!isOverviewMode) {
+    return (
+      <div>
+        <PerspectiveSwitcher
+          userRole={userRole}
+          effectiveView={effectiveView}
+          onSelectView={setViewMode}
+        />
+
+        {effectiveView === "SUPER_ADMIN" ? (
+          <SuperDashboard locale={locale} />
+        ) : effectiveView === "GOV_ADMIN" ? (
+          <GovDashboard locale={locale} />
+        ) : effectiveView === "AGENCY_OFFICER" ? (
+          <AgencyDashboard locale={locale} />
+        ) : effectiveView === "PROJECT_MANAGER" ? (
+          <PmDashboardContainer locale={locale} />
+        ) : effectiveView === "CONTRACTOR" ? (
+          <ContractorDashboard locale={locale} />
+        ) : (
+          <InspectorDashboard locale={locale} />
+        )}
+      </div>
+    );
+  }
+
+  if (query.isPending) {
     return (
       <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-6">
         <LoadingState variant="section" label={copy.loading} />
@@ -143,10 +180,7 @@ export function ProjectDashboard({
         ? copy.scopeAssigned
         : copy.scopePlatform;
 
-  const userRole = sessionUser?.roleKey ?? "CONTRACTOR";
-  const effectiveView = resolveEffectiveView(viewMode, userRole);
-
-  if (dashboardIsEmpty(data) && effectiveView === "CIVIC_COMMAND") {
+  if (dashboardIsEmpty(data)) {
     return (
       <div>
         <PerspectiveSwitcher
@@ -176,39 +210,25 @@ export function ProjectDashboard({
         onSelectView={setViewMode}
       />
 
-      {effectiveView === "SUPER_ADMIN" ? (
-        <SuperDashboard locale={locale} />
-      ) : effectiveView === "GOV_ADMIN" ? (
-        <GovDashboard locale={locale} />
-      ) : effectiveView === "AGENCY_OFFICER" ? (
-        <AgencyDashboard locale={locale} />
-      ) : effectiveView === "PROJECT_MANAGER" ? (
-        <PmDashboardContainer locale={locale} />
-      ) : effectiveView === "CONTRACTOR" ? (
-        <ContractorDashboard locale={locale} />
-      ) : effectiveView === "INSPECTOR" ? (
-        <InspectorDashboard locale={locale} />
-      ) : (
-        <DashboardView
-          data={data}
-          copy={copy}
-          locale={locale}
-          scopeText={scopeText}
-          sessionUser={sessionUser}
-          projectsList={projectsListQuery.data}
-          conflictSummary={conflictSummaryQuery.data}
-          conflictRecords={conflictRecordsQuery.data?.items ?? []}
-          coordSummary={coordSummaryQuery.data}
-          tableFilter={tableFilter}
-          onTableFilterChange={setTableFilter}
-          page={page}
-          onPageChange={setPage}
-          quarterWindow={quarterWindow}
-          onToggleWindow={() =>
-            setQuarterWindow((w) => (w === "ALL" ? "ACTIVE_ONLY" : "ALL"))
-          }
-        />
-      )}
+      <DashboardView
+        data={data}
+        copy={copy}
+        locale={locale}
+        scopeText={scopeText}
+        sessionUser={sessionUser}
+        projectsList={projectsListQuery.data}
+        conflictSummary={conflictSummaryQuery.data}
+        conflictRecords={conflictRecordsQuery.data?.items ?? []}
+        coordSummary={coordSummaryQuery.data}
+        tableFilter={tableFilter}
+        onTableFilterChange={setTableFilter}
+        page={page}
+        onPageChange={setPage}
+        quarterWindow={quarterWindow}
+        onToggleWindow={() =>
+          setQuarterWindow((w) => (w === "ALL" ? "ACTIVE_ONLY" : "ALL"))
+        }
+      />
     </div>
   );
 }
