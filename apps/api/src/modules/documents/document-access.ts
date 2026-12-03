@@ -31,7 +31,7 @@ export type DocFacts = {
 };
 
 const INSPECTOR_CATEGORIES = DOCUMENT_CATEGORIES.filter((c) => c.inspectorVisible).map((c) => c.key);
-const STAFF_ADMIN = ["GOV_ADMIN", "AGENCY_OFFICER"];
+const STAFF_ADMIN = ["SUPER_ADMIN", "GOV_ADMIN", "AGENCY_OFFICER"];
 
 export async function loadViewer(actor: AuthenticatedActor, scope: ResourceScope): Promise<DocViewer> {
   let projectIds: string[] = [];

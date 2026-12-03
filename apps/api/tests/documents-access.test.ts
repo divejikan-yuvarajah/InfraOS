@@ -69,6 +69,15 @@ describe("documentAccess agrees with documentReadFilter (Step 109)", { timeout: 
     expect(documentCaps(viewers[3]!, { ...doc, projectId: String(P2) }, has("document.update", "document.upload")).canEdit).toBe(false);
     expect(documentCaps(viewers[3]!, doc, has("document.update", "document.restrict")).canRestrict).toBe(false);
     expect(documentCaps(viewers[0]!, doc, has("document.delete", "document.read")).canEdit).toBe(false);
+    expect(documentCaps(viewers[0]!, doc, has("document.delete", "document.read")).canRestrict).toBe(false);
+    expect(documentCaps(viewers[0]!, { ...doc, status: "ARCHIVED" }, has("document.delete", "document.read"))).toMatchObject({
+      canEdit: false,
+      canRestrict: false,
+      canRestore: true,
+      canDelete: true,
+    });
+    expect(documentAccess(viewers[0]!, { ...doc, status: "DRAFT", confidentiality: "SENSITIVE" })).toBe(true);
+    expect(documentAccess(viewers[0]!, { ...doc, status: "ARCHIVED", agencyId: String(B) })).toBe(true);
     expect(documentCaps(viewers[2]!, { ...doc, agencyId: String(B) }, has("document.update")).canEdit).toBe(false); // other agency: no access at all
     expect(documentCaps(viewers[2]!, { ...doc, origin: "INSPECTION_EVIDENCE" }, has("document.update")).canEdit).toBe(false); // evidence is read-only here
     const ownDraft = { ...doc, ownerId: String(me), uploadedBy: String(me), status: "DRAFT", category: "INSPECTION_REPORT" };
