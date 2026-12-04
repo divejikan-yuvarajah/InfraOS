@@ -51,3 +51,14 @@ In addition to the Stage 1–7 fixes documented in [BUILDATHON_BASELINE_READINES
   - **Local Development:** **READY**
   - **Local Synthetic Buildathon Demonstration:** **READY** (see [BUILDATHON_DEMO_STARTUP.md](file:///c:/Users/ASUS/Desktop/InfraOS/InfraOS/docs/infraos-v2/release/BUILDATHON_DEMO_STARTUP.md))
   - **Internet-Accessible Demo / Staging / Real Production:** **CONDITIONAL / BLOCKED** pending upstream `engine.io-client` `ws >= 8.23.0` patch, live AI credentials, native SI/TA linguistic review, and manual screen-reader QA.
+
+---
+
+## 5. Final Acceptance & Repository Fingerprint (2026-12-04)
+
+- **Branch:** `feature/infraos-v2-phase07-release-readiness` (synced `0/0` with `origin/feature/infraos-v2-phase07-release-readiness`)
+- **Base Freeze Commits:** `5fa7e2c` + `a8eb9e7`
+- **Admin Users Quick-Create Reverification:** Visually verified in `docs/infraos-v2/evidence/buildathon-final/10-admin-users-1440.png` (`overflow: false`, crisp 2-row 4-column grid, 34px single-line `Create pending staff` button).
+- **Production-Mode `next start` Verification:** Verified `next start -p 3057` renders `/` and `/login` with `0` console errors and `0` horizontal overflow; `/login` honestly enters fail-closed `"preview"` mode when `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000` under `NODE_ENV=production` per `apps/web/src/lib/auth/availability.ts`. Authenticated 6-role browser acceptance was executed against `next dev --webpack` + isolated local Express API (`:4000`) + `MongoMemoryReplSet`.
+- **Secret & Artifact Scan:** `git diff 449e450..HEAD` across `apps/` and `packages/` contains `0` credentials, `0` Atlas URIs, `0` temporary `.next-e2e` caches, and `0` changes to protected landing/auth routes (`/`, `/login`, `/signup`, `/register`, `/forgot-password`, `/reset-password`, `/si/*`, `/ta/*`).
+- **Pre-Existing Baseline vs Planned Buildathon Innovations:** All RoadSync, ProjectTrace, InfraMap, DocTrace, Risk, Finance, Contractor, Inspection, Asset, and Copilot capabilities are frozen in `a8eb9e7`; NEXUS Mission Control, Agentic RAG, multi-agent orchestration, and AI schedule optimization remain unimplemented for transparent buildathon attribution.
