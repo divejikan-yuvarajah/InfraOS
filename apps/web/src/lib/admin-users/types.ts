@@ -9,6 +9,8 @@ export type AdminUserRecord = {
   roleKey: string;
   agencyId: string | null;
   agencyName: string | null;
+  contractorId: string | null;
+  contractorName: string | null;
   revision: number;
 };
 

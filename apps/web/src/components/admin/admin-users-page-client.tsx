@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { GovernanceStudioNav } from "@/components/admin/governance-studio-nav";
+import { ContractorMembershipPanel } from "@/components/admin/contractor-membership-panel";
 import { KpiCard } from "@/components/common/kpi-card";
 import { ContentSkeleton } from "@/components/feedback/content-skeleton";
 import { ApiError } from "@/lib/api/client";
@@ -750,6 +751,13 @@ export function AdminUsersPageClient() {
                       </div>
                     )}
                   </div>
+
+                  <ContractorMembershipPanel
+                    key={activeSelected.id}
+                    user={activeSelected}
+                    canManage={isSuperAdmin || actor?.roleKey === "GOV_ADMIN"}
+                    onUpdated={(updated, message) => refresh(updated, message)}
+                  />
 
                   {/* Account Lifecycle Halt / Reactivation */}
                   <div className="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
