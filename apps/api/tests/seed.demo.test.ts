@@ -16,6 +16,7 @@ import { Agency } from "../src/modules/agencies/models/agency.model.js";
 import { Project } from "../src/modules/projects/models/project.model.js";
 import { Role } from "../src/modules/identity/models/role.model.js";
 import { User } from "../src/modules/identity/models/user.model.js";
+import { Contractor } from "../src/modules/contractors/models/contractor.model.js";
 import { WorkRequest } from "../src/modules/roadsync/models/work-request.model.js";
 import { EnvValidationError } from "../src/config/env.js";
 import { seedCoreIdentity } from "../src/database/seeds/core/identity.js";
@@ -103,6 +104,15 @@ describe("demo seed architecture", { timeout: 120_000 }, () => {
     expect(await ContractorAssignment.countDocuments()).toBe(16); // 7 + 3 lifecycle + 6 showcase projects
     expect(await ProjectPayment.countDocuments()).toBe(22); // 2 legacy + 9 finance + 1 lifecycle retention + 10 showcase rows, unchanged by the second seed run
     expect(verification.lines.filter((l) => /^(Contractors|Assignments|Project.contractorId)/.test(l.name)).every((l) => l.pass)).toBe(true);
+
+    // Contractor identity: 5 synthetic accounts after two runs; 4 linked, every link resolves to an existing contractor, 1 unlinked, 1 to a suspended org.
+    const accounts = await User.find({ email: /^demo\.contractor\.[a-z]+\.[a-z]+@/ }).lean();
+    expect(accounts).toHaveLength(5);
+    expect(accounts.filter((u) => u.contractorId).length).toBe(4);
+    const linkedIds = accounts.flatMap((u) => (u.contractorId ? [u.contractorId] : []));
+    const orgs = await Contractor.find({ _id: { $in: linkedIds } }).lean();
+    expect(new Set(orgs.map((o) => String(o._id))).size).toBe(new Set(linkedIds.map(String)).size);
+    expect(orgs.filter((o) => o.status === "SUSPENDED")).toHaveLength(1);
 
     // Batch 08: real DocTrace files exist for every seeded document version and the second run added nothing.
     expect(await Document.countDocuments({ docNo: /^DOC-2026-9000/ })).toBe(DEMO_DOCUMENT_COUNT);

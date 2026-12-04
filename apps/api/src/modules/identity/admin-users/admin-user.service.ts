@@ -4,6 +4,7 @@ import type { SystemRoleKey } from "@infraos/shared-types";
 
 import { Agency } from "../../agencies/models/agency.model.js";
 import { AuditLog } from "../../audit/models/audit-log.model.js";
+import { Contractor } from "../../contractors/models/contractor.model.js";
 import type { AuthenticatedActor } from "../auth/require-authenticated.js";
 import { resolveResourceScope, type ResourceScope } from "../authorization/resource-scope.js";
 import { hasPermission } from "../authorization/require-permission.js";
@@ -23,6 +24,7 @@ import type { TrustedProvisioningActor } from "../registration.types.js";
 import { AdminLifecycleLock, USER_LIFECYCLE_LOCK } from "./admin-lifecycle-lock.model.js";
 import type {
   AdminUserAssignmentInput,
+  AdminUserContractorLinkInput,
   AdminUserCreateInput,
   AdminUserListQuery,
   AdminUserNamePatchInput,
@@ -73,6 +75,7 @@ type LoadedUser = {
   emailVerified: boolean;
   roleId: mongoose.Types.ObjectId;
   agencyId: mongoose.Types.ObjectId | null;
+  contractorId?: mongoose.Types.ObjectId | null;
   credentialEpoch?: number;
   __v?: number;
 };
@@ -131,7 +134,12 @@ async function agencyNameOf(
   return agency?.name ?? null;
 }
 
-function toDto(user: LoadedUser, roleKey: string, agencyName: string | null): AdminUserDto {
+function toDto(
+  user: LoadedUser,
+  roleKey: string,
+  agencyName: string | null,
+  contractorName: string | null = null,
+): AdminUserDto {
   return {
     id: user._id.toString(),
     firstName: user.firstName,
@@ -143,8 +151,20 @@ function toDto(user: LoadedUser, roleKey: string, agencyName: string | null): Ad
     roleKey,
     agencyId: user.agencyId ? user.agencyId.toString() : null,
     agencyName,
+    contractorId: roleKey === "CONTRACTOR" && user.contractorId ? user.contractorId.toString() : null,
+    contractorName: roleKey === "CONTRACTOR" ? contractorName : null,
     revision: revisionOf(user),
   };
+}
+
+async function contractorNameOf(
+  contractorId: mongoose.Types.ObjectId | null | undefined,
+  session?: ClientSession,
+): Promise<string | null> {
+  if (!contractorId) return null;
+  const query = Contractor.findById(contractorId).select("name");
+  if (session) query.session(session);
+  return (await query)?.name ?? null;
 }
 
 function inScope(scope: ResourceScope, agencyId: mongoose.Types.ObjectId | null): boolean {
@@ -204,8 +224,8 @@ async function writeAudit(
   targetId: mongoose.Types.ObjectId,
   action: string,
   requestId: string,
-  oldValue: { status?: string; roleId?: mongoose.Types.ObjectId; agencyId?: mongoose.Types.ObjectId | null },
-  newValue: { status?: string; roleId?: mongoose.Types.ObjectId; agencyId?: mongoose.Types.ObjectId | null },
+  oldValue: { status?: string; roleId?: mongoose.Types.ObjectId; agencyId?: mongoose.Types.ObjectId | null; contractorId?: mongoose.Types.ObjectId | null; reason?: string },
+  newValue: { status?: string; roleId?: mongoose.Types.ObjectId; agencyId?: mongoose.Types.ObjectId | null; contractorId?: mongoose.Types.ObjectId | null; reason?: string },
   session: ClientSession,
 ): Promise<void> {
   await adminUserHooks.beforeAudit();
@@ -267,16 +287,18 @@ export async function listAdminUsers(
     }
     const total = await User.countDocuments(filter);
     const rows = await User.find(filter)
-      .select("firstName lastName email status emailVerified roleId agencyId __v")
+      .select("firstName lastName email status emailVerified roleId agencyId contractorId __v")
       .sort({ email: 1, _id: 1 })
       .skip((query.page - 1) * query.pageSize)
       .limit(query.pageSize);
     const roleIds = [...new Set(rows.map((row) => row.roleId.toString()))];
     const agencyIds = [...new Set(rows.flatMap((row) => (row.agencyId ? [row.agencyId.toString()] : [])))];
-    const [roles, agencies] = await Promise.all([
+    const [roles, agencies, contractors] = await Promise.all([
       Role.find({ _id: { $in: roleIds } }).select("key"),
       Agency.find({ _id: { $in: agencyIds } }).select("name"),
+      Contractor.find({ _id: { $in: rows.flatMap((row) => (row.contractorId ? [row.contractorId] : [])) } }).select("name"),
     ]);
+    const contractorMap = new Map(contractors.map((c) => [c._id.toString(), c.name]));
     const roleMap = new Map(roles.map((role) => [role._id.toString(), role.key]));
     const agencyMap = new Map(agencies.map((agency) => [agency._id.toString(), agency.name]));
     const users = rows.flatMap((row) => {
@@ -287,6 +309,7 @@ export async function listAdminUsers(
           row as LoadedUser,
           roleKey,
           row.agencyId ? (agencyMap.get(row.agencyId.toString()) ?? null) : null,
+          row.contractorId ? (contractorMap.get(row.contractorId.toString()) ?? null) : null,
         ),
       ];
     });
@@ -305,7 +328,7 @@ async function loadVisible(
   if (!/^[a-f0-9]{24}$/i.test(rawId)) return fail(400, "VALIDATION_ERROR");
   const scope = await resolveResourceScope(actor);
   const query = User.findById(rawId).select(
-    "firstName lastName email status emailVerified roleId agencyId credentialEpoch __v",
+    "firstName lastName email status emailVerified roleId agencyId contractorId credentialEpoch __v",
   );
   if (session) query.session(session);
   const user = await query;
@@ -326,10 +349,84 @@ export async function getAdminUser(
   try {
     const loaded = await loadVisible(actor, rawId);
     if (!("user" in loaded)) return loaded;
-    return { ok: true, user: toDto(loaded.user, loaded.roleKey, await agencyNameOf(loaded.user.agencyId)) };
+    return { ok: true, user: toDto(loaded.user, loaded.roleKey, await agencyNameOf(loaded.user.agencyId), await contractorNameOf(loaded.user.contractorId)) };
   } catch (error) {
     if (error instanceof AdminUserDependencyError) throw error;
     throw new AdminUserDependencyError();
+  }
+}
+
+export async function linkAdminUserContractor(
+  actor: AuthenticatedActor,
+  rawId: string,
+  input: AdminUserContractorLinkInput,
+  requestId: string,
+): Promise<AdminUserSuccess | AdminUserFailure> {
+  // Only SUPER_ADMIN and GOV_ADMIN may change organisation membership (the same write tier as other directory changes).
+  const denied = assertDirectory(actor, "write");
+  if (denied) return denied;
+  const mongo = await mongoose.startSession();
+  try {
+    await seedLifecycleLock();
+    await mongo.withTransaction(async () => {
+      await assertLiveGrant(actor, "user.update", mongo);
+      await ensureLock(mongo);
+      const loaded = await loadVisible(actor, rawId, mongo);
+      if (!("user" in loaded)) throw new FlowControl(loaded.status, loaded.code);
+      // No self-assignment or self-removal, and only CONTRACTOR accounts can belong to a contractor organisation.
+      if (loaded.user._id.toString() === actor.userId) throw new FlowControl(409, "CONFLICT");
+      if (loaded.roleKey !== "CONTRACTOR") throw new FlowControl(409, "CONFLICT");
+      if (revisionOf(loaded.user) !== input.revision) throw new FlowControl(409, "CONFLICT");
+      const current = loaded.user.contractorId ?? null;
+      let next: mongoose.Types.ObjectId | null = null;
+      if (input.contractorId !== null) {
+        // Account lifecycle: a disabled or otherwise ineligible account cannot be newly linked.
+        if (loaded.user.status !== "ACTIVE" && loaded.user.status !== "PENDING") throw new FlowControl(409, "CONFLICT");
+        const contractor = await Contractor.findById(input.contractorId).session(mongo).select("name status archivedAt registeredByAgencyId");
+        if (!contractor) throw new FlowControl(404, "NOT_FOUND");
+        // Organisation lifecycle: only an ACTIVE, non-archived organisation can receive members.
+        if (contractor.status !== "ACTIVE" || contractor.archivedAt) throw new FlowControl(409, "CONFLICT");
+        // Agency boundary: the organisation must be registered by the user's own agency. Platform-registered (legacy, unowned)
+        // organisations can only be linked by SUPER_ADMIN, and still only within the platform scope.
+        const owner = contractor.registeredByAgencyId ?? null;
+        if (owner) {
+          if (!loaded.user.agencyId || !owner.equals(loaded.user.agencyId)) throw new FlowControl(404, "NOT_FOUND");
+        } else if (actor.roleKey !== "SUPER_ADMIN") {
+          throw new FlowControl(404, "NOT_FOUND");
+        }
+        next = contractor._id;
+      }
+      const unchanged = (current === null && next === null) || (current !== null && next !== null && current.equals(next));
+      if (unchanged) return;
+      const epoch = loaded.user.credentialEpoch ?? 0;
+      const updated = await User.findOneAndUpdate(
+        { _id: loaded.user._id, __v: input.revision, credentialEpoch: epoch },
+        {
+          $set: { contractorId: next, credentialEpoch: epoch + 1, updatedBy: new mongoose.Types.ObjectId(actor.userId) },
+          $inc: { __v: 1 },
+        },
+        { session: mongo, new: true },
+      );
+      if (!updated) throw new FlowControl(409, "CONFLICT");
+      // Existing sessions end so the next sign-in reflects the new membership (scope is also re-read on every request).
+      await revokeCredentials(updated._id, new Date(), mongo);
+      await writeAudit(
+        actor,
+        updated._id,
+        next ? "identity.user.contractor_linked" : "identity.user.contractor_unlinked",
+        requestId,
+        { status: loaded.user.status, contractorId: current, reason: input.reason },
+        { status: updated.status, contractorId: next, reason: input.reason },
+        mongo,
+      );
+    });
+    return getAdminUser(actor, rawId);
+  } catch (error) {
+    if (error instanceof FlowControl) return fail(error.status, error.code);
+    if (error instanceof AdminUserDependencyError) throw error;
+    throw new AdminUserDependencyError();
+  } finally {
+    await mongo.endSession();
   }
 }
 

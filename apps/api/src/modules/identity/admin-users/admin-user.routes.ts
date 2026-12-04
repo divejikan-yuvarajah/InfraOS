@@ -6,6 +6,7 @@ import { requireAuthenticated } from "../auth/require-authenticated.js";
 import { isJsonContentType } from "../auth/auth.security.js";
 import {
   adminUserAssignmentSchema,
+  adminUserContractorLinkSchema,
   adminUserCreateSchema,
   adminUserNamePatchSchema,
   adminUserRevisionSchema,
@@ -18,6 +19,7 @@ import {
   disableAdminUser,
   enableAdminUser,
   getAdminUser,
+  linkAdminUserContractor,
   listAdminUsers,
   updateAdminUserName,
 } from "./admin-user.service.js";
@@ -236,6 +238,36 @@ adminUserRouter.post("/:id/assignment", requireAuthenticated, requirePermission(
       return;
     }
     const result = await assignAdminUser(actor, routeId(req.params.id), parsed.data, req.requestId);
+    if (!result.ok) {
+      sendFailure(res, req, result);
+      return;
+    }
+    res.status(200).json(success({ user: result.user }, req.requestId));
+  } catch (error) {
+    if (error instanceof AdminUserDependencyError) {
+      res.status(503).json(failure("SERVICE_UNAVAILABLE", "sign-in is temporarily unavailable", req.requestId));
+      return;
+    }
+    throw error;
+  }
+});
+
+
+adminUserRouter.post("/:id/contractor", requireAuthenticated, requirePermission("user.update"), async (req, res) => {
+  try {
+    noStore(res);
+    const actor = req.actor;
+    if (!actor) return;
+    if (!isJsonContentType(req)) {
+      res.status(415).json(failure("UNSUPPORTED_MEDIA", "JSON body is required", req.requestId));
+      return;
+    }
+    const parsed = adminUserContractorLinkSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json(failure("VALIDATION_ERROR", "request could not be completed", req.requestId));
+      return;
+    }
+    const result = await linkAdminUserContractor(actor, routeId(req.params.id), parsed.data, req.requestId);
     if (!result.ok) {
       sendFailure(res, req, result);
       return;
