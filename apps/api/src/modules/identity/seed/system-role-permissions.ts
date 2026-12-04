@@ -319,6 +319,7 @@ export const SYSTEM_ROLE_PERMISSIONS: Record<
     "document.read",
     "document.download",
     "contractor.read",
+    "contractor.payment.read",
   ],
   INSPECTOR: [
     ...PROFILE,

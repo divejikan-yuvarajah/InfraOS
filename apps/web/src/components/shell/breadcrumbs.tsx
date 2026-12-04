@@ -14,7 +14,11 @@ export function Breadcrumbs({
   section?: string;
   items?: readonly WorkspaceCrumb[];
 }) {
-  const trail = items && items.length > 0 ? items : section ? [{ label: section }] : [];
+  const rawTrail = items && items.length > 0 ? items : section ? [{ label: section }] : [];
+  const trail =
+    rawTrail.length > 0 && rawTrail[0]?.label.trim().toLowerCase() === rootLabel.trim().toLowerCase()
+      ? rawTrail.slice(1)
+      : rawTrail;
 
   return (
     <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 text-xs text-text-muted min-w-0">

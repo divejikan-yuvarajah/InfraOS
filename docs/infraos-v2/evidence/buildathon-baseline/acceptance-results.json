@@ -1,0 +1,305 @@
+{
+  "timestamp": "2026-12-04T16:09:13.720Z",
+  "consoleErrorCount": 0,
+  "consoleErrors": [],
+  "results": [
+    {
+      "check": "Protected Landing /",
+      "status": "PASS",
+      "detail": {
+        "url": "/",
+        "h1": "National Infrastructure Intelligence & Coordination Platform",
+        "scrollW": 1425,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 10326,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "Protected Login /login",
+      "status": "PASS",
+      "detail": {
+        "url": "/login",
+        "h1": "Sign In to InfraOS",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 1771,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "SUPER_ADMIN /dashboard",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Platform Intelligence Centre",
+        "scrollW": 1425,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 2101,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "Project Studio /overview",
+      "status": "PASS",
+      "detail": {
+        "url": "/projects/6b12e50d6b20a77a5f099c5a/overview",
+        "h1": "Central Corridor Road Resurfacing (Demo)",
+        "scrollW": 1425,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 4186,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "RoadSync /roadsync/conflicts",
+      "status": "PASS",
+      "detail": {
+        "url": "/roadsync/conflicts",
+        "h1": "Conflict Command Bridge",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 1666,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "Finance /finance",
+      "status": "PASS",
+      "detail": {
+        "url": "/finance",
+        "h1": "Finance dashboard",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 8136,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "Admin Users /admin/users",
+      "status": "PASS",
+      "detail": {
+        "url": "/admin/users",
+        "h1": "Staff directory",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 4178,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "Copilot /copilot",
+      "status": "PASS",
+      "detail": {
+        "url": "/copilot",
+        "h1": "Infrastructure Copilot",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 1833,
+        "hasErrorBoundary": false,
+        "launcherCount": 0,
+        "hasWorkspace": true
+      }
+    },
+    {
+      "check": "GOV_ADMIN /dashboard",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "National Portfolio Intelligence",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 2535,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "PROJECT_MANAGER /dashboard",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Project Delivery Command",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 2833,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "AGENCY_OFFICER /dashboard",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Coordination Intelligence",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 2233,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "INSPECTOR /dashboard 1440",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Field Intelligence Centre",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 1753,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "INSPECTOR /dashboard 390",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Field Intelligence Centre",
+        "scrollW": 390,
+        "innerW": 390,
+        "overflow": false,
+        "textLen": 1452,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha /dashboard 1440",
+      "status": "PASS",
+      "detail": {
+        "hasPay": true,
+        "hasRoad": true,
+        "noBeta": true
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha 1920px",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Contractor Alpha (Synthetic)",
+        "scrollW": 1920,
+        "innerW": 1920,
+        "overflow": false,
+        "textLen": 3671,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha 1280px",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Contractor Alpha (Synthetic)",
+        "scrollW": 1280,
+        "innerW": 1280,
+        "overflow": false,
+        "textLen": 3671,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha 1024px",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Contractor Alpha (Synthetic)",
+        "scrollW": 1024,
+        "innerW": 1024,
+        "overflow": false,
+        "textLen": 3655,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha 768px",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Contractor Alpha (Synthetic)",
+        "scrollW": 768,
+        "innerW": 768,
+        "overflow": false,
+        "textLen": 3468,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha 390px",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Contractor Alpha (Synthetic)",
+        "scrollW": 390,
+        "innerW": 390,
+        "overflow": false,
+        "textLen": 3408,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Alpha 320px",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Contractor Alpha (Synthetic)",
+        "scrollW": 320,
+        "innerW": 320,
+        "overflow": false,
+        "textLen": 3408,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Sinhala locale",
+      "status": "PASS",
+      "detail": {
+        "siOk": true
+      }
+    },
+    {
+      "check": "CONTRACTOR Tamil locale",
+      "status": "PASS",
+      "detail": {
+        "taOk": true
+      }
+    },
+    {
+      "check": "CONTRACTOR Unlinked fail-closed",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Delivery & Commitments Workspace",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 617,
+        "hasErrorBoundary": false
+      }
+    },
+    {
+      "check": "CONTRACTOR Suspended org fail-closed",
+      "status": "PASS",
+      "detail": {
+        "url": "/dashboard",
+        "h1": "Delivery & Commitments Workspace",
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflow": false,
+        "textLen": 569,
+        "hasErrorBoundary": false
+      }
+    }
+  ]
+}

@@ -117,10 +117,13 @@ export function SuperDashboard({ locale }: { locale: AuthLocale }) {
   const statusRows = [
     { status: "Active", count: counts.active },
     { status: "Delayed", count: counts.delayed },
-    { status: "On Hold", count: counts.onHold },
+    { status: "Approved", count: counts.byStatus.APPROVED },
     { status: "Pending Review", count: pendingApprovalCount },
+    { status: "Draft", count: counts.byStatus.DRAFT },
+    { status: "On Hold", count: counts.onHold },
     { status: "Completed", count: completedCount },
-  ].filter((r) => r.count > 0);
+    { status: "Cancelled", count: counts.byStatus.CANCELLED },
+  ].filter((r) => typeof r.count === "number" && r.count > 0);
 
   return (
     <div className="space-y-6">
@@ -242,7 +245,7 @@ export function SuperDashboard({ locale }: { locale: AuthLocale }) {
                 series={[{ key: "count", label: "Projects", color: "var(--chart-1)" }]}
                 orientation="rows"
                 ariaLabel="Platform project count distribution by status"
-                height={Math.max(210, statusRows.length * 44)}
+                height={Math.max(210, statusRows.length * 40)}
                 showLegend={false}
               />
             ) : (
@@ -274,136 +277,135 @@ export function SuperDashboard({ locale }: { locale: AuthLocale }) {
           </section>
         </div>
 
-        {/* Right (5 cols): Priority Governance Review Queue */}
-        <section
-          aria-labelledby="super-review-queue"
-          className="lg:col-span-5 rounded-xl border border-border bg-surface p-5 min-w-0"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <h2 id="super-review-queue" className="text-base font-semibold text-text">
-                Priority Registration Queue
-              </h2>
-              <p className="text-xs text-text-muted">Institutional onboarding requests requiring verification</p>
+        {/* Right (5 cols): Priority Governance Review Queue + Service Health */}
+        <div className="lg:col-span-5 space-y-6 min-w-0">
+          <section
+            aria-labelledby="super-review-queue"
+            className="rounded-xl border border-border bg-surface p-5 min-w-0"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <h2 id="super-review-queue" className="text-base font-semibold text-text">
+                  Priority Registration Queue
+                </h2>
+                <p className="text-xs text-text-muted">Institutional onboarding requests requiring verification</p>
+              </div>
+              <Link href="/admin/registrations" className="text-xs font-semibold text-link hover:underline shrink-0">
+                View all →
+              </Link>
             </div>
-            <Link href="/admin/registrations" className="text-xs font-semibold text-link hover:underline shrink-0">
-              View all →
-            </Link>
-          </div>
 
-          {pendingRegs.length === 0 ? (
-            <EmptyState
-              title="No pending registrations"
-              description="All institutional staff registration requests have been processed."
-            />
-          ) : (
-            <ul className="divide-y divide-border">
-              {pendingRegs.map((reg) => (
-                <li key={reg.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0">
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-text truncate">{reg.fullName}</div>
-                    <div className="text-xs text-text-secondary truncate">
-                      {reg.organizationName}
-                    </div>
-                  </div>
-                  <Link
-                    href="/admin/registrations"
-                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text hover:border-border-strong"
-                  >
-                    <span>Review</span>
-                    <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      {/* LOWER TRUST & CHRONOLOGY BAND (7 / 5) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Left (7 cols): Recent Authorized Audit Activity */}
-        <section
-          aria-labelledby="super-audit-chronology"
-          className="lg:col-span-7 rounded-xl border border-border bg-surface p-5 min-w-0"
-        >
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <h2 id="super-audit-chronology" className="text-base font-semibold text-text">
-                {copy.recentSensitive}
-              </h2>
-              <p className="text-xs text-text-muted">Append-only governance and sensitive operational events</p>
-            </div>
-            <Link href="/admin/audit-logs" className="text-xs font-semibold text-link hover:underline shrink-0">
-              Full ledger →
-            </Link>
-          </div>
-
-          {recentAudit.length === 0 ? (
-            <p className="py-4 text-xs text-text-muted">No recent sensitive actions recorded in this window.</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {recentAudit.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-0">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-text">{prettyStatus(item.action)}</div>
-                    <div className="text-[11px] text-text-muted font-mono">
-                      {prettyStatus(item.resourceType)} · {new Date(item.timestamp).toISOString().slice(0, 16).replace("T", " ")} UTC
-                    </div>
-                  </div>
-                  <Link href="/admin/audit-logs" className="text-xs font-medium text-link hover:underline">
-                    Inspect
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* Right (5 cols): Single Genuine Service Health & Security Panel */}
-        <section
-          aria-labelledby="super-service-health"
-          className="lg:col-span-5 rounded-xl border border-border bg-surface p-5 space-y-3 min-w-0"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="super-service-health" className="text-base font-semibold text-text">
-              Service Health &amp; Security Posture
-            </h2>
-            <Link href="/admin/system" className="text-xs font-semibold text-link hover:underline">
-              Details →
-            </Link>
-          </div>
-
-          <div className="divide-y divide-border text-sm">
-            <div className="flex items-center justify-between py-2.5">
-              <span className="inline-flex items-center gap-2 text-text-secondary">
-                <ShieldCheckIcon className="size-4 text-text-muted" aria-hidden="true" />
-                <span>API Liveness Probe</span>
-              </span>
-              <StatusBadge
-                variant={health.isPending ? "neutral" : apiResponding ? "success" : "danger"}
-                size="sm"
-                label={health.isPending ? "Checking…" : apiResponding ? copy.healthOk : copy.healthDown}
+            {pendingRegs.length === 0 ? (
+              <EmptyState
+                title="No pending registrations"
+                description="All institutional staff registration requests have been processed."
               />
+            ) : (
+              <ul className="divide-y divide-border">
+                {pendingRegs.map((reg) => (
+                  <li key={reg.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-text truncate">{reg.fullName}</div>
+                      <div className="text-xs text-text-secondary truncate">
+                        {reg.organizationName}
+                      </div>
+                    </div>
+                    <Link
+                      href="/admin/registrations"
+                      className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text hover:border-border-strong"
+                    >
+                      <span>Review</span>
+                      <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* Genuine Service Health & Security Panel */}
+          <section
+            aria-labelledby="super-service-health"
+            className="rounded-xl border border-border bg-surface p-5 space-y-3 min-w-0"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="super-service-health" className="text-base font-semibold text-text">
+                Service Health &amp; Security Posture
+              </h2>
+              <Link href="/admin/system" className="text-xs font-semibold text-link hover:underline">
+                Details →
+              </Link>
             </div>
 
-            <div className="flex items-center justify-between py-2.5">
-              <span className="inline-flex items-center gap-2 text-text-secondary">
-                <ShieldAlertIcon className="size-4 text-text-muted" aria-hidden="true" />
-                <span>{copy.failedSignIns}</span>
-              </span>
-              <span className="font-mono font-semibold text-text tabular-nums">
-                {governance.data ? governance.data.failedLoginCount7d : "—"}
-              </span>
-            </div>
+            <div className="divide-y divide-border text-sm">
+              <div className="flex items-center justify-between py-2.5">
+                <span className="inline-flex items-center gap-2 text-text-secondary">
+                  <ShieldCheckIcon className="size-4 text-text-muted" aria-hidden="true" />
+                  <span>API Liveness Probe</span>
+                </span>
+                <StatusBadge
+                  variant={health.isPending ? "neutral" : apiResponding ? "success" : "danger"}
+                  size="sm"
+                  label={health.isPending ? "Checking…" : apiResponding ? copy.healthOk : copy.healthDown}
+                />
+              </div>
 
-            <div className="flex items-center justify-between py-2.5">
-              <span className="text-xs text-text-muted">Historical Uptime %</span>
-              <span className="font-mono text-xs text-text-muted">Not instrumented</span>
+              <div className="flex items-center justify-between py-2.5">
+                <span className="inline-flex items-center gap-2 text-text-secondary">
+                  <ShieldAlertIcon className="size-4 text-text-muted" aria-hidden="true" />
+                  <span>{copy.failedSignIns}</span>
+                </span>
+                <span className="font-mono font-semibold text-text tabular-nums">
+                  {governance.data ? governance.data.failedLoginCount7d : "—"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between py-2.5">
+                <span className="text-xs text-text-muted">Historical Uptime %</span>
+                <span className="font-mono text-xs text-text-muted">Not instrumented</span>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
+
+      {/* LOWER TRUST & CHRONOLOGY BAND */}
+      <section
+        aria-labelledby="super-audit-chronology"
+        className="rounded-xl border border-border bg-surface p-5 min-w-0"
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div>
+            <h2 id="super-audit-chronology" className="text-base font-semibold text-text">
+              {copy.recentSensitive}
+            </h2>
+            <p className="text-xs text-text-muted">Append-only governance and sensitive operational events</p>
+          </div>
+          <Link href="/admin/audit-logs" className="text-xs font-semibold text-link hover:underline shrink-0">
+            Full ledger →
+          </Link>
+        </div>
+
+        {recentAudit.length === 0 ? (
+          <p className="py-4 text-xs text-text-muted">No recent sensitive actions recorded in this window.</p>
+        ) : (
+          <ul className="grid grid-cols-1 gap-x-6 divide-y divide-border md:grid-cols-2 md:divide-y-0">
+            {recentAudit.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-text">{prettyStatus(item.action)}</div>
+                  <div className="text-[11px] text-text-muted font-mono">
+                    {prettyStatus(item.resourceType)} · {new Date(item.timestamp).toISOString().slice(0, 16).replace("T", " ")} UTC
+                  </div>
+                </div>
+                <Link href="/admin/audit-logs" className="text-xs font-medium text-link hover:underline">
+                  Inspect
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

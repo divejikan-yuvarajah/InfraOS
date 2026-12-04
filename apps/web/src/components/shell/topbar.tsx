@@ -72,7 +72,7 @@ export function Topbar({
       </div>
 
       {/* Center: Command palette search trigger */}
-      <div className="flex-1 min-w-0 max-w-md flex justify-end sm:justify-center">
+      <div className="flex-1 min-w-0 max-w-md lg:min-w-[200px] flex justify-end sm:justify-center">
         <button
           type="button"
           onClick={onOpenCommandPalette}

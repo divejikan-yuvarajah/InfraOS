@@ -7,6 +7,7 @@ import { createApp } from "../src/app.js";
 import { env } from "../src/config/env.js";
 import { Agency } from "../src/modules/agencies/models/agency.model.js";
 import { AuditLog } from "../src/modules/audit/models/audit-log.model.js";
+import { ProjectPayment } from "../src/modules/finance/models/project-payment.model.js";
 import { ContractorAssignment } from "../src/modules/contractors/models/contractor-assignment.model.js";
 import { Contractor } from "../src/modules/contractors/models/contractor.model.js";
 import { migrateContractorUserLinks, rollbackContractorUserLinks, verifyContractorUserLinks } from "../src/modules/contractors/contractor-user-link.migration.js";
@@ -90,6 +91,7 @@ describe("contractor identity integration", { timeout: 180_000 }, () => {
   }, 300_000);
   beforeEach(async () => { w = await buildWorld(); });
   afterEach(async () => {
+    await ProjectPayment.deleteMany({});
     await AuditLog.collection.deleteMany({});
     await Milestone.deleteMany({});
     await ContractorAssignment.deleteMany({});
@@ -128,7 +130,16 @@ describe("contractor identity integration", { timeout: 180_000 }, () => {
     expect(JSON.stringify(data)).not.toContain("INF-CT-3");
     expect(JSON.stringify(data)).not.toContain("INF-CT-4");
     expect(JSON.stringify(data)).not.toContain("Beta only");
-    expect(data.finance).toEqual({ available: false, reason: "permission_not_granted" });
+    expect(data.finance).toEqual({
+      available: true,
+      provisionalDisclosure: true,
+      currency: "LKR",
+      totalPaidMinor: 0,
+      totalApprovedUnpaidMinor: 0,
+      totalPendingMinor: 0,
+      countsByStatus: {},
+      items: [],
+    });
     const list = await listProjects(w.alpha1.actor, {});
     expect(list.ok && list.data.projects.map((p) => p.title).sort()).toEqual(["INF-CT-1", "INF-CT-2"]);
     expect((await readProject(w.alpha1.actor, w.p1._id.toString())).ok).toBe(true);
@@ -238,11 +249,63 @@ describe("contractor identity integration", { timeout: 180_000 }, () => {
     expect((await request(app).get("/api/v1/contractors/me/workspace")).status).toBe(401);
   });
 
-  it("does not grant finance data to contractor accounts", async () => {
+  it("does not grant general finance access to contractor accounts, and scopes contractor.payment.read strictly to own records", async () => {
     await link(w.govA.token, w.alpha1, w.alpha._id.toString());
-    const token = await freshToken(w.alpha1.user._id);
-    expect((await request(app).get("/api/v1/finance/payments").set("Authorization", `Bearer ${token}`)).status).toBe(403);
-    expect(SYSTEM_ROLE_PERMISSIONS.CONTRACTOR).not.toContain("finance.payment.read");
+    await link(w.govB.token, w.beta1, w.beta._id.toString());
+    const alphaToken = await freshToken(w.alpha1.user._id);
+    const betaToken = await freshToken(w.beta1.user._id);
+    expect((await request(app).get("/api/v1/finance/payments").set("Authorization", `Bearer ${alphaToken}`)).status).toBe(403);
+    expect((await request(app).get("/api/v1/finance/summary").set("Authorization", `Bearer ${alphaToken}`)).status).toBe(403);
+    expect((await request(app).get("/api/v1/finance/expenses").set("Authorization", `Bearer ${alphaToken}`)).status).toBe(403);
+    expect(SYSTEM_ROLE_PERMISSIONS.CONTRACTOR.filter((p) => p.startsWith("finance."))).toEqual([]);
+
+    await ProjectPayment.create({
+      paymentNo: "PAY-T-ALPHA-1",
+      projectId: w.p1._id,
+      agencyId: w.agencyA._id,
+      contractorId: w.alpha._id,
+      amount: { amountMinor: 250_000_00, currency: "LKR" },
+      paymentType: "INTERIM",
+      status: "PAID",
+      invoiceReference: "INV-ALPHA-1",
+      date: new Date("2026-03-01T00:00:00.000Z"),
+      paidAt: new Date("2026-03-05T00:00:00.000Z"),
+      paymentReference: "CHQ-ALPHA-1",
+      decisionNote: "INTERNAL CONFIDENTIAL NOTE",
+      createdBy: w.pm.user._id,
+      approvedBy: w.govA.user._id,
+      paidBy: w.govA.user._id,
+      dupActive: true,
+    });
+    await ProjectPayment.create({
+      paymentNo: "PAY-T-BETA-1",
+      projectId: w.p3._id,
+      agencyId: w.agencyB._id,
+      contractorId: w.beta._id,
+      amount: { amountMinor: 999_000_00, currency: "LKR" },
+      paymentType: "ADVANCE",
+      status: "APPROVED",
+      invoiceReference: "INV-BETA-1",
+      date: new Date("2026-03-02T00:00:00.000Z"),
+      createdBy: w.govB.user._id,
+      dupActive: true,
+    });
+
+    const aRes = await workspace(alphaToken);
+    expect(aRes.status).toBe(200);
+    expect(aRes.body.data.finance.available).toBe(true);
+    expect(aRes.body.data.finance.totalPaidMinor).toBe(250_000_00);
+    expect(aRes.body.data.finance.items).toHaveLength(1);
+    expect(aRes.body.data.finance.items[0].paymentNo).toBe("PAY-T-ALPHA-1");
+    expect(aRes.body.data.finance.items[0]).not.toHaveProperty("decisionNote");
+    expect(aRes.body.data.finance.items[0]).not.toHaveProperty("createdBy");
+    expect(aRes.body.data.finance.items[0]).not.toHaveProperty("approvedBy");
+    expect(aRes.body.data.finance.items[0]).not.toHaveProperty("paidBy");
+    expect(aRes.body.data.finance.items[0]).not.toHaveProperty("agencyId");
+
+    const bRes = await workspace(betaToken);
+    expect(bRes.status).toBe(200);
+    expect(bRes.body.data.finance.items.map((x: { paymentNo: string }) => x.paymentNo)).toEqual(["PAY-T-BETA-1"]);
   });
 
   it("cannot be set through registration, provisioning or role-assignment payloads", () => {

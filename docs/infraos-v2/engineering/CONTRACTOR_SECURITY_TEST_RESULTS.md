@@ -19,3 +19,7 @@ Run 2026-12-04, working tree on 5a84548. `npm run test -w @infraos/api -- tests/
 | Migration dry-run, idempotent, rollback | "migration is dry-run first..." |
 
 Gaps: Super Admin restrictions and maker-checker are covered by the existing suites in the full backend run (unchanged), not by new contractor tests. Public registration safeguards are covered at schema level only, not by a browser test.
+
+## Update 2026-12-04 (Buildathon Baseline Pass)
+- Extended `contractor-identity.test.ts` to verify `contractor.payment.read`: contractor receives only own-organisation `ProjectPayment` records (`totalPaidMinor`, `items` allowlist) with internal fields (`decisionNote`, `createdBy`, `approvedBy`, `paidBy`, `agencyId`) stripped, cross-contractor payments excluded, and `/api/v1/finance/payments`, `/summary`, `/expenses` returning `403`.
+- Re-ran `tests/contractor-identity.test.ts` (`13/13` passed) and `tests/finance-permissions.test.ts` (`4/4` passed), and full `npm run test:api` (`124/125` files, `1059` passed, `8` skipped).

@@ -99,7 +99,7 @@ export function AppShell({
       <aside
         aria-label={copy.primaryNavLabel}
         className={`hidden lg:flex flex-col shrink-0 transition-[width] duration-[var(--motion-slow)] ease-[var(--motion-ease)] ${
-          s.collapsed ? "w-16" : "w-64"
+          s.collapsed ? "w-16" : "w-[268px]"
         }`}
       >
         <Sidebar

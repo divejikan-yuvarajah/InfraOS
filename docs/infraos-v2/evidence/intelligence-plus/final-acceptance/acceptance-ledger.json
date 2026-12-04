@@ -1,0 +1,316 @@
+{
+  "capturedAt": "2026-12-03T21:35:42.859Z",
+  "total": 19,
+  "passed": 19,
+  "failed": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "ledger": [
+    {
+      "file": "00-protected-landing-1440.png",
+      "role": "PUBLIC",
+      "vp": "1440x900",
+      "path": "/",
+      "title": "INFRAOS — National Infrastructure Intelligence & Coordination Platform",
+      "h1s": [
+        "National Infrastructure Intelligence & Coordination Platform"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 0,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "00-protected-login-1440.png",
+      "role": "PUBLIC",
+      "vp": "1440x900",
+      "path": "/login",
+      "title": "Sign in · INFRAOS · INFRAOS",
+      "h1s": [
+        "Sign In to InfraOS"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 0,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "01-inspector-1440.png",
+      "role": "INSPECTOR",
+      "vp": "1440x900",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Field Intelligence Centre"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "01-inspector-390.png",
+      "role": "INSPECTOR",
+      "vp": "390x844",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Field Intelligence Centre"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "01-inspector-320.png",
+      "role": "INSPECTOR",
+      "vp": "320x720",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Field Intelligence Centre"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "02-gov-admin-1440.png",
+      "role": "GOV_ADMIN",
+      "vp": "1440x900",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "National Portfolio Intelligence"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "02-gov-admin-1024.png",
+      "role": "GOV_ADMIN",
+      "vp": "1024x768",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "National Portfolio Intelligence"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "02-gov-admin-768.png",
+      "role": "GOV_ADMIN",
+      "vp": "768x1024",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "National Portfolio Intelligence"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "03-super-admin-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "04-copilot-fullpage-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/copilot",
+      "title": "Copilot · INFRAOS",
+      "h1s": [
+        "Infrastructure Copilot"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 0,
+      "hasFullCopilot": true,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "05-roadsync-conflicts-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/roadsync/conflicts",
+      "title": "Conflicts · INFRAOS",
+      "h1s": [
+        "Conflict Command Bridge"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "06-project-studio-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/projects/6b11e01b222b475ad9224d71/overview",
+      "title": "Project overview · INFRAOS",
+      "h1s": [
+        "Central Corridor Road Resurfacing (Demo)"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "07-inframap-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/inframap",
+      "title": "InfraMap · INFRAOS",
+      "h1s": [
+        "InfraMap"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "08-finance-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/finance",
+      "title": "Finance · INFRAOS",
+      "h1s": [
+        "Finance dashboard"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "09-doctrace-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/documents",
+      "title": "DocTrace · INFRAOS",
+      "h1s": [
+        "DocTrace"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "10-risk-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/risk",
+      "title": "Risk Intelligence · INFRAOS",
+      "h1s": [
+        "Explainable Risk Intelligence"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "11-portal-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "path": "/portal",
+      "title": "Public Transparency Portal · INFRAOS",
+      "h1s": [
+        "Public Infrastructure Directory"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 0,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "12-locale-si-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "locale": "si",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    },
+    {
+      "file": "13-locale-ta-1440.png",
+      "role": "SUPER_ADMIN",
+      "vp": "1440x900",
+      "locale": "ta",
+      "path": "/dashboard",
+      "title": "Workspace · INFRAOS",
+      "h1s": [
+        "Platform Intelligence Centre"
+      ],
+      "hasErrorBoundary": false,
+      "overflow": false,
+      "launcherCount": 1,
+      "hasFullCopilot": false,
+      "newErrors": 0,
+      "pass": true
+    }
+  ]
+}
