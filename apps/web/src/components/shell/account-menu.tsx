@@ -46,7 +46,7 @@ export function AccountMenu({
           <span className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-surface-muted text-xs font-semibold text-text shrink-0">
             {initialsOf(safeName)}
           </span>
-          <span className="hidden lg:flex flex-col leading-tight max-w-[140px]">
+          <span className="hidden lg:flex flex-col leading-tight max-w-[180px]">
             <span className="text-sm font-medium text-text truncate">{safeName}</span>
             <span className="text-xs text-text-muted truncate">{roleLabel || "Staff"}</span>
           </span>

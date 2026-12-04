@@ -19,3 +19,9 @@ The N:1 `User.contractorId` proposal in CONTRACTOR_IDENTITY_RELATIONSHIP_AUDIT.m
 - Payments: contractor accounts have no finance permission; no payment figures are shown. Exposing contractor-specific payments would need a new permission and a scoped finance read, which needs owner approval.
 - Workspace copy is English only; Sinhala and Tamil strings for the new component are not yet added.
 - Seeded contractor accounts cannot sign in (non-login hash), so a populated Contractor session in a real browser needs a disposable fixture with a known password.
+
+## Update 2026-12-04 (Buildathon Baseline Pass)
+- Added narrowly scoped `contractor.payment.read` permission in `packages/shared-types/src/permissions.ts` and `SYSTEM_ROLE_PERMISSIONS.CONTRACTOR`.
+- Updated `contractor-workspace.service.ts` to return own-organisation `ProjectPayment` summary and allowlisted items (no `decisionNote`, `createdBy`, `approvedBy`, `paidBy`, or `agencyId`); general `finance.*` endpoints remain `403`.
+- Updated `contractor-dashboard.tsx` to render the `Authorised Payment Summary` and full `EN`/`SI`/`TA` localization via `workspace-messages.ts`.
+- Verified live in headless Chrome CDP across populated Alpha (`1920`–`320px`, `EN`/`SI`/`TA`), Unlinked, and Suspended Delta states.

@@ -23,3 +23,10 @@
 - Contractor dashboard rewritten onto GET /contractors/me/workspace; register table scrolls horizontally on narrow widths (min-width 640px) and long labels wrap or truncate.
 - Not visually verified in a browser in this pass. Open items: SI/TA copy for the workspace, visual check at 390/768/1440, financial numerals (right-aligned tabular mono, unverified by screenshot).
 - Dev preview lint errors (set-state-in-effect) fixed in dashboard-pm-preview.tsx and dashboard-roles-preview.tsx; dead dark-theme query branch removed.
+
+## Buildathon Baseline Pass (2026-12-04)
+- **Sidebar & Topbar:** Widened expanded sidebar (`w-[268px]`) to prevent `Finance & Resources` truncation when `Operations` expands; deduplicated `Workspace > Workspace` breadcrumb; widened account-menu role label (`max-w-[180px]`); added `lg:min-w-[200px]` on search trigger. **Fixed & Verified** (`08-roadsync-conflicts-1440.png`, `09-finance-1440.png`).
+- **Super Admin Dashboard:** Included `Approved`, `Draft`, `Cancelled` in status bar chart to match denominator (`26`), and moved `Service Health & Security Posture` under `Priority Registration Queue` to eliminate right-column empty space. **Fixed & Verified** (`01-super-admin-1440.png`).
+- **RoadSync & Finance KPI Cards:** Added `h-full` alignment in `kpi-action.tsx`/`kpi-card.tsx` and responsive `clamp` metric sizing so `Rs. 260.00 Mn` fits cleanly. **Fixed & Verified** (`08-roadsync-conflicts-1440.png`, `09-finance-1440.png`).
+- **Copilot (`/copilot`):** Suppressed duplicate `LimitBanner` when `isUnavailable` is active and humanized `Scope: OTHER` to `Scope: General`. **Fixed & Verified** (`11-copilot-fullpage-1440.png`).
+- **Contractor Workspace:** Verified populated (`SYNTH/ALPHA-001` + `PAY-DEMO-0001`), `EN`/`SI`/`TA`, `1920`–`320px`, Unlinked, and Suspended states in Chrome CDP with `0` console errors. **Verified** (`06-contractor-alpha-1440.png`, `12-contractor-si-1440.png`, `13-contractor-ta-1440.png`).

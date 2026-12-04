@@ -75,18 +75,18 @@ export function SidebarNavGroup({
                   href={item.href}
                   onClick={onNavigate}
                   aria-current={itemActive ? "page" : undefined}
-                  title={collapsed ? label : undefined}
+                  title={label}
                   className={cn(
-                    "flex flex-1 min-w-0 min-h-[44px] lg:min-h-[38px] items-center rounded-md text-sm transition-colors",
+                    "flex flex-1 min-w-0 min-h-[44px] lg:min-h-[38px] items-center rounded-md text-[13.5px] transition-colors",
                     collapsed
                       ? "justify-center px-2"
-                      : "justify-between gap-2 px-3",
+                      : "justify-between gap-1.5 px-2.5",
                     sectionActive
                       ? "bg-(--shell-sidebar-bg-active) font-semibold text-(--shell-sidebar-accent) border-l-[3px] border-(--shell-sidebar-accent) rounded-l-none"
                       : "text-(--shell-sidebar-text-muted) hover:bg-(--shell-sidebar-bg-hover) hover:text-(--shell-sidebar-text) border-l-[3px] border-transparent",
                   )}
                 >
-                  <span className="flex items-center gap-3 min-w-0">
+                  <span className="flex items-center gap-2.5 min-w-0">
                     <Icon
                       aria-hidden="true"
                       className={cn(

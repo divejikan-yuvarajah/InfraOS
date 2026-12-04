@@ -36,7 +36,7 @@ export function KpiAction({
       className={cn(active && "border-primary")}
     />
   );
-  const frame = "block w-full rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring";
+  const frame = "block h-full w-full rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring";
   if (href) {
     return (
       <Link href={href} aria-label={ariaLabel} className={frame}>
