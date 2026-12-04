@@ -1,34 +1,47 @@
-# INFRAOS V2 — Dependency & Supply-Chain Security Report (Post-Hardening)
+# INFRAOS V2 — Production Dependency Security Report (Final Acceptance)
 
-**Date:** 2026-12-03  
-**Remediation Executed:** Safe non-breaking `npm audit fix` (NO `--force` used; zero major framework migrations; zero advisories suppressed or hidden).  
-**Runtime Baseline:** Node.js `v24.10.0` (`>=22.0.0`), Next.js `16.4.6`, React `19`, Express `5.2.1`, Mongoose `8.x` (patched), Zod `4.x` (patched), Python `3.13.7` (`.venv` pytest `9.2.0`).
-
----
-
-## 1. Before vs. After Remediation Summary
-
-| Scope | Before (`npm audit`) | After (`npm audit fix`) | Eliminated |
-|---|---:|---:|---:|
-| **Production (`--omit=dev`)** | **22** (`1` critical, `13` high, `8` moderate) | **3** (`0` critical, `3` high, `0` moderate) | **19 / 22 (86.4%) — 0 Critical** |
-| **All Dependencies (dev + prod)** | **33** (`3` critical, `15` high, `15` moderate) | **6** (`2` critical dev-only, `3` high, `1` moderate dev-only) | **27 / 33 (81.8%)** |
+**Date:** 2026-12-04  
+**Command Run:** `npm audit --omit=dev --json` and `npm ls ws --all`  
+**Policy:** No `npm audit fix --force` executed; exact versions, advisory IDs, and runtime paths verified directly.
 
 ---
 
-## 2. Advisories Resolved in Final Hardening (19 Production + 8 Dev)
-- **`cross-spawn` (CRITICAL):** Patched to non-vulnerable release.
-- **`mongoose` (HIGH — 4 GHSAs: `GHSA-gg4r-jv3p-qx3c`, `GHSA-wr5m-5jph-8m96`, `GHSA-8332-j7wj-wjw4`, `GHSA-6972-9mcm-vhwj`):** Patched within `^8.x`; verified against live `MongoMemoryReplSet` API integration suite.
-- **`zod` (HIGH — `GHSA-mrhx-c7xc-m3w5`):** Patched within `^4.x`; verified against Web & API suites.
-- **`body-parser` (HIGH), `undici` (HIGH — 8 GHSAs), `systeminformation` (HIGH), `shadcn` / `@shadcn/registry` / `@modelcontextprotocol/sdk` (HIGH), `engine.io` (HIGH), `socket.io-adapter` (HIGH):** All patched non-breakingly.
-- **`qs`, `hono`, `@hono/node-server`, `minimatch`, `fast-uri`, `ip-address`, `ts-morph`, `@ts-morph/common`, `vite`:** All patched non-breakingly.
-- **`next@16.4.6`:** `0` reported advisories.
+## 1. Production Dependency Summary (`--omit=dev`)
+
+| Severity | Count | Status |
+|---|---:|---|
+| **Critical** | `0` | **PASS** |
+| **High** | `3` (1 root advisory across 3 graph nodes) | **DOCUMENTED / MITIGATED ON SERVER** |
+| **Moderate** | `0` | **PASS** |
+| **Low** | `0` | **PASS** |
 
 ---
 
-## 3. Remaining Advisories (Requiring Breaking Major Upgrades — Intentionally NOT Forced)
+## 2. Exact Advisory & Runtime Path Analysis
 
-| Package | Severity | Advisory | Dependency Path | Scope & Reachability | Why Not Auto-Fixed | Recommended Remediation |
-|---|---|---|---|---|---|---|
-| `ws` (`8.0.0 - 8.22.2`) via `engine.io-client` -> `socket.io-client` | **High** | `GHSA-37g9-w4hg-h9qr` (unbounded automatic pong DoS) | `@infraos/web` -> `socket.io-client` -> `engine.io-client` -> `ws` | **Prod transitive, browser-unreachable:** In browsers, `engine.io-client` uses native `window.WebSocket`, not Node `ws`. Only reachable if `socket.io-client` runs inside Node SSR. | `npm audit fix --force` downgrades `socket.io-client` to `4.2.0` (breaking downgrade) | Track upstream `engine.io-client` / `ws >=8.22.3` release; do not downgrade to `4.2.0` |
-| `tinypool` (`<=2.1.1`) via `vitest@3.2.7` | **Critical** | `GHSA-5gmw-xhrv-c9v3`, `GHSA-85c8-ppgw-ccpr` | `devDependencies` -> `vitest` -> `tinypool` | **Dev/CI test runner only** — never shipped in production bundles or runtime | Requires breaking major upgrade `vitest@3 -> 5.1.2` | Plan dedicated `vitest@5` migration PR with owner approval |
-| `@vitest/mocker` (`<=4.1.11`) via `vitest@3.2.7` | **Moderate** | `GHSA-82fw-gwwq-j7x9`, `GHSA-qxg6-89mg-rqv8` | `devDependencies` -> `vitest` -> `@vitest/mocker` | **Dev/CI test runner only** — never shipped in production | Requires breaking major upgrade `vitest@3 -> 5.1.2` | Resolve alongside `vitest@5` migration PR |
+- **Root Advisory:** `GHSA-37g9-w4hg-h9qr` (`ws: Memory exhaustion DoS via unbounded automatic pong responses`)
+- **Affected Range:** `ws >=8.0.0 <8.23.0` (CVSS `7.5`, `CWE-400`, `CWE-770`)
+- **Affected Graph Nodes (3):** `ws`, `engine.io-client`, `socket.io-client`
+
+### Verified Dependency Tree (`npm ls ws --all`)
+```text
+infraos@0.1.0
++-- @infraos/api@0.1.0
+|   `-- socket.io@4.8.4
+|       +-- engine.io@6.6.13 -> ws@8.23.1        (PATCHED >= 8.23.0)
+|       `-- socket.io-adapter@2.5.9 -> ws@8.23.1 (PATCHED >= 8.23.0)
+`-- @infraos/web@0.1.0
+    `-- socket.io-client@4.8.4
+        `-- engine.io-client@6.6.8 -> ws@8.21.3  (VULNERABLE < 8.23.0)
+```
+
+### Runtime Reachability & Honest Risk Assessment
+1. **Backend API (`@infraos/api`):** **NOT VULNERABLE.** Both server-side WebSocket packages (`engine.io@6.6.13` and `socket.io-adapter@2.5.9`) already resolve to patched **`ws@8.23.1`**.
+2. **Frontend Web (`@infraos/web`):** `engine.io-client@6.6.8` pulls `ws@8.21.3` only for Node.js non-browser environments (browsers use the native `WebSocket` API). However, because `@infraos/web` runs Next.js on a Node.js server runtime, we do **not** claim zero theoretical exposure — we confirm `socket.io-client` is instantiated strictly inside `"use client"` browser hooks and never inside Server Components or API routes.
+3. **Why Not Auto-Fixed:** `npm audit fix` recommends a SemVer-major downgrade to `socket.io-client@4.2.0` (`isSemVerMajor: true`), which would break realtime compatibility with `socket.io@4.8.4`. A root `package.json` `overrides` test did not rewrite the nested lockfile resolution without regenerating the lockfile; therefore the lockfile was left clean and untouched pending upstream `engine.io-client` releasing a `ws@>=8.23.0` pin.
+
+## Update 2026-12-04 (contractor integration pass)
+- Re-ran `npm audit --omit=dev`: still 3 high nodes (ws, engine.io-client, socket.io-client), one advisory GHSA-37g9-w4hg-h9qr. `npm ls ws --all`: api path on ws@8.23.1 (patched); web path engine.io-client@6.6.8 -> ws@8.21.3 (vulnerable range <8.23.0).
+- A root `overrides: { ws: "8.23.1" }` entry found in package.json had no effect on the lockfile (no regenerated resolution). It was removed so no unverified override ships. No lockfile change, no forced upgrade or downgrade.
+- Reachability: ws in the browser is not used (native WebSocket). Next.js server-side rendering of `socket.io-client` was not proven absent by a runtime test; treat as theoretical exposure.
+- No compatible upstream release was confirmed in this pass (no registry lookup performed). Release restriction: do not expose the web server's Node runtime to untrusted websocket peers via socket.io-client; re-check when engine.io-client pins ws >= 8.23.0. Production readiness stays BLOCKED per project policy.

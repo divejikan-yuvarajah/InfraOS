@@ -45,6 +45,7 @@ export const DEMO_CONTRACTOR_REGS = [
   "SYNTH/ALPHA-001",
   "SYNTH/BETA-001",
   "SYNTH/GAMMA-001",
+  "SYNTH/DELTA-001",
 ] as const;
 
 export const DEMO_MILESTONE_TITLES = [

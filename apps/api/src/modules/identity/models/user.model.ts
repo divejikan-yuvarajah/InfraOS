@@ -109,6 +109,16 @@ const userSchema = new Schema(
       ref: "RegistrationRequest",
       default: null,
     },
+    /**
+     * Contractor organisation membership (N users : 1 Contractor). Only meaningful for CONTRACTOR-role accounts and only ever
+     * written by the audited admin link operation or the verified-mapping migration. Never inferred from email or name.
+     * Null/absent means unlinked, which resolves to MATCH_NONE (fail closed).
+     */
+    contractorId: {
+      type: Schema.Types.ObjectId,
+      ref: "Contractor",
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -132,6 +142,8 @@ const userSchema = new Schema(
     },
   },
 );
+
+userSchema.index({ contractorId: 1 }, { sparse: true, name: "user_contractor_id_sparse" });
 
 userSchema.virtual("displayName").get(function displayName(this: {
   firstName: string;

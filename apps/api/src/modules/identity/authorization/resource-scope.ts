@@ -13,12 +13,14 @@ import { WorkRequest } from "../../roadsync/models/work-request.model.js";
 import type { AuthenticatedActor } from "../auth/require-authenticated.js";
 import { Role } from "../models/role.model.js";
 import { User } from "../models/user.model.js";
+import { contractorProjectFilter, resolveContractorScope } from "./contractor-scope.js";
 import { hasPermission } from "./require-permission.js";
 
 /**
  * Step 46 scope. Filters are built on the server and sent to Mongo.
  * An unknown relationship is match-none, never {}.
- * Contractor ownership is denied: Contractor has no userId.
+ * Contractor access is resolved only through User.contractorId -> active Contractor -> assignments (see contractor-scope.ts);
+ * an unlinked, invalid or inactive link is match-none.
  * Project submitter SoD is not claimed: Project has createdBy but no submittedBy.
  */
 
@@ -184,7 +186,7 @@ export async function readProject(
     if (actor.roleKey === "INSPECTOR") {
       filter = { _id: { $in: await inspectorProjectIds(actor) } };
     }
-    if (actor.roleKey === "CONTRACTOR") filter = MATCH_NONE;
+    if (actor.roleKey === "CONTRACTOR") filter = contractorProjectFilter(await resolveContractorScope(actor));
     const project = await Project.findOne({ $and: [filter, { _id: id }] }).select("title status agencyId");
     if (!project) return fail(404, "NOT_FOUND");
     return { ok: true, data: projectView(project) };
@@ -204,7 +206,7 @@ export async function listProjects(
     if (actor.roleKey === "INSPECTOR") {
       filter = { _id: { $in: await inspectorProjectIds(actor) } };
     }
-    if (actor.roleKey === "CONTRACTOR") filter = MATCH_NONE;
+    if (actor.roleKey === "CONTRACTOR") filter = contractorProjectFilter(await resolveContractorScope(actor));
     const [projects, total, aggregated] = await Promise.all([
       Project.find(filter).select("title status agencyId").sort({ title: 1 }).limit(20),
       Project.countDocuments(filter),

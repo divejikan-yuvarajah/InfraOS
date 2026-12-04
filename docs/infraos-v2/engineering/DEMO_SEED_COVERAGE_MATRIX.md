@@ -57,3 +57,17 @@ Extend `seed-operational-coverage.ts`, `seed-phase11-demo.ts`, and `verify-demo.
 4. **Risk Register Coverage:** Seed `3` deterministic `[DEMO]` risk assessments across active/delayed projects with real input factors (`scheduleVariance`, `financialDivergence`, `conflictCount`) so `/risk` renders real severity distributions.
 5. **Audit & Alert Diversity:** Expand `seed-operational-coverage.ts` to `10` `[DEMO]` audit log entries across modules, `4` `[DEMO]` alerts across distinct projects, and `2` additional registration history rows (`APPROVED`, `REJECTED`).
 6. **Verify via `verify-demo.ts`:** Add assertions for operational coverage counts, idempotent re-seed stability (identical counts on run #2), and zero dangling references.
+
+## Contractor identity scenarios (2026-12-04)
+Added by `seed-contractor-accounts.ts` and SYNTH/DELTA-001. Verified idempotent over two seed runs and removed by reset (`tests/seed.demo.test.ts`, 5 passed).
+
+| Scenario | Seed data |
+|---|---|
+| Multiple orgs | Alpha (DEMO_RDA), Beta (DEMO_WATER), Gamma, Delta |
+| Multi-user org | demo.contractor.alpha.engineer / alpha.manager -> Alpha |
+| Cross-contractor denial | beta.engineer cannot read Alpha projects (identity test) |
+| Inactive org | Delta SUSPENDED; delta.engineer -> MATCH_NONE |
+| Unlinked | unlinked.engineer, contractorId null |
+| Overdue / upcoming milestones | Beta water project: one DELAYED past due, one NOT_STARTED in 2027 |
+| Active and completed assignments | existing assignment seed |
+Gaps: contractor accounts are non-login; no seeded contractor submission or contractor-visible financial rows (neither exists for the role).
