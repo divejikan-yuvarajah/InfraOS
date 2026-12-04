@@ -1,3 +1,4 @@
+import { ProjectPayment } from "../finance/models/project-payment.model.js";
 import { ProgressVerification } from "../inspections/models/progress-verification.model.js";
 import type { AuthenticatedActor } from "../identity/auth/require-authenticated.js";
 import { resolveContractorScope } from "../identity/authorization/contractor-scope.js";
@@ -11,6 +12,36 @@ import { Contractor } from "./models/contractor.model.js";
 
 const PROJECT_CAP = 50;
 const MILESTONE_CAP = 15;
+const PAYMENT_CAP = 20;
+
+export type WorkspacePayment = {
+  id: string;
+  paymentNo: string | null;
+  projectId: string;
+  projectCode: string;
+  projectTitle: string;
+  paymentType: string;
+  status: string;
+  amountMinor: number;
+  currency: string;
+  invoiceReference: string | null;
+  date: string;
+  paidAt: string | null;
+  paymentReference: string | null;
+};
+
+export type WorkspaceFinance =
+  | { available: false; reason: "permission_not_granted" }
+  | {
+      available: true;
+      provisionalDisclosure: true;
+      currency: "LKR";
+      totalPaidMinor: number;
+      totalApprovedUnpaidMinor: number;
+      totalPendingMinor: number;
+      countsByStatus: Record<string, number>;
+      items: WorkspacePayment[];
+    };
 
 export type WorkspaceProject = {
   id: string;
@@ -68,8 +99,8 @@ export type ContractorWorkspace =
       };
       /** Submissions: only reported progress exists as a data source, so no outstanding-submission count is claimed. */
       submissions: { available: false; reason: "no_submission_register" };
-      /** Payments: CONTRACTOR holds no finance permission, so none is disclosed. Never inferred from other roles' grants. */
-      finance: { available: false; reason: "permission_not_granted" };
+      /** Payments: narrowly scoped to this contractor's own ProjectPayment rows when contractor.payment.read is granted. */
+      finance: WorkspaceFinance;
     };
 
 const iso = (value: Date | null | undefined): string | null => (value instanceof Date ? value.toISOString() : null);
@@ -103,10 +134,17 @@ export async function contractorWorkspace(actor: AuthenticatedActor, now = new D
     if (!contractor) return { ok: true, data: { linked: false, reason: "invalid_link" } };
 
     const projectIds = scope.readableProjectIds;
-    const [projects, verifications, milestoneRows] = await Promise.all([
+    const canReadPayments = ctx.has("contractor.payment.read");
+    const [projects, verifications, milestoneRows, paymentRows] = await Promise.all([
       Project.find({ _id: { $in: projectIds } }).select("projectCode title status startDate plannedEndDate physicalProgress"),
       ProgressVerification.find({ projectId: { $in: projectIds }, status: "ACTIVE" }).sort({ asOf: -1 }).select("projectId verifiedPercent asOf"),
       Milestone.find({ projectId: { $in: scope.activeProjectIds } }).sort({ plannedEnd: 1, _id: 1 }).select("projectId title status plannedEnd progress"),
+      canReadPayments
+        ? ProjectPayment.find({ contractorId: scope.contractorId, projectId: { $in: projectIds } })
+            .sort({ date: -1, _id: -1 })
+            .select("paymentNo projectId paymentType status amount invoiceReference date paidAt paymentReference")
+            .lean()
+        : Promise.resolve([]),
     ]);
     const projectById = new Map(projects.map((p) => [p._id.toString(), p]));
     const latestVerified = new Map<string, { percent: number; asOf: Date }>();
@@ -182,6 +220,51 @@ export async function contractorWorkspace(actor: AuthenticatedActor, now = new D
       }
     }
 
+    let finance: WorkspaceFinance = { available: false, reason: "permission_not_granted" };
+    if (canReadPayments) {
+      let totalPaidMinor = 0;
+      let totalApprovedUnpaidMinor = 0;
+      let totalPendingMinor = 0;
+      const countsByStatus: Record<string, number> = {};
+      const paymentItems: WorkspacePayment[] = [];
+      for (const p of paymentRows) {
+        const proj = projectById.get(p.projectId.toString());
+        if (!proj) continue;
+        const minor = p.amount?.amountMinor ?? 0;
+        countsByStatus[p.status] = (countsByStatus[p.status] ?? 0) + 1;
+        if (p.status === "PAID") totalPaidMinor += minor;
+        else if (p.status === "APPROVED") totalApprovedUnpaidMinor += minor;
+        else if (p.status === "PENDING") totalPendingMinor += minor;
+        if (paymentItems.length < PAYMENT_CAP) {
+          paymentItems.push({
+            id: p._id.toString(),
+            paymentNo: p.paymentNo ?? null,
+            projectId: p.projectId.toString(),
+            projectCode: proj.projectCode,
+            projectTitle: proj.title,
+            paymentType: p.paymentType,
+            status: p.status,
+            amountMinor: minor,
+            currency: p.amount?.currency ?? "LKR",
+            invoiceReference: p.invoiceReference ?? null,
+            date: p.date.toISOString(),
+            paidAt: iso(p.paidAt ?? null),
+            paymentReference: p.paymentReference ?? null,
+          });
+        }
+      }
+      finance = {
+        available: true,
+        provisionalDisclosure: true,
+        currency: "LKR",
+        totalPaidMinor,
+        totalApprovedUnpaidMinor,
+        totalPendingMinor,
+        countsByStatus,
+        items: paymentItems,
+      };
+    }
+
     return {
       ok: true,
       data: {
@@ -206,7 +289,7 @@ export async function contractorWorkspace(actor: AuthenticatedActor, now = new D
         projects: registry.slice(0, PROJECT_CAP),
         milestones: { overdue, dueWithin14Days, open: openCount, completed, byStatus, items },
         submissions: { available: false, reason: "no_submission_register" },
-        finance: { available: false, reason: "permission_not_granted" },
+        finance,
       },
     };
   } catch (error) {

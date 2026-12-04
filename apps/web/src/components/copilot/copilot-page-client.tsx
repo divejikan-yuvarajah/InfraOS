@@ -40,6 +40,7 @@ export function CopilotPageClient() {
   const copy = getCopilotCopy(locale);
   const { workspace } = useCopilot();
   const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [historyOpenMobile, setHistoryOpenMobile] = useState(false);
 
   const sources = (workspace?.turns ?? []).flatMap((t) =>
     (t.sources ?? []).map((src, idx) => ({
@@ -125,19 +126,33 @@ export function CopilotPageClient() {
           {/* REGION 1: Conversation History Rail */}
           <aside
             aria-label="Conversation history"
-            className="rounded-xl border border-border bg-surface p-3.5 space-y-3 lg:col-span-3"
+            className={`rounded-xl border border-border bg-surface p-3.5 space-y-3 lg:col-span-3 ${
+              historyOpenMobile ? "block" : "hidden lg:block"
+            }`}
           >
             <button
               type="button"
-              onClick={workspace.onNewChat}
+              onClick={() => {
+                workspace.onNewChat();
+                setHistoryOpenMobile(false);
+              }}
               className="flex w-full min-h-10 items-center justify-center gap-2 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 cursor-pointer"
             >
               <MessageSquarePlusIcon aria-hidden="true" className="size-4" />
               <span>New Conversation</span>
             </button>
 
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted px-1">
-              Recent Threads ({workspace.threads.length})
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Recent Threads ({workspace.threads.length})
+              </span>
+              <button
+                type="button"
+                onClick={workspace.onRefreshThreads}
+                className="text-[11px] font-medium text-link hover:underline cursor-pointer"
+              >
+                Refresh
+              </button>
             </div>
 
             {workspace.threadsLoading ? (
@@ -185,9 +200,16 @@ export function CopilotPageClient() {
               inspectorOpen ? "lg:col-span-6" : "lg:col-span-9"
             }`}
           >
-            {/* Mode Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5 bg-surface-muted/40">
+            {/* Mode Tabs & Context Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5 bg-[var(--surface-secondary,var(--surface-muted))]">
               <div className="flex items-center gap-1" role="tablist" aria-label="Copilot modes">
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpenMobile((v) => !v)}
+                  className="lg:hidden inline-flex min-h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-text-secondary hover:text-text cursor-pointer mr-1"
+                >
+                  <span>{historyOpenMobile ? "Hide Threads" : `Threads (${workspace.threads.length})`}</span>
+                </button>
                 {(
                   [
                     ["chat", "Conversation", SparklesIcon],
@@ -203,7 +225,7 @@ export function CopilotPageClient() {
                     onClick={() => workspace.onTabChange(id)}
                     className={
                       workspace.tab === id
-                        ? "inline-flex min-h-8 items-center gap-1.5 rounded-md bg-surface px-3 text-xs font-semibold text-text border border-border shadow-xs cursor-pointer"
+                        ? "inline-flex min-h-8 items-center gap-1.5 rounded-md bg-surface px-3 text-xs font-semibold text-text border border-border cursor-pointer"
                         : "inline-flex min-h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-text-secondary hover:text-text cursor-pointer"
                     }
                   >
@@ -212,12 +234,28 @@ export function CopilotPageClient() {
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] font-mono text-text-muted">
-                Scope: {workspace.pageContext.type}
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={workspace.includeContext}
+                  onClick={workspace.onToggleContext}
+                  className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 text-[11px] font-medium text-text-secondary hover:text-text cursor-pointer"
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${
+                      workspace.includeContext ? "bg-[var(--analytical-emerald,#168568)]" : "bg-text-muted"
+                    }`}
+                  />
+                  <span>{workspace.includeContext ? "Context On" : "Context Off"}</span>
+                </button>
+                <span className="text-[11px] font-mono text-text-muted">
+                  Scope: {workspace.pageContext.type === "OTHER" ? "General" : workspace.pageContext.type}
+                </span>
+              </div>
             </div>
 
-            {workspace.errorMessage && !workspace.rateLimitUntilMs && !workspace.budgetResetAt ? (
+            {workspace.errorMessage && !isUnavailable && !workspace.rateLimitUntilMs && !workspace.budgetResetAt ? (
               <div className="px-4 pt-3">
                 <LimitBanner
                   kind="unavailable"
@@ -318,18 +356,27 @@ export function CopilotPageClient() {
               aria-label="Evidence citations and governance boundaries"
               className="space-y-3 rounded-xl border border-border bg-surface p-4 lg:col-span-3"
             >
-              <div className="flex items-center gap-2 border-b border-border pb-2.5">
-                <ShieldCheckIcon aria-hidden="true" className="size-4 text-[var(--status-info-fg)]" />
-                <h2 className="text-sm font-semibold text-text">Citations &amp; Grounding</h2>
+              <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+                <div className="flex items-center gap-2">
+                  <ShieldCheckIcon aria-hidden="true" className="size-4 text-[var(--analytical-blue,#2563a6)]" />
+                  <h2 className="text-sm font-semibold text-text">Citations &amp; Grounding</h2>
+                </div>
+                <span className="rounded-full border border-border bg-[var(--surface-secondary,var(--surface-muted))] px-2 py-0.5 font-mono text-[11px] font-semibold text-text-secondary">
+                  {sources.length}
+                </span>
               </div>
 
               {sources.length > 0 ? (
                 <ul className="space-y-2">
                   {sources.slice(0, 8).map((s) => (
-                    <li key={s.key} className="rounded-md border border-border bg-background/60 p-2.5 text-xs">
+                    <li key={s.key} className="rounded-md border border-border bg-[var(--surface-secondary,var(--background))] p-2.5 text-xs">
                       <div className="font-mono text-[10px] uppercase text-text-muted">{s.type}</div>
                       {s.href ? (
-                        <Link href={s.href} className="font-semibold text-link hover:underline break-words">
+                        <Link
+                          href={s.href}
+                          onClick={workspace.onNavigate}
+                          className="font-semibold text-link hover:underline break-words"
+                        >
                           {s.label}
                         </Link>
                       ) : (

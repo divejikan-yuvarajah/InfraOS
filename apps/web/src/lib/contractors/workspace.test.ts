@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { buildActionQueue, distribution, milestoneCompletionRate, progressGap, type ContractorWorkspaceLinked } from "./workspace";
+import { keyPaths } from "./messages";
+import { WORKSPACE_COPY } from "./workspace-messages";
 
 const base = (over: Partial<ContractorWorkspaceLinked> = {}): ContractorWorkspaceLinked => ({
   linked: true,
@@ -52,5 +54,11 @@ describe("contractor workspace helpers", () => {
     const q = buildActionQueue(w);
     expect(q.map((i) => i.kind)).toEqual(["overdue", "due", "unverified"]);
     expect(q.some((i) => i.id === "p-p2")).toBe(false);
+  });
+
+  it("workspace EN/SI/TA dictionaries share identical key paths", () => {
+    const enKeys = keyPaths(WORKSPACE_COPY.en).sort();
+    expect(keyPaths(WORKSPACE_COPY.si).sort()).toEqual(enKeys);
+    expect(keyPaths(WORKSPACE_COPY.ta).sort()).toEqual(enKeys);
   });
 });

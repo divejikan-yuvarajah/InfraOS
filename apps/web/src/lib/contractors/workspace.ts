@@ -31,6 +31,35 @@ export type WorkspaceMilestone = {
   classification: "overdue" | "due" | "upcoming";
 };
 
+export type WorkspacePayment = {
+  id: string;
+  paymentNo: string | null;
+  projectId: string;
+  projectCode: string;
+  projectTitle: string;
+  paymentType: string;
+  status: string;
+  amountMinor: number;
+  currency: string;
+  invoiceReference: string | null;
+  date: string;
+  paidAt: string | null;
+  paymentReference: string | null;
+};
+
+export type WorkspaceFinance =
+  | { available: false; reason: "permission_not_granted" }
+  | {
+      available: true;
+      provisionalDisclosure: true;
+      currency: "LKR";
+      totalPaidMinor: number;
+      totalApprovedUnpaidMinor: number;
+      totalPendingMinor: number;
+      countsByStatus: Record<string, number>;
+      items: WorkspacePayment[];
+    };
+
 export type WorkspaceUnlinkedReason = "unlinked" | "invalid_link" | "inactive_organisation";
 
 export type ContractorWorkspaceLinked = {
@@ -43,7 +72,7 @@ export type ContractorWorkspaceLinked = {
   projects: WorkspaceProject[];
   milestones: { overdue: number; dueWithin14Days: number; open: number; completed: number; byStatus: Record<string, number>; items: WorkspaceMilestone[] };
   submissions: { available: false; reason: "no_submission_register" };
-  finance: { available: false; reason: "permission_not_granted" };
+  finance: WorkspaceFinance;
 };
 
 export type ContractorWorkspacePayload = ContractorWorkspaceLinked | { linked: false; reason: WorkspaceUnlinkedReason };

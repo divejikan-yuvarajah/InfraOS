@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/lib/design/contrast";
 
 import {
-  CHART_DARK_HEX,
   CHART_HEX,
   CHART_SERIES,
   hasPlottableData,

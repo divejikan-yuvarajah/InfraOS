@@ -67,6 +67,7 @@ export const PERMISSION_CATALOG = [
   "contractor.read",
   "contractor.manage",
   "contractor.performance.read",
+  "contractor.payment.read",
   "finance.budget.read",
   "finance.budget.update",
   "finance.budget.approve",

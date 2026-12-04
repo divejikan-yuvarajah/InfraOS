@@ -74,6 +74,7 @@ export type CopilotWorkspaceBinding = {
   onTabChange: (next: CopilotTab) => void;
   onToggleContext: () => void;
   onNewChat: () => void;
+  onRefreshThreads: () => void;
   onSelectThread: (id: string) => void;
   onDeleteThread: (id: string) => void;
   onDraftChange: (next: string) => void;
@@ -447,6 +448,9 @@ function CopilotWorkspace({
     onTabChange: setTab,
     onToggleContext: () => setIncludeContext((v) => !v),
     onNewChat: handleNewChat,
+    onRefreshThreads: () => {
+      void threadsQuery.refetch();
+    },
     onSelectThread: handleSelectThread,
     onDeleteThread: (id) => void handleDeleteThread(id),
     onDraftChange: setDraft,

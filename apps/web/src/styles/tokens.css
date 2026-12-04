@@ -298,11 +298,18 @@
  * attribute, so their :root values are untouched.
  * ========================================================================== */
 [data-app-shell] {
-  --background: #f6f7f9;
+  --background: #f4f6f8;
   --surface: #ffffff;
-  --surface-muted: #f0f2f5;
+  --surface-secondary: #fafbfd;
+  --surface-muted: #eef2f6;
+  --border: #dce3ea;
   --infra-canvas: var(--background);
   --mc-canvas: var(--background);
+
+  /* Signature Light Edition analytical accents (all >= 4.5:1 on #ffffff) */
+  --analytical-blue: #2563a6;
+  --analytical-emerald: #168568;
+  --intelligence-violet: #7454b8;
 
   --shell-sidebar-bg: #14202d;
   --shell-sidebar-bg-hover: #1e2e40;
@@ -313,7 +320,7 @@
   --shell-sidebar-accent: #ff9a62;
   --shell-sidebar-danger: #fca5a5;
   --shell-sidebar-focus: #ff9a62;
-  --shell-canvas: #f6f7f9;
+  --shell-canvas: #f4f6f8;
   --shell-focus-on-canvas: #b63d00;
 
   --sidebar: var(--shell-sidebar-bg);

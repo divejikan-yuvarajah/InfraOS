@@ -97,7 +97,7 @@ export function KpiCard({
         data-slot="kpi-card"
         data-state="unavailable"
         className={cn(
-          "flex flex-col justify-between gap-2 rounded-lg border border-border bg-surface p-5",
+          "flex h-full flex-col justify-between gap-2 rounded-lg border border-border bg-surface p-4 sm:p-5",
           className,
         )}
       >
@@ -118,7 +118,7 @@ export function KpiCard({
       data-slot="kpi-card"
       data-state="ready"
       className={cn(
-        "flex flex-col justify-between gap-2 rounded-lg border border-border bg-surface p-5",
+        "flex h-full flex-col justify-between gap-2 rounded-lg border border-border bg-surface p-4 sm:p-5",
         className,
       )}
     >
@@ -126,7 +126,7 @@ export function KpiCard({
         <span className="type-label text-text-secondary">{label}</span>
         {delta ? <DeltaIndicator value={delta.value} tone={delta.tone} /> : null}
       </div>
-      <div className="type-metric text-text">{value}</div>
+      <div className="type-metric text-text text-[clamp(1.375rem,1.8vw,1.75rem)]">{value}</div>
       {helperText ? <p className="type-caption">{helperText}</p> : null}
     </div>
   );
