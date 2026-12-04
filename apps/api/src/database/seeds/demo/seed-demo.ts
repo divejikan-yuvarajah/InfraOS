@@ -12,6 +12,7 @@ import { seedDemoFinance } from "./seed-finance.js";
 import { seedDemoInframapContext } from "./seed-inframap-context.js";
 import { seedDemoAssets } from "./seed-assets.js";
 import { seedDemoDocuments } from "./seed-documents.js";
+import { seedDemoSectors } from "./seed-sectors.js";
 import { seedDemoShowcase } from "./seed-showcase.js";
 import { seedDemoInspections } from "./seed-inspections.js";
 import { seedDemoProjects } from "./seed-projects.js";
@@ -83,6 +84,7 @@ export async function seedDemoData(
   const inspections = await seedDemoInspections(context);
   const lifecycle = await seedDemoAssets(context);
   const showcase = await seedDemoShowcase(context);
+  const sectors = await seedDemoSectors(context);
   const docTrace = await seedDemoDocuments(context);
   const inframap = await seedDemoInframapContext(context);
   await seedDemoRiskProjects();
@@ -107,7 +109,7 @@ export async function seedDemoData(
     inspectionEvidence: inspections.evidence,
     progressVerifications: inspections.verifications,
     projects: context.projects.size,
-    workRequests,
+    workRequests: workRequests + sectors.workRequests,
     assets: supporting.assets,
     citizenIssues: supporting.issues,
     inframapAssets: inframap.assets,

@@ -5,6 +5,7 @@ import { HazardZone } from "../../../modules/risk/models/hazard-zone.model.js";
 import { MaintenanceRecord } from "../../../modules/assets/models/maintenance-record.model.js";
 import { Document } from "../../../modules/documents/models/document.model.js";
 import { ProgressReport } from "../../../modules/projects/models/progress-report.model.js";
+import { SECTOR_CODES } from "./seed-sectors.js";
 import { SHOWCASE_CODES } from "./seed-showcase.js";
 import { DocumentUpload } from "../../../modules/documents/models/document-upload.model.js";
 import { DocumentVersion } from "../../../modules/documents/models/document-version.model.js";
@@ -88,6 +89,7 @@ export async function resetDemoData(seedEnv: SeedEnvSlice): Promise<void> {
         ...DEMO_LIFECYCLE_PROJECT_CODES,
         ...DEMO_RISK_PROJECT_CODES,
         ...SHOWCASE_CODES,
+        ...SECTOR_CODES,
         "INF-REV-001",
         "INF-REV-002",
       ],

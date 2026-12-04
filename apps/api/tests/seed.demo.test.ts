@@ -100,9 +100,9 @@ describe("demo seed architecture", { timeout: 120_000 }, () => {
 
     const verification = await verifyDemoSeed();
     expect(verification.pass).toBe(true);
-    // Batch 04: assignments are seeded once and the contractor lines of the verification really ran.
-    expect(await ContractorAssignment.countDocuments()).toBe(16); // 7 + 3 lifecycle + 6 showcase projects
-    expect(await ProjectPayment.countDocuments()).toBe(22); // 2 legacy + 9 finance + 1 lifecycle retention + 10 showcase rows, unchanged by the second seed run
+    // Batch 04 + Sector expansion: assignments and payments stay idempotent across repeated seed runs.
+    expect(await ContractorAssignment.countDocuments()).toBe(24); // 7 + 3 lifecycle + 6 showcase + 8 sector projects
+    expect(await ProjectPayment.countDocuments()).toBe(29); // 2 legacy + 9 finance + 1 lifecycle retention + 10 showcase + 7 sector rows, unchanged by the second seed run
     expect(verification.lines.filter((l) => /^(Contractors|Assignments|Project.contractorId)/.test(l.name)).every((l) => l.pass)).toBe(true);
 
     // Contractor identity: 5 synthetic accounts after two runs; 4 linked, every link resolves to an existing contractor, 1 unlinked, 1 to a suspended org.
