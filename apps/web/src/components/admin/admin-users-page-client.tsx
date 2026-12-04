@@ -326,7 +326,7 @@ export function AdminUsersPageClient() {
             e.preventDefault();
             createMutation.mutate();
           }}
-          className={`grid gap-2 rounded-lg border border-outline-variant/50 bg-surface-container-lowest p-4 md:grid-cols-6 shadow-2xs ${
+          className={`grid gap-2.5 rounded-lg border border-outline-variant/50 bg-surface-container-lowest p-4 sm:grid-cols-2 lg:grid-cols-4 shadow-2xs ${
             showProvisionDrawer ? "ring-2 ring-secondary/40" : ""
           }`}
         >
@@ -388,7 +388,7 @@ export function AdminUsersPageClient() {
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="whitespace-nowrap rounded bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {copy.create}
             </button>

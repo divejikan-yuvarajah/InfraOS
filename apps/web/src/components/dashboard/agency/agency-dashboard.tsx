@@ -117,9 +117,9 @@ export function AgencyDashboard({ locale }: { locale: AuthLocale }) {
             href={kpi.href}
             className="group rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong"
           >
-            <div className="flex items-center justify-between gap-2 text-xs font-medium text-text-secondary">
-              <span className="truncate">{kpi.label}</span>
-              <ArrowUpRightIcon className="size-3.5 shrink-0 text-text-muted group-hover:text-text" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-2 text-xs font-medium text-text-secondary leading-snug">
+              <span>{kpi.label}</span>
+              <ArrowUpRightIcon className="mt-0.5 size-3.5 shrink-0 text-text-muted group-hover:text-text" aria-hidden="true" />
             </div>
             <div className="mt-2 text-3xl font-bold tracking-tight text-text font-mono tabular-nums">
               {kpi.value !== null ? kpi.value : "—"}

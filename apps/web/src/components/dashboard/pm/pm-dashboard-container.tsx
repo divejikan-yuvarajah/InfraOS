@@ -19,9 +19,10 @@ export function PmDashboardContainer({ locale }: { locale: AuthLocale }) {
     () => "",
   );
   const scope = state.status === "ready" ? state.model.scope : null;
+  const safeAgency = agencyId && !/^[a-f0-9]{24}$/i.test(agencyId) ? agencyId : "";
   const scopeText =
     scope === "agency"
-      ? `${copy.scopeAgency}${agencyId ? ` · ${agencyId}` : ""}`
+      ? `${copy.scopeAgency}${safeAgency ? ` · ${safeAgency}` : ""}`
       : scope === "assigned"
         ? copy.scopeAssigned
         : scope === "platform"
