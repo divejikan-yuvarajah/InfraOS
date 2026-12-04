@@ -15,12 +15,15 @@ export function prettyStatus(status: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
+const OBJECT_ID_HEX = /^[a-f0-9]{24}$/i;
+
 export function scopeLine(
   copy: DashboardCopy,
   scope: DashboardPayload["scope"] | null,
   agencyId?: string,
 ): string {
-  if (scope === "agency") return `${copy.scopeAgency}${agencyId ? ` · ${agencyId}` : ""}`;
+  const safeAgency = agencyId && !OBJECT_ID_HEX.test(agencyId) ? agencyId : "";
+  if (scope === "agency") return `${copy.scopeAgency}${safeAgency ? ` · ${safeAgency}` : ""}`;
   if (scope === "assigned") return copy.scopeAssigned;
   if (scope === "platform") return copy.scopePlatform;
   return "";

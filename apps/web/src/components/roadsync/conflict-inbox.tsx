@@ -274,15 +274,19 @@ function Inbox() {
   );
 }
 
+function hasPartyInfo(p: { ref?: string | null; title?: string | null; agencyName?: string | null } | null | undefined): boolean {
+  return Boolean(p && (p.ref || p.title || p.agencyName));
+}
+
 function PartyLine({ row, copy }: { row: RecordRow; copy: ReturnType<typeof getConflictCopy> }) {
-  const a = row.parties?.a;
-  const b = row.parties?.b;
-  if (!a || !b) return null;
+  const a = hasPartyInfo(row.parties?.a) ? row.parties?.a : null;
+  const b = hasPartyInfo(row.parties?.b) ? row.parties?.b : null;
+  if (!a && !b) return null;
   return (
     <span className="cr-parties">
-      <span className="cr-party"><code>{a.ref ?? "—"}</code><span className="rs-nb-chip" data-mine={a.mine}>{a.agencyName ?? "—"}</span></span>
-      <span aria-hidden="true">{copy.row.vs}</span>
-      <span className="cr-party"><code>{b.ref ?? "—"}</code><span className="rs-nb-chip" data-mine={b.mine}>{b.agencyName ?? "—"}</span></span>
+      {a ? <span className="cr-party"><code>{a.ref ?? "—"}</code><span className="rs-nb-chip" data-mine={a.mine}>{a.agencyName ?? "—"}</span></span> : null}
+      {a && b ? <span aria-hidden="true">{copy.row.vs}</span> : null}
+      {b ? <span className="cr-party"><code>{b.ref ?? "—"}</code><span className="rs-nb-chip" data-mine={b.mine}>{b.agencyName ?? "—"}</span></span> : null}
     </span>
   );
 }
@@ -318,7 +322,7 @@ function Preview({ row, copy, ac, locale, now, canAck, onAck, onWatch, compact }
   const band = normalizeBand(row.severity?.band);
   const score = row.severity?.score ?? 0;
   const coords = Array.isArray(row.hotspot?.coordinates) && row.hotspot.coordinates.length >= 2 ? row.hotspot.coordinates : null;
-  const partyList = [row.parties?.a, row.parties?.b].filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const partyList = [row.parties?.a, row.parties?.b].filter((p): p is NonNullable<typeof p> => hasPartyInfo(p));
   const lead = row.lead ? (row.lead.source === "national" ? fmt(copy.lead.national, { agency: row.lead.agencyName ?? "—" }) : fmt(copy.lead.suggested, { agency: row.lead.agencyName ?? "—", reason: copy.reasons[row.lead.reasonCode] ?? "" })) : copy.lead.none;
   return (
     <div className="cr-pv">
