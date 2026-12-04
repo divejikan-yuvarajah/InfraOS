@@ -18,3 +18,8 @@
 | **Super Admin & Project Overview Pilots** | **Professionally completed** | Schedule semantics (`Planned Duration Elapsed`, `Beyond planned +X%`, `Xd past planned end`, dynamic `As-of` date), single-row perspective switcher, scrollable route `<nav>` with `<`/`>` buttons. | Verified in `03-super-admin-1440.png` and `05-project-studio-1440.png` (`0` overflow, `0` console errors). | **Verified** |
 | **InfraMap, Finance, DocTrace, Risk, Citizen Portal** | **Professionally completed** | Verified authenticated rendering under `SUPER_ADMIN` (`07-inframap-1440.png`, `08-finance-1440.png`, `09-doctrace-1440.png`, `10-risk-1440.png`, `11-citizen-portal-1440.png`) with `0` horizontal overflow and `0` console errors. | Preserved clean Civic Atlas Signature Edition surfaces. | **Verified** |
 | **Protected Landing & Auth Pages (`/`, `/login`, `/signup`, `/register`, `/forgot-password`, `/reset-password`, `/si/*`, `/ta/*`)** | **Protected — Untouched** | Zero source changes permitted. | Preserved untouched (`git diff` confirms zero modifications). | **Preserved** |
+
+## Contractor workspace (2026-12-04)
+- Contractor dashboard rewritten onto GET /contractors/me/workspace; register table scrolls horizontally on narrow widths (min-width 640px) and long labels wrap or truncate.
+- Not visually verified in a browser in this pass. Open items: SI/TA copy for the workspace, visual check at 390/768/1440, financial numerals (right-aligned tabular mono, unverified by screenshot).
+- Dev preview lint errors (set-state-in-effect) fixed in dashboard-pm-preview.tsx and dashboard-roles-preview.tsx; dead dark-theme query branch removed.

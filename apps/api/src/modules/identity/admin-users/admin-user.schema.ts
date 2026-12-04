@@ -32,6 +32,16 @@ export const adminUserAssignmentSchema = z
     message: "assignment is empty",
   });
 
+export const adminUserContractorLinkSchema = z
+  .object({
+    revision,
+    /** Contractor organisation to link, or null to remove the current membership. Never inferred, always explicit. */
+    contractorId: z.string().regex(/^[a-f0-9]{24}$/i).nullable(),
+    /** Recorded in the audit trail for every consequential membership change. */
+    reason: z.string().trim().min(5).max(300),
+  })
+  .strict();
+
 const LIST_KEYS = new Set(["page", "pageSize", "q", "status"]);
 
 export type AdminUserListQuery = {
@@ -73,3 +83,4 @@ export type AdminUserCreateInput = z.infer<typeof adminUserCreateSchema> & {
 export type AdminUserNamePatchInput = z.infer<typeof adminUserNamePatchSchema>;
 export type AdminUserRevisionInput = z.infer<typeof adminUserRevisionSchema>;
 export type AdminUserAssignmentInput = z.infer<typeof adminUserAssignmentSchema>;
+export type AdminUserContractorLinkInput = z.infer<typeof adminUserContractorLinkSchema>;

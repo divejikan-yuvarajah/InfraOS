@@ -26,6 +26,8 @@ export function DashboardRolesPreview() {
   const [locale, setLocale] = useState<AuthLocale>("en");
 
   useEffect(() => {
+    // Deferred so state is not set synchronously inside the effect body.
+    void Promise.resolve().then(() => {
     const params = new URLSearchParams(window.location.search);
     const r = params.get("role") as RoleKey | null;
     if (r && ROLE_KEYS.includes(r)) setRole(r);
@@ -33,9 +35,7 @@ export function DashboardRolesPreview() {
     if (s && ROLE_FIXTURE_KEYS.includes(s)) setState(s);
     const l = params.get("locale") as AuthLocale | null;
     if (l && LOCALES.includes(l)) setLocale(l);
-    if (params.get("theme") === "dark") {
-      document.documentElement.setAttribute("data-app-theme", "dark");
-    }
+    });
   }, []);
 
   const copy = getDashboardCopy(locale);

@@ -81,3 +81,11 @@ export function assignAdminUser(
   return mutate(`/api/v1/admin/users/${id}/assignment`, "POST", body);
 }
 
+
+/** Links a CONTRACTOR account to a contractor organisation, or removes the membership when contractorId is null. */
+export function linkAdminUserContractor(
+  id: string,
+  body: { revision: number; contractorId: string | null; reason: string },
+): Promise<AdminUserRecord> {
+  return mutate(`/api/v1/admin/users/${id}/contractor`, "POST", body);
+}

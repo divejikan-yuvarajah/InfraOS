@@ -28,6 +28,12 @@ const CONTRACTORS = [
     districts: ["Colombo"], specializations: ["Culverts", "Drains"], authority: undefined, grade: undefined,
     certs: [] as { name: string; issuer: string; referenceNumber: string; expiresOn: Date | "soon" }[],
   },
+  {
+    // Inactive organisation: members linked to it resolve to MATCH_NONE (denied), proving organisation lifecycle is enforced.
+    registrationNumber: "SYNTH/DELTA-001", name: "Contractor Delta (Synthetic, Suspended)", agency: "DEMO_RDA", category: "ROAD_CONSTRUCTION", status: "SUSPENDED" as const,
+    districts: ["Colombo"], specializations: ["Earthworks"], authority: undefined, grade: undefined,
+    certs: [] as { name: string; issuer: string; referenceNumber: string; expiresOn: Date | "soon" }[],
+  },
 ];
 
 export async function seedDemoContractors(agencies: Map<string, import("mongoose").Types.ObjectId>): Promise<Map<string, import("mongoose").Types.ObjectId>> {
@@ -39,7 +45,7 @@ export async function seedDemoContractors(agencies: Map<string, import("mongoose
       { registrationNumber: row.registrationNumber },
       {
         $set: {
-          name: row.name, nameKey: nameKeyOf(row.name), emailKey: emailKeyOf(email), status: "ACTIVE",
+          name: row.name, nameKey: nameKeyOf(row.name), emailKey: emailKeyOf(email), status: "status" in row ? row.status : "ACTIVE",
           registeredByAgencyId: ctxId(agencies, row.agency), category: row.category,
           specializations: [...row.specializations], operatingDistricts: [...row.districts],
           contact: { contactPersonName: "Demo Contact", email, phone: "+94-11-000-0000" },

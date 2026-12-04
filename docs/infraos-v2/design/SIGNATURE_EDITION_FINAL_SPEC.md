@@ -6,11 +6,14 @@
 
 ---
 
-## 1. Signature Visual Identity
+## 1. Signature Visual Identity (Light-Only Semantic Tokens)
 
-- **Navigation Rail:** Deep Civic Graphite (`#14202D`) fixed `256px` (`w-64`) sidebar with crisp warm-white text, warm civic orange (`#EA580C`) active indicator, and clean footer identity block (`Sign out` + `Collapse sidebar`).
-- **Workspace Canvas:** Cool alabaster surface (`#F8FAFC`) paired with crisp white cards (`#FFFFFF`), `1px` structural slate borders (`#E2E8F0`), zero heavy drop shadows, and generous whitespace.
-- **Typography & Numeric Precision:** Inter/Geist sans-serif headings paired with tabular monospace (`font-mono tabular-nums`) for all LKR currency figures, percentages, KPI counts, and record codes (`INF-REV-001`, `CONF-*`). Single-line LKR scaling (`text-xl xl:text-[22px]`) prevents numeral wrapping at `1440px`.
+All authenticated workspace tokens are scoped strictly to `[data-app-shell]` in `apps/web/src/styles/tokens.css`, keeping public landing and auth pages untouched:
+- **Brand & Accessible Orange:** `#FF5B00` (`--infra-orange`) and `#B63D00` (`--infra-orange-text`, `--shell-focus-on-canvas`, WCAG AA `>= 4.5:1`)
+- **Navigation Rail:** Deep Civic Graphite (`#14202D`, `--shell-sidebar-bg`) fixed `256px` (`w-64`) sidebar with crisp warm-white text, warm orange active indicator, and clean footer identity block (`Sign out` + `Collapse sidebar`).
+- **Workspace Surfaces & Borders:** Application canvas `#F4F6F8` (`--background`), primary surface `#FFFFFF` (`--surface`), secondary surface `#FAFBFD` (`--surface-secondary`), subtle border `#DCE3EA` (`--border`).
+- **Analytical Accents (all verified `>= 4.5:1` WCAG AA on `#FFFFFF`):** Analytical blue `#2563A6` (`--analytical-blue`), Emerald `#168568` (`--analytical-emerald`), Intelligence violet `#7454B8` (`--intelligence-violet`).
+- **Typography & Numeric Precision:** Inter/Geist sans-serif headings paired with tabular monospace (`font-mono tabular-nums`) for all LKR currency figures, percentages, KPI counts, and record codes (`INF-REV-001`, `RSC-2026-900001`). Single-line LKR scaling (`text-xl xl:text-[22px]`) prevents numeral wrapping at `1440px`.
 - **Provisional & Governance Disclosures:** Every financial, progress, and AI metric displays its exact database source scope (`AGENCY READ SCOPE`, `PLATFORM READ SCOPE`, `ASSIGNED RECORDS ONLY`) and provisional or advisory notices (`Stored PAID records, not a bank settlement`, `Grounded · Human Review Required`).
 
 ---
@@ -32,3 +35,6 @@
 - **Multilingual Support:** `EN`, `සිංහල`, `தமிழ்` workspace switcher preserved in header across all authenticated pages.
 - **Protected Routes:** Landing (`/`, `/si`, `/ta`) and authentication (`/login`, `/signup`, `/register`, `/forgot-password`, `/reset-password`) pages remain completely untouched.
 - **Authorization & Rate Limiting:** Zero backend permission relaxations, zero rate-limit weakening, zero MongoDB Atlas contact during local verification.
+
+## Contractor Delivery & Commitments Workspace
+Composition: context bar, five-signal strip, 8/4 split (delivery register | action queue), 7/5 split (timeline | financial summary), two distribution panels. Unavailable data (submissions, payments) shows an explicit "not available" state, never zero. Visual system unchanged (graphite sidebar, orange brand, existing chart tokens).

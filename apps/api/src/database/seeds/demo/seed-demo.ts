@@ -7,6 +7,7 @@ import type { DemoContext } from "./context.js";
 import { loadAgencyMap, seedDemoAgencies } from "./seed-agencies.js";
 import { seedDemoAssignments } from "./seed-assignments.js";
 import { seedDemoContractors } from "./seed-contractors.js";
+import { seedDemoContractorAccounts } from "./seed-contractor-accounts.js";
 import { seedDemoFinance } from "./seed-finance.js";
 import { seedDemoInframapContext } from "./seed-inframap-context.js";
 import { seedDemoAssets } from "./seed-assets.js";
@@ -27,6 +28,8 @@ export type SeedDemoSummary = {
   demoAgencies: number;
   fixtureUsers: number;
   contractors: number;
+  contractorAccounts: number;
+  linkedContractorAccounts: number;
   assignments: number;
   financeRecords: number;
   inspections: number;
@@ -73,6 +76,7 @@ export async function seedDemoData(
   context.users = await seedDemoFixtureUsers(context);
   context.projects = await seedDemoProjects(context);
   const assignments = await seedDemoAssignments(context);
+  const contractorAccounts = await seedDemoContractorAccounts(context);
   const workRequests = await seedDemoWorkRequests(context);
   const supporting = await seedDemoSupportingRecords(context);
   const finance = await seedDemoFinance(context);
@@ -91,6 +95,8 @@ export async function seedDemoData(
     demoAgencies: agencies.size - core.agencies,
     fixtureUsers: context.users.size,
     contractors: context.contractors.size,
+    contractorAccounts: contractorAccounts.accounts,
+    linkedContractorAccounts: contractorAccounts.linked,
     assignments,
     financeRecords: finance.revisions + finance.payments + finance.expenses,
     inspections: inspections.inspections,

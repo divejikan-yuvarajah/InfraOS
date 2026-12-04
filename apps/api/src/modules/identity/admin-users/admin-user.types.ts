@@ -9,6 +9,9 @@ export type AdminUserDto = {
   roleKey: string;
   agencyId: string | null;
   agencyName: string | null;
+  /** Contractor organisation membership (CONTRACTOR accounts only). Null means unlinked, which grants no project access. */
+  contractorId: string | null;
+  contractorName: string | null;
   revision: number;
 };
 
