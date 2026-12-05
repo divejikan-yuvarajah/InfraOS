@@ -189,7 +189,12 @@ export function AdminRolesPageClient() {
   if (!hasToken || rolesQuery.isPending) {
     return (
       <StaffWorkspaceShell title={copy.title} description={copy.subtitle} wide>
-        <p role="status">Loading…</p>
+        <div role="status" aria-label="Loading roles" className="space-y-3 p-4">
+          <div className="h-8 w-48 animate-pulse rounded bg-surface-muted" />
+          <div className="h-12 w-full animate-pulse rounded-lg bg-surface-muted" />
+          <div className="h-12 w-full animate-pulse rounded-lg bg-surface-muted" />
+          <div className="h-12 w-full animate-pulse rounded-lg bg-surface-muted" />
+        </div>
       </StaffWorkspaceShell>
     );
   }

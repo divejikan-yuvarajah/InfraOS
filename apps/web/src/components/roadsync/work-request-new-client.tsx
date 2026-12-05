@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { fetchProjects } from "@/lib/projects/api";
@@ -28,6 +28,8 @@ export const failureText = (copy: WorkRequestCopy, kind: WorkRequestFailureKind)
  * an explicit save-then-submit: if the draft is saved but the submit fails, the draft is kept and the user lands on
  * its detail page with the reason instead of losing the work or being told nothing was saved.
  */
+const DRAFT_STORAGE_KEY = "infraos-work-request-draft";
+
 export function WorkRequestNewClient() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -36,7 +38,24 @@ export function WorkRequestNewClient() {
   const roleKey = useAuthPart(() => getMemorySession()?.user.roleKey ?? "");
   const userId = useAuthPart(() => getMemorySession()?.user.id ?? "");
   const epoch = useAuthPart(() => String(getAuthEpoch()));
-  const [values, setValues] = useState<WorkRequestFormValues>(EMPTY_FORM);
+  const [values, setValues] = useState<WorkRequestFormValues>(() => {
+    if (typeof window === "undefined") return EMPTY_FORM;
+    try {
+      const saved = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved) return { ...EMPTY_FORM, ...JSON.parse(saved) };
+    } catch {
+      // Ignore invalid draft JSON
+    }
+    return EMPTY_FORM;
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(values));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [values]);
   const [errors, setErrors] = useState<WorkRequestFormErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(false);
@@ -71,6 +90,11 @@ export function WorkRequestNewClient() {
       return;
     }
     void queryClient.invalidateQueries({ queryKey: ["roadsync", "work-requests"] });
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     if (kind === "save") return router.push(`/roadsync/work-requests/${created.id}?created=1`);
     try {
       const submitted = await submitWorkRequest(created.id, created.revision);

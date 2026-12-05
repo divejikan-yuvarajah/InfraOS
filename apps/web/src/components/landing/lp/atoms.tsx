@@ -66,7 +66,7 @@ export function FigureCaption({
   return (
     <figure className={cn("lp-figure", !hero && "lp-figure--card")}>
       <div className={cn("lp-figure__frame", hero && "lp-figure__frame--hero")}>
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} loading={priority ? undefined : "lazy"} />
         <div className="lp-figure__shade" aria-hidden="true" />
         <figcaption className="lp-figure__cap">
           <div>

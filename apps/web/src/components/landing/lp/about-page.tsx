@@ -306,17 +306,21 @@ export function AboutPage({ locale }: { locale: PublicLocale }) {
               </div>
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--lp-text)" }}>
-                  Unified National Spatial Data Infrastructure (NSDI)
+                  Unified National Map of Land &amp; Utilities
                 </h3>
                 <p style={{ fontSize: 13, color: "var(--lp-text-2)" }}>
-                  Synchronized with Survey Department datum, WGS84 / SLD99 coordinates, and Lanka Government Cloud.
+                  Synchronized with official Survey Department maps and Lanka Government Cloud.
                 </p>
               </div>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-              <span className="lp-pill lp-pill--outline">Real-time Webhook API</span>
-              <span className="lp-pill lp-pill--outline">ISO 19115 GIS Standard</span>
-            </div>
+            <details style={{ fontSize: 13, color: "var(--lp-text-2)" }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Technical details</summary>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.5rem" }}>
+                <span className="lp-pill lp-pill--outline">SLD99 / WGS84 Datum</span>
+                <span className="lp-pill lp-pill--outline">Real-time Webhook API</span>
+                <span className="lp-pill lp-pill--outline">ISO 19115 GIS Standard</span>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -523,8 +527,14 @@ export function AboutPage({ locale }: { locale: PublicLocale }) {
                   Open Access Standards
                 </div>
                 <p style={{ fontSize: 13, color: "var(--lp-text-2)", marginTop: 4 }}>
-                  Aligned with Open Contracting Data Standard (OCDS) &amp; OGC GIS API standards
+                  Open public contracting &amp; map sharing rules so agencies and citizens can inspect project data.
                 </p>
+                <details style={{ fontSize: 12, color: "var(--lp-text-2)", marginTop: 6 }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 600 }}>Technical details</summary>
+                  <p style={{ marginTop: 4 }}>
+                    Aligned with Open Contracting Data Standard (OCDS) &amp; OGC GIS API standards.
+                  </p>
+                </details>
               </div>
             </div>
           </div>

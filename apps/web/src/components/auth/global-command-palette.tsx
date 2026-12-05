@@ -3,6 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import {
+  AlertOctagon,
+  AlertTriangle,
+  BellRing,
+  ClipboardList,
+  Construction,
+  CornerDownLeft,
+  FileText,
+  FolderPlus,
+  HardHat,
+  Languages,
+  Map as MapIcon,
+  Package,
+  Radar,
+  Search,
+  SearchX,
+  Wrench,
+} from "lucide-react";
 
 import type { AuthLocale } from "@/lib/auth/types";
 import { useWorkspaceLocale } from "@/lib/i18n/workspace-locale";
@@ -29,6 +47,38 @@ type PaletteEntry = {
   href?: string;
   onSelect?: () => void;
 };
+
+function PaletteLucideIcon({ name, className }: { name: string; className?: string }) {
+  switch (name) {
+    case "radar":
+      return <Radar className={className} aria-hidden="true" />;
+    case "add_road":
+      return <Construction className={className} aria-hidden="true" />;
+    case "map":
+      return <MapIcon className={className} aria-hidden="true" />;
+    case "create_new_folder":
+      return <FolderPlus className={className} aria-hidden="true" />;
+    case "notifications_active":
+      return <BellRing className={className} aria-hidden="true" />;
+    case "translate":
+      return <Languages className={className} aria-hidden="true" />;
+    case "warning":
+      return <AlertTriangle className={className} aria-hidden="true" />;
+    case "assignment":
+      return <ClipboardList className={className} aria-hidden="true" />;
+    case "edit_road":
+      return <Wrench className={className} aria-hidden="true" />;
+    case "inventory_2":
+      return <Package className={className} aria-hidden="true" />;
+    case "report_problem":
+      return <AlertOctagon className={className} aria-hidden="true" />;
+    case "engineering":
+      return <HardHat className={className} aria-hidden="true" />;
+    case "description":
+    default:
+      return <FileText className={className} aria-hidden="true" />;
+  }
+}
 
 const PALETTE_COPY: Record<
   AuthLocale,
@@ -654,9 +704,7 @@ export function GlobalCommandPalette({
 
         {/* 1. TOP COMMAND INPUT BAR */}
         <div className="relative flex items-center h-16 px-5 bg-surface-container-lowest border-b border-outline-variant/25 shrink-0">
-          <span className="material-symbols-outlined text-secondary text-[22px] mr-3.5 select-none">
-            search
-          </span>
+          <Search className="w-[22px] h-[22px] text-secondary mr-3.5 shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -759,7 +807,7 @@ export function GlobalCommandPalette({
           {visibleSections.length === 0 ? (
             <div className="py-14 px-6 text-center flex flex-col items-center justify-center">
               <div className="w-12 h-12 rounded-full bg-surface-container-low border border-outline-variant/30 flex items-center justify-center text-outline mb-3">
-                <span className="material-symbols-outlined text-[24px]">manage_search</span>
+                <SearchX className="w-6 h-6" aria-hidden="true" />
               </div>
               <p className="font-title-md text-title-md text-on-surface font-semibold">
                 {copy.noMatchesTitle}
@@ -818,9 +866,7 @@ export function GlobalCommandPalette({
                                   : "bg-surface-container text-on-surface-variant group-hover:text-on-surface"
                             }`}
                           >
-                            <span className="material-symbols-outlined text-[18px]">
-                              {item.materialIcon}
-                            </span>
+                            <PaletteLucideIcon name={item.materialIcon} className="w-[18px] h-[18px]" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
@@ -880,9 +926,7 @@ export function GlobalCommandPalette({
                               )}
                             </div>
                           )}
-                          <span className="material-symbols-outlined text-[16px] text-outline group-hover:text-on-surface">
-                            keyboard_return
-                          </span>
+                          <CornerDownLeft className="w-4 h-4 text-outline group-hover:text-on-surface" aria-hidden="true" />
                         </div>
                       </button>
                     );

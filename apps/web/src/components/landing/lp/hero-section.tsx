@@ -23,12 +23,63 @@ export function HeroSection({ copy }: { copy: LpCopy["hero"] }) {
               {copy.title}
             </h1>
             <p className="lp-hero__lede">{copy.lede}</p>
+            <form
+              action="/portal"
+              method="get"
+              role="search"
+              aria-label="Search your road or project"
+              className="mt-5 flex flex-col sm:flex-row gap-2 max-w-xl"
+            >
+              <label htmlFor="lp-hero-search" className="sr-only">
+                Search your road or project
+              </label>
+              <input
+                id="lp-hero-search"
+                name="q"
+                type="search"
+                placeholder="Search your road or project (e.g. Galle Road, Baseline)..."
+                className="min-h-11 flex-1 rounded-lg border border-border bg-surface px-3.5 text-sm text-text placeholder:text-text-muted focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+              />
+              <button
+                type="submit"
+                className="lp-btn lp-btn--primary min-h-11 shrink-0"
+              >
+                <SearchIcon aria-hidden="true" width={18} height={18} />
+                <span>Search</span>
+              </button>
+            </form>
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="Quick tasks">
+              <Link
+                href="/portal/map"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
+              >
+                Find roadworks near me
+              </Link>
+              <Link
+                href="/portal/report"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
+              >
+                Report a problem
+              </Link>
+              <Link
+                href="/portal/track"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
+              >
+                Track my request
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
+              >
+                Contact helpdesk
+              </Link>
+            </div>
             <div className="lp-hero__actions">
               <Link href={`#${LP_ANCHORS.capabilities}`} className="lp-btn lp-btn--primary">
                 {copy.ctaPrimary}
                 <ArrowRightIcon aria-hidden="true" width={18} height={18} />
               </Link>
-              <Link href={`#${LP_ANCHORS.transparency}`} className="lp-btn lp-btn--secondary">
+              <Link href="/projects" className="lp-btn lp-btn--secondary">
                 <SearchIcon aria-hidden="true" width={18} height={18} />
                 {copy.ctaSecondary}
               </Link>

@@ -61,7 +61,6 @@ export function LifecycleStepper({ copy }: { copy: LpCopy["lifecycle"] }) {
           <ol className="lp-stepper__list" aria-label={copy.listLabel}>
             {copy.stages.map((stage, index) => {
               const state = index < selected ? "done" : index === selected ? "active" : "todo";
-              const number = String(index + 1).padStart(2, "0");
               return (
                 <li key={stage.name}>
                   <button
@@ -78,12 +77,11 @@ export function LifecycleStepper({ copy }: { copy: LpCopy["lifecycle"] }) {
                     onFocus={() => setSelected(index)}
                     onKeyDown={(event) => onKeyDown(event, index)}
                   >
-                    {index === selected ? <span className="lp-step__badge">{copy.activeBadge}</span> : null}
                     <span className="lp-step__node">
                       {state === "done" ? <CheckIcon aria-hidden="true" width={18} height={18} /> : String(index + 1)}
                     </span>
                     <span className="lp-step__name">
-                      {number}. {stage.name}
+                      {stage.name}
                     </span>
                     <span className="lp-step__desc">{stage.desc}</span>
                   </button>
