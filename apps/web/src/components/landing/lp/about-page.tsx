@@ -66,7 +66,7 @@ export function AboutPage({ locale }: { locale: PublicLocale }) {
             </h1>
             <p className="lp-lede" style={{ fontSize: "20px", lineHeight: "30px", marginTop: "0.75rem" }}>
               {locale === "en"
-                ? "INFRAOS was conceived to solve the chronic challenge of uncoordinated public infrastructure excavation across Sri Lanka through authoritative spatial intelligence and inter-agency workflows."
+                ? "INFRAOS helps road, water, power, and telecom agencies share plans on one map so newly paved roads are not dug up again."
                 : page.intro}
             </p>
           </div>
