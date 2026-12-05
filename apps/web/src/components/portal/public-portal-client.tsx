@@ -2,6 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import {
+  BellRing,
+  Construction,
+  Download,
+  Landmark,
+  Leaf,
+  Megaphone,
+  Send,
+  ShieldCheck,
+  TrafficCone,
+} from "lucide-react";
 
 import { DataSourceBadge } from "@/components/common/civic-atlas-primitives";
 import type { AuthLocale } from "@/lib/auth/types";
@@ -317,7 +328,7 @@ export function PublicPortalClient() {
             href="/dashboard"
             className="h-9 px-3.5 rounded-lg bg-[#14202d] text-white text-xs font-semibold hover:bg-[#293040] transition-colors flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[16px]">shield_person</span>
+            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>Staff Workspace</span>
           </Link>
         </div>
@@ -352,9 +363,7 @@ export function PublicPortalClient() {
               }}
               className="h-10 px-3.5 bg-white border border-[#c4c6cc]/60 hover:bg-[#e9edff] text-[#141b2b] rounded-lg font-semibold text-xs flex items-center gap-2 transition-colors shadow-2xs"
             >
-              <span className="material-symbols-outlined text-[18px] text-[#a83900]">
-                notifications_active
-              </span>
+              <BellRing className="w-[18px] h-[18px] text-[#a83900]" aria-hidden="true" />
               <span>{copy.smsBtn}</span>
             </button>
             <button
@@ -362,7 +371,7 @@ export function PublicPortalClient() {
               onClick={handleExportPublicReport}
               className="h-10 px-4 bg-[#a83900] hover:bg-[#fd5a00] text-white rounded-lg font-semibold text-xs flex items-center gap-2 transition-colors shadow-2xs"
             >
-              <span className="material-symbols-outlined text-[18px]">download</span>
+              <Download className="w-[18px] h-[18px]" aria-hidden="true" />
               <span>{copy.exportBtn}</span>
             </button>
           </div>
@@ -376,7 +385,7 @@ export function PublicPortalClient() {
                 {copy.kpi1Title}
               </span>
               <span className="w-8 h-8 rounded-lg bg-[#f1f3ff] flex items-center justify-center text-[#141b2b]">
-                <span className="material-symbols-outlined text-[18px]">construction</span>
+                <Construction className="w-[18px] h-[18px]" aria-hidden="true" />
               </span>
             </div>
             <div>
@@ -400,7 +409,7 @@ export function PublicPortalClient() {
                 {copy.kpi2Title}
               </span>
               <span className="w-8 h-8 rounded-lg bg-[#f1f3ff] flex items-center justify-center text-[#a83900]">
-                <span className="material-symbols-outlined text-[18px]">account_balance</span>
+                <Landmark className="w-[18px] h-[18px]" aria-hidden="true" />
               </span>
             </div>
             <div>
@@ -424,7 +433,7 @@ export function PublicPortalClient() {
                 {copy.kpi3Title}
               </span>
               <span className="w-8 h-8 rounded-lg bg-[#ffdad6]/50 flex items-center justify-center text-[#ba1a1a]">
-                <span className="material-symbols-outlined text-[18px]">traffic</span>
+                <TrafficCone className="w-[18px] h-[18px]" aria-hidden="true" />
               </span>
             </div>
             <div>
@@ -448,7 +457,7 @@ export function PublicPortalClient() {
                 {copy.kpi4Title}
               </span>
               <span className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
-                <span className="material-symbols-outlined text-[18px]">eco</span>
+                <Leaf className="w-[18px] h-[18px]" aria-hidden="true" />
               </span>
             </div>
             <div>
@@ -889,9 +898,7 @@ export function PublicPortalClient() {
             <div className="bg-white rounded-lg border border-[#c4c6cc]/40 shadow-2xs p-4 flex flex-col gap-3">
               <div className="flex items-center justify-between border-b border-[#c4c6cc]/30 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#a83900] text-[20px]">
-                    campaign
-                  </span>
+                  <Megaphone className="w-5 h-5 text-[#a83900]" aria-hidden="true" />
                   <h2 className="text-base font-semibold text-[#141b2b]">{copy.reportTitle}</h2>
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#e9edff] text-[#44474c]">
@@ -905,20 +912,25 @@ export function PublicPortalClient() {
               {submittedRef && (
                 <div
                   role="status"
-                  className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs flex flex-col gap-1"
+                  className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs flex flex-col gap-1.5"
                 >
-                  <div className="font-bold flex items-center justify-between">
-                    <span>Public Oversight Dossier Logged: {submittedRef}</span>
+                  <div className="font-bold flex items-center justify-between gap-2">
+                    <span>
+                      Report Received — Reference: <span className="data-text">{submittedRef}</span>
+                    </span>
                     <button
                       type="button"
                       onClick={() => setSubmittedRef(null)}
-                      className="text-emerald-700 underline text-[11px]"
+                      className="min-h-11 px-2 text-emerald-800 underline text-xs font-semibold cursor-pointer"
                     >
                       New Report
                     </button>
                   </div>
                   <p>
-                    Routed to the Regional Field Inspector Queue for {incidentCorridor}.
+                    <strong>What happens next:</strong> Your report has been routed to the Regional Field Inspector Queue for {incidentCorridor}.
+                  </p>
+                  <p>
+                    <strong>Expected response time:</strong> Initial review within 24 hours.
                   </p>
                 </div>
               )}
@@ -1031,7 +1043,7 @@ export function PublicPortalClient() {
                   type="submit"
                   className="w-full h-9 bg-[#14202d] hover:bg-[#000712] text-white rounded font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[16px]">send</span>
+                  <Send className="w-4 h-4" aria-hidden="true" />
                   <span>{copy.submitReport}</span>
                 </button>
               </form>
@@ -1043,9 +1055,7 @@ export function PublicPortalClient() {
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#ffdbce]">
                   DIG-ONCE PAVEMENT MORATORIUM
                 </span>
-                <span className="material-symbols-outlined text-[18px] text-emerald-400">
-                  verified_user
-                </span>
+                <ShieldCheck className="w-[18px] h-[18px] text-emerald-400" aria-hidden="true" />
               </div>
               <p className="text-sm font-semibold text-white">
                 36-Month Newly Paved Road Protection Active

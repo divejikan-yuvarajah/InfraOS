@@ -272,8 +272,71 @@ function DataTableView<TData>({
   onClearFilters?: () => void;
 }) {
   const columns = table.getVisibleLeafColumns().length;
+  const rows = table.getRowModel().rows;
   return (
-    <Table aria-label={tableLabel}>
+    <>
+      <div className="sm:hidden divide-y divide-border" role="region" aria-label={`${tableLabel} cards`}>
+        {error ? (
+          <div className="p-4">
+            <ErrorState title={error} onRetry={onRetry} />
+          </div>
+        ) : loading ? (
+          Array.from({ length: 3 }).map((_, idx) => (
+            <div key={`card-skeleton-${idx}`} className="p-4 space-y-2.5">
+              <div className="h-4 w-2/3 animate-pulse rounded bg-surface-muted" />
+              <div className="h-4 w-1/2 animate-pulse rounded bg-surface-muted" />
+              <div className="h-4 w-3/4 animate-pulse rounded bg-surface-muted" />
+            </div>
+          ))
+        ) : rows.length === 0 ? (
+          <div className="p-4">
+            <EmptyState
+              variant={isFilteredEmpty ? "no-results" : "empty"}
+              title={
+                isFilteredEmpty
+                  ? "No records match these filters."
+                  : isEmptyDataset
+                    ? "No records available."
+                    : "No matching rows."
+              }
+              action={
+                isFilteredEmpty && onClearFilters ? (
+                  <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          </div>
+        ) : (
+          rows.map((row) => (
+            <div key={`card-${row.id}`} className="p-4 space-y-2 bg-surface">
+              {row.getVisibleCells().map((cell) => {
+                const meta = cell.column.columnDef.meta as
+                  | { label?: string; numeric?: boolean }
+                  | undefined;
+                const headerText =
+                  meta?.label ??
+                  (typeof cell.column.columnDef.header === "string"
+                    ? cell.column.columnDef.header
+                    : cell.column.id);
+                return (
+                  <div key={`card-cell-${cell.id}`} className="flex items-start justify-between gap-3 text-sm">
+                    <span className="text-xs font-medium text-text-muted shrink-0">
+                      {headerText}
+                    </span>
+                    <span className="text-right text-text min-w-0 break-words">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ))
+        )}
+      </div>
+      <div className="hidden sm:block">
+        <Table aria-label={tableLabel}>
       <TableHeader>
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id}>
@@ -366,6 +429,8 @@ function DataTableView<TData>({
         )}
       </TableBody>
     </Table>
+      </div>
+    </>
   );
 }
 

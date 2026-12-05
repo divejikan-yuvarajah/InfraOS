@@ -19,7 +19,6 @@ import {
   Mail,
   Pencil,
   Search,
-  ShieldAlert,
   ShieldCheck,
   User,
 } from "lucide-react";
@@ -52,9 +51,9 @@ type RegisterWizardFormProps = {
 };
 
 const SURVEY_STATIONS = [
-  { step: 1 as const, station: "STA 0+000" },
-  { step: 2 as const, station: "STA 0+500" },
-  { step: 3 as const, station: "STA 1+000" },
+  { step: 1 as const, station: "Step 1" },
+  { step: 2 as const, station: "Step 2" },
+  { step: 3 as const, station: "Step 3" },
 ] as const;
 
 export function RegisterWizardForm({
@@ -398,22 +397,23 @@ export function RegisterWizardForm({
         <h1 className="auth-login-title">{activeTitle}</h1>
         <p className="auth-login-subtitle">{activeSubtitle}</p>
 
-        {/* THE SURVEY LINE STEPPER: STA 0+000 -> STA 0+500 -> STA 1+000 */}
+        {/* 3-Step Registration Stepper */}
         <nav
-          aria-label="Account registration survey stations"
-          className="mt-2 rounded-xl border border-slate-200/90 bg-[#F8FAFC] px-3 py-2 shadow-2xs"
+          aria-label="Account registration steps"
+          className="relative mt-2.5 rounded-xl border border-slate-200/90 bg-[#F8FAFC] px-3 py-2.5 shadow-2xs"
         >
-          <ol className="relative flex items-center justify-between">
-            {/* Continuous Survey Track */}
+          <div className="relative">
+            {/* Continuous Track */}
             <div
-              className="pointer-events-none absolute top-1/2 right-8 left-8 h-[2px] -translate-y-1/2 bg-slate-200"
+              className="pointer-events-none absolute top-1/2 right-8 left-8 hidden h-[2px] -translate-y-1/2 bg-slate-200 sm:block"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute top-1/2 left-8 h-[2px] -translate-y-1/2 bg-[#FF5B00] transition-all duration-300"
+              className="pointer-events-none absolute top-1/2 left-8 hidden h-[2px] -translate-y-1/2 bg-[#FF5B00] transition-all duration-300 sm:block"
               style={{ width: `calc((100% - 4rem) * ${step === 1 ? 0 : step === 2 ? 0.5 : 1})` }}
               aria-hidden="true"
             />
+            <ol className="relative flex flex-wrap items-center justify-between gap-2">
 
             {SURVEY_STATIONS.map(({ step: stepNumber, station }) => {
               const isCurrent = step === stepNumber;
@@ -468,6 +468,7 @@ export function RegisterWizardForm({
               );
             })}
           </ol>
+          </div>
           <span className="sr-only">Progress {progressWidth}</span>
         </nav>
       </div>
@@ -491,29 +492,8 @@ export function RegisterWizardForm({
       {/* STEP 1 (STA 0+000): ACCOUNT DETAILS                               */}
       {/* ================================================================= */}
       {step === 1 ? (
-        <form method="post" onSubmit={handleStep1Continue} noValidate className="space-y-2.5">
-          {/* Statutory institutional identity verification notice */}
-          <div className="flex items-center gap-3 rounded-lg border border-slate-200/90 bg-[#F8FAFC] px-3 py-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#FFDBCE] text-[#A83900]">
-              <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-900">
-                Statutory Institutional Identity Verification
-              </p>
-              <p className="text-[11px] leading-snug text-slate-600">
-                Requests are validated under Gazette No. 2341/14 protocol for public
-                infrastructure clearance.
-              </p>
-            </div>
-            <span className="auth-stitch-mono hidden shrink-0 rounded border border-slate-200 bg-white px-2 py-1 text-[10px] leading-tight text-slate-600 sm:block">
-              SEC-
-              <br />
-              CLASS-1
-            </span>
-          </div>
-
-          {/* Row 1: Official Full Name & Official Agency Email */}
+        <form method="post" onSubmit={handleStep1Continue} noValidate className="space-y-3">
+          {/* Row 1: Full Name & Work Email */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <LiquidGlassInput
               id="reg-full-name"
@@ -586,7 +566,6 @@ export function RegisterWizardForm({
                     }`}
                   />
                   {copy.step1.strengthLabels[strength.score]}
-                  {strength.score === 4 ? " (94%)" : ""}
                 </span>
               }
               trailingControl={
@@ -677,7 +656,7 @@ export function RegisterWizardForm({
                 );
               })}
             </div>
-            <ul className="mt-2 grid grid-cols-1 gap-1 text-[10.5px] text-slate-600 sm:grid-cols-2">
+            <ul className="mt-2 grid grid-cols-1 gap-1 text-xs text-slate-600 sm:grid-cols-2">
               <li className="flex items-center gap-1.5">
                 <span
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -689,39 +668,21 @@ export function RegisterWizardForm({
               <li className="flex items-center gap-1.5">
                 <span
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    strength.withinMaxBytes ? "bg-[#279541]" : "bg-[#8C1F28]"
-                  }`}
-                />
-                <span>{copy.step1.ruleMaxBytes}</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                     strength.hasLetterAndNumber ? "bg-[#279541]" : "bg-slate-300"
                   }`}
                 />
                 <span>{copy.step1.ruleAlphanumeric}</span>
               </li>
-              <li className="flex items-center gap-1.5">
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    strength.hasMixedCaseOrSymbol
-                      ? "bg-[#279541]"
-                      : "bg-slate-300"
-                  }`}
-                />
-                <span>{copy.step1.ruleComplex}</span>
-              </li>
             </ul>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-2 pt-0.5 sm:flex-row">
-            <span className="hidden min-w-0 items-center gap-1.5 text-[11px] font-medium text-slate-500 sm:inline-flex">
+          <div className="flex flex-col items-center justify-between gap-2 pt-1 sm:flex-row">
+            <span className="hidden min-w-0 items-center gap-1.5 text-xs font-medium text-slate-500 sm:inline-flex">
               <ShieldCheck
                 className="h-3.5 w-3.5 shrink-0 text-[#279541]"
                 aria-hidden="true"
               />
-              <span className="truncate">Encrypted via TLS 1.3 Statutory Channel</span>
+              <span className="truncate">Protected sign-up</span>
             </span>
             <PillButton
               type="submit"
@@ -893,10 +854,10 @@ export function RegisterWizardForm({
                       className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF5B00]"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-semibold text-slate-900">
+                      <span className="block text-xs font-semibold text-slate-900">
                         {item.label}
                       </span>
-                      <span className="block truncate text-[11px] leading-tight text-slate-500">
+                      <span className="block text-[11px] leading-snug text-slate-500">
                         {item.description}
                       </span>
                     </span>
@@ -911,24 +872,12 @@ export function RegisterWizardForm({
             ) : null}
           </fieldset>
 
-          {/* Mandatory Institutional Access Callout */}
-          <div
-            role="note"
-            className="rounded-xl border border-amber-300/80 bg-amber-50/80 px-2.5 py-1.5 text-[10.5px] text-amber-950"
-          >
-            <div className="flex items-start gap-2">
-              <ShieldAlert
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C43D00]"
-                aria-hidden="true"
-              />
-              <p className="leading-snug text-slate-700">
-                <strong className="font-bold text-slate-900">
-                  {copy.step2.institutionalNoticeTitle}:{" "}
-                </strong>
-                {copy.step2.institutionalNoticeBody}
-              </p>
-            </div>
-          </div>
+          <p className="rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs leading-relaxed text-slate-600">
+            <strong className="font-semibold text-slate-800">
+              {copy.step2.institutionalNoticeTitle}:{" "}
+            </strong>
+            {copy.step2.institutionalNoticeBody}
+          </p>
 
           <div className="flex flex-col-reverse gap-2 pt-0.5 sm:flex-row">
             <button

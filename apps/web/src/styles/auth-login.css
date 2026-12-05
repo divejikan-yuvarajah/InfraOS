@@ -21,9 +21,9 @@
   --app-border: #e2e8f0;
   --app-action-bg: var(--infra-orange);
   --app-action-fg: #ffffff;
-  --font-infra-display: var(--lp-font-display, Georgia, Cambria, "Times New Roman", serif);
-  --font-infra-mono: var(--font-geist-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-family: var(--lp-font-body, var(--font-sans, system-ui)), system-ui, sans-serif;
+  --font-infra-display: var(--font-display);
+  --font-infra-mono: var(--font-mono);
+  font-family: var(--font-sans);
   box-sizing: border-box;
 }
 
@@ -41,19 +41,21 @@
 
 @media (min-width: 1024px) {
   .auth-login-root {
-    height: 100dvh;
     min-height: 100dvh;
+  }
+  .auth-login-root:not(:has(.auth-login-panel--full)) {
+    height: 100dvh;
     max-height: 100dvh;
     overflow: hidden;
   }
 }
 
 .auth-stitch-serif {
-  font-family: var(--lp-font-display, Georgia, Cambria, "Times New Roman", serif);
+  font-family: var(--font-display);
 }
 
 .auth-stitch-mono {
-  font-family: var(--font-geist-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -78,7 +80,6 @@
   .auth-workspace {
     flex-direction: row;
     align-items: stretch;
-    overflow: hidden;
   }
 }
 
@@ -145,8 +146,12 @@
 @media (min-width: 1024px) {
   .auth-login-panel {
     width: 54%;
-    overflow: hidden;
-    padding: clamp(1rem, 2.2vh, 2rem) clamp(1.75rem, 3vw, 3.25rem);
+    overflow-y: auto;
+    padding: clamp(0.85rem, 1.6vh, 1.5rem) clamp(1.5rem, 2.5vw, 2.75rem);
+  }
+  .auth-login-panel--full {
+    width: 100%;
+    background: transparent;
   }
 }
 
@@ -179,38 +184,32 @@
   }
 }
 
-/* Desktop: scale the whole auth surface with viewport height so 1080p reads
-   large and editorial while 1366x768 keeps its compact fit. */
-@media (min-width: 1024px) {
-  html:has(.auth-login-root) {
-    font-size: clamp(15px, calc(0.9vh + 9.2px), 20px);
-  }
-}
-
 /* Form Container Widths */
 .auth-login-form-wrap {
   width: 100%;
   min-width: 0;
-  max-width: 35.5rem;
+  max-width: 34rem;
   margin-inline: auto;
+  padding-block: 0.25rem;
 }
 
 @media (min-width: 1440px) {
   .auth-login-form-wrap {
-    max-width: 38.5rem;
+    max-width: 36rem;
   }
 }
 
 .auth-register-form-wrap {
   width: 100%;
   min-width: 0;
-  max-width: 44rem;
+  max-width: 42rem;
   margin-inline: auto;
+  padding-block: 0.75rem;
 }
 
 @media (min-width: 1440px) {
   .auth-register-form-wrap {
-    max-width: 48rem;
+    max-width: 45rem;
   }
 }
 
@@ -235,7 +234,7 @@
 
 @media (min-width: 1024px) {
   .auth-liquid-card {
-    padding: clamp(1.75rem, 2.5vh, 2.6rem) clamp(2rem, 2.5vw, 2.85rem);
+    padding: clamp(1.1rem, 1.8vh, 1.65rem) clamp(1.5rem, 2.2vw, 2.25rem);
   }
 }
 
@@ -260,8 +259,8 @@
 }
 
 .auth-login-title {
-  font-family: var(--lp-font-display, Georgia, Cambria, "Times New Roman", serif);
-  font-size: clamp(1.6rem, 3vh + 0.5rem, 2.7rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vh + 0.4rem, 1.95rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.14;

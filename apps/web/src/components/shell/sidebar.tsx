@@ -16,6 +16,7 @@ import {
 import type { AuthLocale } from "@/lib/auth/types";
 import type { ShellCopy } from "./shell-copy";
 import { SidebarNavGroup, type NavBadgeCounts } from "./sidebar-nav-group";
+import { useViewMode } from "./view-mode-toggle";
 
 export function Sidebar({
   pathname,
@@ -46,7 +47,22 @@ export function Sidebar({
     Record<string, boolean>
   >({});
 
-  const groups = getPrimaryNavForRole(role);
+  const [viewMode] = useViewMode();
+  const allGroups = getPrimaryNavForRole(role);
+  const groups =
+    viewMode === "simple"
+      ? (() => {
+          let remaining = 6;
+          return allGroups
+            .map((group) => {
+              if (remaining <= 0) return null;
+              const items = group.items.slice(0, remaining);
+              remaining -= items.length;
+              return items.length > 0 ? { ...group, items } : null;
+            })
+            .filter((g): g is NonNullable<typeof g> => g !== null);
+        })()
+      : allGroups;
 
   const toggleSection = (href: string) => {
     setExpandedSections((prev) => ({ ...prev, [href]: !prev[href] }));

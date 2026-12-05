@@ -89,7 +89,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
       method="post"
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-3"
+      className="space-y-2.5"
       aria-describedby={availability !== "live" ? statusId : undefined}
     >
       {availability !== "live" ? (
@@ -186,7 +186,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
         required
         label={copy.passwordLabel}
         icon={<Lock className="h-4.5 w-4.5" />}
-        placeholder="Enter statutory authorization key"
+        placeholder="Enter your password"
         value={password}
         onChange={(event) => {
           setPassword(event.target.value);
@@ -209,7 +209,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
             onClick={() => setShowPassword((current) => !current)}
             aria-pressed={showPassword}
             aria-label={showPassword ? copy.hidePassword : copy.showPassword}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[#FF5B00] focus-visible:outline-none"
+            className="inline-flex size-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[#FF5B00] focus-visible:outline-none cursor-pointer"
           >
             {showPassword ? (
               <EyeOff className="h-4.5 w-4.5" aria-hidden="true" />
@@ -237,18 +237,8 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
         </span>
       </div>
 
-      {/* Primary Curved Pill CTA with Survey Target Node */}
-      <div className="relative pt-1">
-        <div
-          className="pointer-events-none absolute top-1/2 -left-5 hidden -translate-y-1/2 items-center justify-center lg:flex"
-          aria-hidden="true"
-        >
-          <span className="relative flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5B00] opacity-75" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-[#FF5B00] shadow-xs" />
-          </span>
-        </div>
-
+      {/* Primary Curved Pill CTA */}
+      <div className="pt-1">
         <PillButton type="submit" disabled={submitting}>
           {submitting ? (
             <>
@@ -264,23 +254,12 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
         </PillButton>
       </div>
 
-      {/* Statutory Security & Quick Role Assistance Panel */}
-      <div className="rounded-xl border border-slate-200/90 bg-[#F8FAFC] p-3 text-left">
-        <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800">
+      {/* Demo Quick Fill */}
+      <div className="rounded-xl border border-slate-200/90 bg-[#F8FAFC] px-3 py-2 text-left">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 mr-1">
             <ShieldCheck className="h-3.5 w-3.5 text-[#279541]" aria-hidden="true" />
-            Statutory GovTech Clearance
-          </span>
-          <span className="auth-stitch-mono rounded bg-white px-2 py-0.5 text-[9.5px] font-semibold text-slate-600 border border-slate-200 shadow-2xs">
-            TLS 1.3 FIPS-140-3
-          </span>
-        </div>
-        <p className="text-[11px] leading-relaxed text-slate-600">
-          Authorized personnel only. Multi-agency sessions are recorded and audited under Gazette No. 2341/14.
-        </p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200/80 pt-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Quick Fill:
+            Demo:
           </span>
           <button
             type="button"
@@ -288,7 +267,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("superadmin@infraos.test");
               setPassword("Admin@12345678");
             }}
-            className="rounded-full border border-orange-200 bg-orange-50/50 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#A83900] shadow-2xs transition-colors hover:border-[#FF5B00] hover:bg-orange-100/60 hover:text-[#FF5B00]"
+            className="rounded-full border border-orange-200 bg-orange-50/70 px-2.5 py-1 text-xs font-semibold text-[#A83900] transition-colors hover:border-[#FF5B00] hover:bg-orange-100/60 hover:text-[#FF5B00] cursor-pointer"
           >
             Super Admin
           </button>
@@ -298,7 +277,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("officer@transport.gov.lk");
               setPassword("GovPass#2025");
             }}
-            className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00]"
+            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
           >
             RDA Officer
           </button>
@@ -308,7 +287,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("director@rda.gov.lk");
               setPassword("GovPass#2025");
             }}
-            className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00]"
+            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
           >
             Agency Director
           </button>
@@ -318,29 +297,26 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("engineer@ceb.lk");
               setPassword("GovPass#2025");
             }}
-            className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00]"
+            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
           >
             CEB Engineer
           </button>
         </div>
       </div>
 
-      {/* Institutional Account Creation / Invitation Footer */}
-      <div className="mt-2.5 border-t border-slate-200/80 pt-2.5 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs">
+      {/* Account Creation Footer */}
+      <div className="mt-2 border-t border-slate-200/80 pt-2 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs">
           <span className="font-medium text-slate-600">
-            New officer or agency director?
+            {copy.newOfficerPrompt}
           </span>
           <Link
             href={registerPathForLocale(locale)}
-            className="font-bold text-[#A83900] transition-colors hover:text-[#FF5B00] hover:underline"
+            className="inline-flex min-h-8 items-center font-bold text-[#A83900] transition-colors hover:text-[#FF5B00] hover:underline"
           >
-            Create an Account (Invitation Only)
+            {copy.createAccountLink}
           </Link>
         </div>
-        <p className="mx-auto mt-1 max-w-md text-[10.5px] leading-snug text-slate-500">
-          {copy.onboardingNotice}
-        </p>
       </div>
     </form>
   );

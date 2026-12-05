@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import {
   Geist,
-  Geist_Mono,
-  Manrope,
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
+  Public_Sans,
+  Space_Grotesk,
+  Space_Mono,
 } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -17,19 +18,26 @@ import { getPublicCopy } from "@/lib/landing/messages";
 import "./globals.css";
 
 const geistSans = Geist({
-  variable: "--font-sans",
+  variable: "--font-geist",
   subsets: ["latin"],
   display: "swap",
 });
 
-const manrope = Manrope({
-  variable: "--font-display",
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  weight: ["400", "700"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -47,6 +55,9 @@ const notoTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://infraos.gov.lk",
+  ),
   title: {
     default: "INFRAOS",
     template: "%s · INFRAOS",
@@ -67,16 +78,8 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${publicSans.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${notoSinhala.variable} ${notoTamil.variable} h-full antialiased`}
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300..900;1,300..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-        />
-      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a
           href={`#${MAIN_CONTENT_ID}`}

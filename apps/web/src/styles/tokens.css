@@ -104,11 +104,12 @@
    * ======================================================================== */
   --font-family-sans-fallback: ui-sans-serif, system-ui, "Segoe UI", roboto,
     "Noto Sans", "Noto Sans Tamil", "Noto Sans Sinhala", sans-serif;
-  --font-family-sans: var(--font-sans), var(--font-sinhala), var(--font-tamil),
+  --font-family-sans: var(--font-geist), var(--font-sinhala), var(--font-tamil),
     var(--font-family-sans-fallback);
-  --font-family-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code",
+  --font-family-mono: var(--font-space-mono), ui-monospace, "Cascadia Code",
     "Segoe UI Mono", monospace;
-  --font-display: var(--font-family-sans);
+  --font-display: var(--font-space-grotesk), var(--font-sinhala),
+    var(--font-tamil), var(--font-family-sans-fallback);
   --mc-canvas: var(--background);
 
   /* Motion tokens (Phase 5b: calm, subtle, consistent) */
@@ -118,13 +119,13 @@
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 
   --font-size-display: clamp(2rem, 1.75rem + 1vw, 2.5rem);
-  --font-size-page-title: 1.5rem;
-  --font-size-section-title: 1.125rem;
-  --font-size-card-title: 1rem;
-  --font-size-body: 0.875rem;
-  --font-size-body-small: 0.8125rem;
-  --font-size-table: 0.8125rem;
-  --font-size-label: 0.8125rem;
+  --font-size-page-title: 1.75rem;
+  --font-size-section-title: 1.25rem;
+  --font-size-card-title: 1.125rem;
+  --font-size-body: 1rem;
+  --font-size-body-small: 0.875rem;
+  --font-size-table: 0.875rem;
+  --font-size-label: 0.875rem;
   --font-size-caption: 0.75rem;
   --font-size-eyebrow: 0.75rem;
   --font-size-metric: 1.75rem;
@@ -134,7 +135,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  --line-height-body: 1.55;
+  --line-height-body: 1.6;
   --line-height-heading: 1.25;
   --line-height-compact: 1.35;
   --line-height-metric: 1.15;

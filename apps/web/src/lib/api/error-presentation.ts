@@ -34,8 +34,8 @@ function fromErrorCode(code: string): Omit<FeedbackPresentation, "requestId"> {
     case "SESSION_EXPIRED":
       return {
         kind: "unauthenticated",
-        title: "Sign in required",
-        description: "Sign in is required before this view can load.",
+        title: "Your session has ended",
+        description: "Please sign in again to continue viewing this page.",
         showRetry: false,
       };
     case "FORBIDDEN":
@@ -45,14 +45,16 @@ function fromErrorCode(code: string): Omit<FeedbackPresentation, "requestId"> {
       return {
         kind: "forbidden",
         title: "Access not available",
-        description: "You do not have permission to view this content.",
+        description:
+          "Your account does not have permission to open this item. Contact your agency administrator if you need access.",
         showRetry: false,
       };
     case "RESOURCE_NOT_FOUND":
       return {
         kind: "not-found",
-        title: "Record not available",
-        description: "The requested record could not be found or is no longer available.",
+        title: "Record not found",
+        description:
+          "We could not find the item you asked for—it may have been moved or removed. Check the link or go back to the list.",
         showRetry: false,
       };
     case "CONFLICT_DETECTED":
@@ -60,22 +62,25 @@ function fromErrorCode(code: string): Omit<FeedbackPresentation, "requestId"> {
     case "INVALID_STATE_TRANSITION":
       return {
         kind: "conflict",
-        title: "Update conflict",
-        description: "This record changed or conflicts with existing work. Review and try again.",
+        title: "Someone else updated this record",
+        description:
+          "This item changed while you were editing it, or it overlaps with another scheduled job. Refresh the page, review the latest details, and try again.",
         showRetry: true,
       };
     case "RATE_LIMITED":
       return {
         kind: "rate-limit",
-        title: "Too many requests",
-        description: "Wait a moment and try again.",
+        title: "Too many requests right now",
+        description:
+          "You have sent several requests in a short time. Please wait a few seconds and try again.",
         showRetry: true,
       };
     case "VALIDATION_ERROR":
       return {
         kind: "validation-delegate",
-        title: "Check the form",
-        description: "Correct the highlighted fields and try again.",
+        title: "Please check the highlighted fields",
+        description:
+          "Some required details are missing or need fixing. Review the messages under the highlighted boxes and submit again.",
         showRetry: false,
       };
     case "INTERNAL_ERROR":
@@ -83,15 +88,17 @@ function fromErrorCode(code: string): Omit<FeedbackPresentation, "requestId"> {
     case "NOT_READY":
       return {
         kind: "server",
-        title: "Service unavailable",
-        description: "The service could not complete the request. Try again later.",
+        title: "Service temporarily unavailable",
+        description:
+          "Our servers could not finish your request right now. Wait a moment and click Retry, or contact the helpdesk if this keeps happening.",
         showRetry: true,
       };
     default:
       return {
         kind: "unknown",
-        title: "Something went wrong",
-        description: "The request could not be completed.",
+        title: "We could not complete your request",
+        description:
+          "An unexpected problem stopped this action. Try again in a moment, or refresh the page.",
         showRetry: true,
       };
   }
