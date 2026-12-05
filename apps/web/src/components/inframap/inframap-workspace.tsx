@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ActivityIcon, CommandIcon, CopyIcon, CrosshairIcon, DownloadIcon, FilterIcon, HelpCircleIcon, LayersIcon, MapPinOffIcon, MaximizeIcon, MenuIcon, MinimizeIcon, RefreshCwIcon, SearchIcon, TargetIcon, XIcon } from "lucide-react";
+import { ActivityIcon, ChevronDownIcon, CommandIcon, CopyIcon, CrosshairIcon, DownloadIcon, FilterIcon, HelpCircleIcon, LayersIcon, MapPinOffIcon, MaximizeIcon, MenuIcon, MinimizeIcon, MoreHorizontalIcon, RefreshCwIcon, SearchIcon, TargetIcon, XIcon } from "lucide-react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -40,6 +40,7 @@ import { AppliedChips, FilterPanel } from "./filter-panel";
 import { FeatureDrawer, ResizeHandle, type DetailState, type DrawerTab } from "./feature-drawer";
 import { InframapMap, type CameraRequest, type CaptureFn, type Hover, type MapPadding, type Readout, type Selection } from "./inframap-map";
 import { HoverCard, Legend, OverlapChooser, type EvidenceState } from "./inframap-parts";
+import { InframapIntelligencePanels } from "./inframap-intelligence-panels";
 import { LinkFallbackDialog, SavedViewsDialog } from "./saved-views";
 import { SearchBox } from "./search-box";
 
@@ -125,7 +126,8 @@ export function InframapWorkspace() {
   const [pin, setPin] = useState<[number, number] | null>(null);
   const [placeOutline, setPlaceOutline] = useState<{ type: "Polygon"; coordinates: number[][][] } | null>(null);
   const [scope, setScope] = useState<"view" | "all">("all");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [basemap, setBasemap] = useState<BasemapChoice>("liberty");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
@@ -293,7 +295,7 @@ export function InframapWorkspace() {
   const searchKey = useMemo(() => [...keys.key("inframap", "q"), ufParams(uf), viewport?.bbox.join(",") ?? ""], [keys, uf, viewport]);
 
   const onSearchItem = useCallback((item: SearchItem, _q: string, siblings: SearchItem[]) => {
-    setPanel(null); setSidebarOpen(false);
+    setPanel(null);
     if (item.layer === "places") {
       if (item.geometryHint?.kind === "bbox") {
         const [w, s, e, n] = item.geometryHint.bbox;
@@ -322,7 +324,7 @@ export function InframapWorkspace() {
   const onCoordinates = useCallback((c: { lat: number; lng: number }) => {
     setPin([c.lng, c.lat]);
     setCamera({ point: [c.lng, c.lat], zoom: 14 });
-    setPanel(null); setSidebarOpen(false);
+    setPanel(null);
   }, [setCamera]);
 
   // ----- view state: apply / serialise / share -----
@@ -547,7 +549,7 @@ export function InframapWorkspace() {
               onClick={() => setSidebarOpen((o) => !o)}
             >
               <LayersIcon aria-hidden="true" />
-              {sidebarOpen ? "Focus Mode (Hide Panels)" : copy.toolbar.showPanel}
+              {sidebarOpen ? "Focus Mode" : copy.toolbar.showPanel}
             </button>
           ) : null}
           <span className="im-fresh" role="status">{updatedText}</span>
@@ -555,13 +557,30 @@ export function InframapWorkspace() {
           <button type="button" className="rs-btn" onClick={() => setPaletteOpen(true)} aria-label={c3.pal.open} title={c3.pal.hint}><CommandIcon aria-hidden="true" />{!isPhone ? c3.pal.hint : null}</button>
           <button type="button" className="rs-btn" onClick={() => { if (isPhone) openPanel("filters"); else { setFiltersOpen((o) => !o); setSidebarOpen(true); } }} aria-expanded={filtersOpen}><FilterIcon aria-hidden="true" />{c3.fp.open}{filterCount ? <small className="im-count">{filterCount}</small> : null}</button>
           <button type="button" className="rs-btn" onClick={refreshAll}><RefreshCwIcon aria-hidden="true" />{!isPhone ? copy.toolbar.refresh : <span className="sr-only">{copy.toolbar.refresh}</span>}</button>
-          <button type="button" className="rs-btn" onClick={() => setResetKey((n) => n + 1)}><CrosshairIcon aria-hidden="true" />{!isPhone ? copy.controls.reset : <span className="sr-only">{copy.controls.reset}</span>}</button>
-          <button type="button" className="rs-btn" onClick={copyLink}><CopyIcon aria-hidden="true" />{!isPhone ? c3.share.copy : <span className="sr-only">{c3.share.copy}</span>}</button>
-          <button type="button" className="rs-btn" onClick={() => setHealthOpen(true)}><ActivityIcon aria-hidden="true" /><span className={isPhone ? "sr-only" : undefined}>{c3.hl.title}</span></button>
-          <button type="button" className="rs-btn" onClick={() => setBriefOpen(true)}>{c3.brief.title}</button>
-          <button type="button" className="rs-btn" onClick={() => setViewsOpen(true)}>{c3.share.views}</button>
+          <div className="im-tools-wrap">
+            <button
+              type="button"
+              className="rs-btn"
+              aria-expanded={toolsOpen}
+              aria-haspopup="menu"
+              onClick={() => setToolsOpen((o) => !o)}
+            >
+              <MoreHorizontalIcon aria-hidden="true" />
+              {!isPhone ? <span>Tools</span> : <span className="sr-only">Tools</span>}
+              <ChevronDownIcon aria-hidden="true" />
+            </button>
+            {toolsOpen ? (
+              <div className="im-tools-menu" role="menu" aria-label="Map tools">
+                <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); setResetKey((n) => n + 1); }}><CrosshairIcon aria-hidden="true" />{copy.controls.reset}</button>
+                <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); setHealthOpen(true); }}><ActivityIcon aria-hidden="true" />{c3.hl.title}</button>
+                <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); setBriefOpen(true); }}><SearchIcon aria-hidden="true" />{c3.brief.title}</button>
+                <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); setViewsOpen(true); }}><LayersIcon aria-hidden="true" />{c3.share.views}</button>
+                <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); copyLink(); }}><CopyIcon aria-hidden="true" />{c3.share.copy}</button>
+                <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); setKeysOpen(true); }}><HelpCircleIcon aria-hidden="true" />{c3.keys.title}</button>
+              </div>
+            ) : null}
+          </div>
           <button type="button" className="rs-btn" onClick={toggleFullscreen} aria-pressed={fullscreen}>{fullscreen ? <MinimizeIcon aria-hidden="true" /> : <MaximizeIcon aria-hidden="true" />}<span className={isPhone ? "sr-only" : undefined}>{fullscreen ? copy.toolbar.exitFullscreen : copy.toolbar.fullscreen}</span></button>
-          <button type="button" className="rs-btn" onClick={() => setKeysOpen(true)} aria-label={c3.keys.title}><HelpCircleIcon aria-hidden="true" /></button>
         </div>
         <AppliedChips uf={uf} setUf={setUf} copy={copy} c3={c3} locale={locale} facets={facetsQ.data} />
         {forbiddenAll ? <p className="im-note" role="alert">{copy.states.forbidden}</p> : null}
@@ -583,6 +602,25 @@ export function InframapWorkspace() {
               </div>
               {searchBox("im-search", false)}
               {deck}
+              <InframapIntelligencePanels
+                data={data}
+                shown={shown}
+                available={available}
+                copy={copy}
+                selected={selected}
+                activeAgencyIds={uf.agencyId}
+                onSelectFeature={(sel, title) => select(sel, title, { fit: false })}
+                onToggleAgency={(agencyId) =>
+                  setUf((cur) => ({
+                    ...cur,
+                    agencyId: cur.agencyId.includes(agencyId)
+                      ? cur.agencyId.filter((x) => x !== agencyId)
+                      : [...cur.agencyId, agencyId].slice(-12),
+                  }))
+                }
+                onToggleLayer={(layer) => setVisible((v) => ({ ...v, [layer]: !v[layer] }))}
+                onCamera={setCamera}
+              />
               <details id="im-filters" className="im-fdetails" open={filtersOpen} onToggle={(e) => setFiltersOpen((e.currentTarget as HTMLDetailsElement).open)}>
                 <summary>{c3.fp.heading}{filterCount ? <small className="im-count">{filterCount}</small> : null}</summary>
                 {filtersOpen ? filtersUi : null}

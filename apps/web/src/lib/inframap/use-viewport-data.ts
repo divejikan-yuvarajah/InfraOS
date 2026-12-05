@@ -36,6 +36,9 @@ type Args = {
   profile: DeviceProfile;
 };
 
+const SRI_LANKA_FALLBACK_BBOX: Bbox = [79.4, 5.8, 82.0, 9.9];
+const SRI_LANKA_FALLBACK_ZOOM = 7.5;
+
 export function useViewportData({ userId, keyOf, shown, uf, profile }: Args) {
   const [viewport, setViewport] = useState<{ bbox: Bbox; zoom: number } | null>(null);
   const [fetched, setFetched] = useState<{ bbox: Bbox; zoom: number } | null>(null);
@@ -44,6 +47,20 @@ export function useViewportData({ userId, keyOf, shown, uf, profile }: Args) {
   const stats = useRef<PipelineStats>({ requests: 0, lastMs: null, lastLayer: null });
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    if (!userId || lastFetched.current) return;
+    const fallbackTimer = setTimeout(() => {
+      if (lastFetched.current) return;
+      const next = {
+        bbox: fetchBboxFor(SRI_LANKA_FALLBACK_BBOX, SRI_LANKA_FALLBACK_ZOOM, profile.gridMultiplier),
+        zoom: SRI_LANKA_FALLBACK_ZOOM,
+      };
+      lastFetched.current = next;
+      setViewport({ bbox: SRI_LANKA_FALLBACK_BBOX, zoom: SRI_LANKA_FALLBACK_ZOOM });
+      setFetched(next);
+    }, 500);
+    return () => clearTimeout(fallbackTimer);
+  }, [userId, profile.gridMultiplier]);
   const onViewport = useCallback((bbox: Bbox, zoom: number) => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
