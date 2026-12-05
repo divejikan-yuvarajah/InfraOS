@@ -189,8 +189,8 @@ const en: LpCopy = {
   },
   hero: {
     badge: "Academic Research Prototype — Western Province Pilot",
-    title: "National Infrastructure Intelligence & Coordination Platform",
-    lede: "Unifying civic agencies, utility providers, and contractors across Sri Lanka to eliminate repeated road excavations through predictive coordination.",
+    title: "Coordinate Roadworks. Stop Digging Twice.",
+    lede: "One shared map and schedule for road, water, power, and telecom teams—so newly paved roads stay intact and traffic delays drop.",
     ctaPrimary: "See How It Works",
     ctaSecondary: "View Public Projects",
     stats: [
@@ -449,8 +449,8 @@ const si: LpCopy = {
   },
   hero: {
     badge: "ව්‍යවස්ථාපිත ප්‍රජා සේවා නියමු ව්‍යාපෘතිය 2025",
-    title: "ජාතික යටිතල පහසුකම් බුද්ධි හා සම්බන්ධීකරණ වේදිකාව",
-    lede: "පුරෝකථන සම්බන්ධීකරණය මගින් නැවත නැවත මාර්ග කැණීම් නැති කිරීම සඳහා ශ්‍රී ලංකාව පුරා සිවිල් ආයතන, උපයෝගිතා සපයන්නන් සහ කොන්ත්‍රාත්කරුවන් ඒකාබද්ධ කරයි.",
+    title: "මාර්ග වැඩ සම්බන්ධීකරණය. දෙවරක් කැණීම නවත්වන්න.",
+    lede: "මාර්ග, ජල, විදුලි සහ විදුලි සංදේශ කණ්ඩායම් සඳහා එක් හවුල් සිතියමක් සහ කාලසටහනක්—නව මාර්ග ආරක්ෂා කර රථවාහන තදබදය අඩු කරයි.",
     ctaPrimary: "ක්‍රියා කරන ආකාරය බලන්න",
     ctaSecondary: "ප්‍රසිද්ධ ව්‍යාපෘති බලන්න",
     stats: [
@@ -692,8 +692,8 @@ const ta: LpCopy = {
   },
   hero: {
     badge: "சட்டப்பூர்வ பொதுச் சேவை முன்னோடித் திட்டம் 2025",
-    title: "தேசிய உள்கட்டமைப்பு நுண்ணறிவு & ஒருங்கிணைப்பு தளம்",
-    lede: "முன்கணிப்பு ஒருங்கிணைப்பு மூலம் மீண்டும் மீண்டும் நடக்கும் சாலை அகழ்வுகளை இல்லாமல் செய்ய, இலங்கை முழுவதும் குடிமை நிறுவனங்கள், பயன்பாட்டு வழங்குநர்கள் மற்றும் ஒப்பந்ததாரர்களை ஒன்றிணைக்கிறது.",
+    title: "சாலைப் பணிகளை ஒருங்கிணைப்போம். இருமுறை தோண்டுவதை நிறுத்துவோம்.",
+    lede: "சாலை, நீர், மின்சாரம் மற்றும் தொலைத்தொடர்பு குழுக்களுக்கான ஒற்றை வரைபடம் மற்றும் அட்டவணை—புதிய சாலைகளைப் பாதுகாத்து போக்குவரத்து நெரிசலைக் குறைக்கிறது.",
     ctaPrimary: "இது எவ்வாறு செயல்படுகிறது எனப் பார்",
     ctaSecondary: "பொதுத் திட்டங்களைப் பார்",
     stats: [

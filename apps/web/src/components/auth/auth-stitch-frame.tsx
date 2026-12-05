@@ -58,24 +58,24 @@ const SIGNUP_CORRIDOR_COPY: Record<
     headlineLead: "Build Better Infrastructure.",
     headlineAccent: "Together.",
     subtitle:
-      "Join a coordinated digital workspace designed to help authorized institutions manage infrastructure assets, resolve alignment conflicts, and maintain operational transparency across national public works.",
+      "Join one shared workspace to plan roadworks, avoid digging twice, and keep public projects on track.",
     pins: ["Coordinate", "Monitor", "Improve"],
-    sectionTitle: "A CONNECTED INFRASTRUCTURE WORKSPACE",
+    sectionTitle: "ONE SHARED WORKSPACE",
     cards: [
       {
         code: "01 — SYNC",
-        title: "Cross-Agency",
-        desc: "Eliminate repeated excavations",
+        title: "Work Together",
+        desc: "Stop repeated road digging",
       },
       {
         code: "02 — VERIFY",
-        title: "Audit Trail",
-        desc: "Immutable permit history",
+        title: "Clear History",
+        desc: "Track every approval",
       },
       {
         code: "03 — RESOLVE",
-        title: "Early Conflict",
-        desc: "Geospatial corridor alerts",
+        title: "Early Alerts",
+        desc: "Spot schedule overlaps early",
       },
     ],
     footerLeft: "Connecting institutions. Coordinating progress.",
@@ -477,10 +477,10 @@ export function AuthStitchFrame({
                   {/* Bottom Datum & Chainage Readout */}
                   <div className="auth-stitch-mono absolute right-3 bottom-2.5 left-3 flex items-center justify-between text-[9.5px] tracking-wider text-white">
                     <span className="rounded bg-slate-900/75 px-2 py-0.5">
-                      CAD.CH: 0+840 — 2+420
+                      Colombo – Kadawatha Road
                     </span>
                     <span className="rounded bg-slate-900/75 px-2 py-0.5">
-                      SRI LANKA DATUM 1999 (SLD99)
+                      Official Sri Lanka Road Map
                     </span>
                   </div>
                 </div>
@@ -488,10 +488,10 @@ export function AuthStitchFrame({
                 {/* Editorial Plate Caption */}
                 <div className="flex items-center justify-between gap-2 bg-white px-3.5 py-2">
                   <span className="auth-stitch-mono truncate text-[10px] text-slate-500">
-                    Plate 1.0 — Southern Expressway &amp; Kadawatha Interchange corridor • Sri Lanka National Road Network
+                    Southern Expressway &amp; Kadawatha Interchange · Sri Lanka Road Network
                   </span>
                   <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#A83900]">
-                    GIS Synchronized
+                    Live Map Sync
                   </span>
                 </div>
               </div>
@@ -653,7 +653,7 @@ export function AuthStitchFrame({
                       </span>
                     </div>
                     <p className="text-[10px] font-medium text-slate-500 truncate">
-                      RDA • NWSDB • CEB • SLD99 Grid
+                      RDA • NWSDB • CEB • Shared Road Map
                     </p>
                   </div>
                 </div>
