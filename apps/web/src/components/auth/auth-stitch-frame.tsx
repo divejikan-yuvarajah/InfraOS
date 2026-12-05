@@ -3,11 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  Activity,
   Compass,
-  Eye,
   Flag,
-  GitCompareArrows,
   Scale,
 } from "lucide-react";
 
@@ -58,24 +55,24 @@ const SIGNUP_CORRIDOR_COPY: Record<
     headlineLead: "Build Better Infrastructure.",
     headlineAccent: "Together.",
     subtitle:
-      "Join a coordinated digital workspace designed to help authorized institutions manage infrastructure assets, resolve alignment conflicts, and maintain operational transparency across national public works.",
+      "Join one shared workspace to plan roadworks, avoid digging twice, and keep public projects on track.",
     pins: ["Coordinate", "Monitor", "Improve"],
-    sectionTitle: "A CONNECTED INFRASTRUCTURE WORKSPACE",
+    sectionTitle: "ONE SHARED WORKSPACE",
     cards: [
       {
         code: "01 — SYNC",
-        title: "Cross-Agency",
-        desc: "Eliminate repeated excavations",
+        title: "Work Together",
+        desc: "Stop repeated road digging",
       },
       {
         code: "02 — VERIFY",
-        title: "Audit Trail",
-        desc: "Immutable permit history",
+        title: "Clear History",
+        desc: "Track every approval",
       },
       {
         code: "03 — RESOLVE",
-        title: "Early Conflict",
-        desc: "Geospatial corridor alerts",
+        title: "Early Alerts",
+        desc: "Spot schedule overlaps early",
       },
     ],
     footerLeft: "Connecting institutions. Coordinating progress.",
@@ -145,7 +142,6 @@ export function AuthStitchFrame({
   const privacyHref = publicInfoPath(locale, "privacy");
   const accessibilityHref = publicInfoPath(locale, "accessibility");
 
-  const pillarIcons = [Eye, GitCompareArrows, Activity] as const;
   const isRegister = variant === "register";
 
   return (
@@ -161,11 +157,12 @@ export function AuthStitchFrame({
 
       {/* Main 100dvh Split-Screen Workspace */}
       <div className="auth-workspace">
-        {/* LEFT PANEL: "The Field" — Documentary Engineering & Spatial HUD */}
-        <aside
-          className="auth-login-corridor auth-topo-bg"
-          aria-label="InfraOS National Infrastructure Intelligence"
-        >
+        {/* LEFT PANEL: "The Field" — Documentary Engineering & Spatial HUD (Login & Recovery only) */}
+        {!isRegister ? (
+          <aside
+            className="auth-login-corridor auth-topo-bg"
+            aria-label="InfraOS National Infrastructure Intelligence"
+          >
           {/* Watermark Topographic Contour Background (Inline SVG) */}
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full opacity-30"
@@ -472,77 +469,25 @@ export function AuthStitchFrame({
                     <span className="h-2 w-2 rounded-full bg-[#FF5B00] ring-3 ring-[#FF5B00]/25" />
                   </div>
 
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
-
-                  {/* Bottom Datum & Chainage Readout */}
-                  <div className="auth-stitch-mono absolute right-3 bottom-2.5 left-3 flex items-center justify-between text-[9.5px] tracking-wider text-white">
-                    <span className="rounded bg-slate-900/75 px-2 py-0.5">
-                      CAD.CH: 0+840 — 2+420
-                    </span>
-                    <span className="rounded bg-slate-900/75 px-2 py-0.5">
-                      SRI LANKA DATUM 1999 (SLD99)
-                    </span>
-                  </div>
-                </div>
-
-                {/* Editorial Plate Caption */}
-                <div className="flex items-center justify-between gap-2 bg-white px-3.5 py-2">
-                  <span className="auth-stitch-mono truncate text-[10px] text-slate-500">
-                    Plate 1.0 — Southern Expressway &amp; Kadawatha Interchange corridor • Sri Lanka National Road Network
-                  </span>
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#A83900]">
-                    GIS Synchronized
-                  </span>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
                 </div>
               </div>
 
-              {/* 3 Capability Pillars + Bottom System Flow Strip */}
-              <div className="relative z-10 space-y-2">
-                <div className="grid grid-cols-3 gap-2">
-                  {copy.corridorPillars.map((pillar, index) => {
-                    const Icon = pillarIcons[index] ?? Eye;
-                    return (
-                      <div
-                        key={pillar.title}
-                        className="rounded-xl border border-white/90 bg-white/85 p-2.5 shadow-2xs backdrop-blur-md"
-                      >
-                        <div className="mb-1 flex items-center gap-1.5 text-[#A83900]">
-                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <h3 className="text-[11px] font-bold text-slate-900">
-                            {pillar.title}
-                          </h3>
-                        </div>
-                        <p className="text-[10.5px] leading-snug text-slate-600">
-                          {pillar.body}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* System Flow Strip */}
-                <div className="flex items-center justify-between rounded-xl bg-[#ECEEF0] px-3 py-1.5 text-[10.5px] font-semibold text-slate-600">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF5B00]" />
-                    <span>RDA</span>
-                    <span className="text-slate-400">→</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FEB600]" />
-                    <span>NWSDB &amp; CEB</span>
-                    <span className="text-slate-400">→</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#279541]" />
-                    <span>UDA Coordinated</span>
-                  </div>
-                  <span className="auth-stitch-mono text-[10px] text-slate-500">
-                    InfraOS v4.2 Statutory Gateway
-                  </span>
-                </div>
+              {/* Minimal Bottom Summary */}
+              <div className="relative z-10 flex items-center justify-between rounded-xl bg-white/80 px-4 py-2.5 text-xs font-medium text-slate-600 backdrop-blur-sm border border-white/90">
+                <span>{copy.corridorFooter}</span>
+                <span className="auth-stitch-mono text-[11px] font-semibold text-[#A83900]">
+                  INFRAOS
+                </span>
               </div>
             </>
           )}
-        </aside>
+          </aside>
+        ) : null}
 
-        {/* CENTER DIVIDER: Signature Survey Line & Chainage Ruler */}
-        <div className="auth-survey-ruler" aria-hidden="true">
+        {/* CENTER DIVIDER: Signature Survey Line & Chainage Ruler (Login & Recovery only) */}
+        {!isRegister ? (
+          <div className="auth-survey-ruler" aria-hidden="true">
           <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-slate-200" />
 
           {/* Dynamic Signature Survey Line SVG */}
@@ -611,10 +556,30 @@ export function AuthStitchFrame({
               ))}
             </div>
           )}
-        </div>
+          </div>
+        ) : null}
 
-        {/* RIGHT PANEL: "The Entrance" — Active Form & Statutory Footnote */}
-        <section className="auth-login-panel">
+        {/* RIGHT PANEL: "The Entrance" — Active Form & Footnote */}
+        <section
+          className={
+            isRegister
+              ? "auth-login-panel auth-login-panel--full relative overflow-x-hidden"
+              : "auth-login-panel"
+          }
+        >
+          {isRegister ? (
+            <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+              <Image
+                src="/landing/lp/aerial-highway.jpg"
+                alt=""
+                fill
+                sizes="100vw"
+                priority
+                className="object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-50/90 via-white/84 to-orange-50/78 backdrop-blur-[2px]" />
+            </div>
+          ) : null}
           {/* Back link + trilingual pill heading the entrance panel */}
           {!isRegister ? (
             <div className="mb-3 lg:mb-0">
@@ -653,7 +618,7 @@ export function AuthStitchFrame({
                       </span>
                     </div>
                     <p className="text-[10px] font-medium text-slate-500 truncate">
-                      RDA • NWSDB • CEB • SLD99 Grid
+                      RDA • NWSDB • CEB • Shared Road Map
                     </p>
                   </div>
                 </div>
@@ -668,41 +633,41 @@ export function AuthStitchFrame({
           <div
             className={
               isRegister
-                ? "auth-register-form-wrap my-auto"
+                ? "auth-register-form-wrap relative z-10 my-auto"
                 : "auth-login-form-wrap relative my-auto"
             }
           >
             <div className="auth-liquid-card">{children}</div>
           </div>
 
-          {/* Statutory Gazette & Computer Crimes Act Legal Footnote */}
-          <footer className="mt-2 border-t border-slate-200/80 pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500 lg:flex-nowrap">
-              <div className="flex min-w-0 items-center gap-1.5">
+          {/* Clean Auth Footer */}
+          <footer className="relative z-10 mt-4 border-t border-slate-200/80 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex items-center gap-1.5">
                 <Scale
                   className="h-3.5 w-3.5 shrink-0 text-slate-500"
                   aria-hidden="true"
                 />
-                <span className="truncate font-medium text-slate-600">
-                  Access restricted under Extraordinary Gazette No. 2341/14 &amp; Computer Crimes Act No. 24 of 2007.
+                <span className="font-medium text-slate-600">
+                  InfraOS · Protected Sign-In
                 </span>
               </div>
-              <div className="flex shrink-0 items-center gap-2 text-[10.5px] font-semibold text-slate-500">
+              <div className="flex shrink-0 items-center gap-2.5 text-xs font-semibold text-slate-500">
                 <Link
                   href={privacyHref}
                   className="transition-colors hover:text-slate-900 hover:underline"
                 >
-                  {copy.dataProtocolLabel}
+                  Privacy
                 </Link>
                 <span aria-hidden="true">•</span>
                 <Link
                   href={accessibilityHref}
                   className="transition-colors hover:text-slate-900 hover:underline"
                 >
-                  {copy.auditRegisterLabel}
+                  Accessibility
                 </Link>
                 <span aria-hidden="true">•</span>
-                <span className="auth-stitch-mono text-[10px] text-slate-600">
+                <span className="auth-stitch-mono text-xs text-slate-600">
                   {copy.helplineLabel}
                 </span>
               </div>

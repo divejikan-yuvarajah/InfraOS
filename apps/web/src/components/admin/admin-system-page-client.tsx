@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
 import { TrustOperationsNav } from "@/components/admin/governance-studio-nav";
 import { StatusBadge } from "@/components/common/status-badge";
+import { TermTooltip } from "@/components/common/term-tooltip";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { apiClient } from "@/lib/api/client";
 
@@ -335,6 +336,10 @@ export function AdminSystemPageClient() {
                 <div className="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/30">
                   <label className="block text-xs font-bold text-on-surface-variant mb-1">
                     Default Cadastral Spatial Datum
+                    <TermTooltip
+                      term="SLD99 / Cadastral Spatial Datum"
+                      explanation="Sri Lanka's official surveying coordinate grid (EPSG:5234) used to align road, water, and utility maps accurately."
+                    />
                   </label>
                   <select
                     aria-label="Default Cadastral Spatial Datum"

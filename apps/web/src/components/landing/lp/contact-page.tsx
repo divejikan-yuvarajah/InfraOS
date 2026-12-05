@@ -5,7 +5,7 @@ import {
   CheckCircle2Icon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -70,10 +70,22 @@ export function ContactPage({ locale }: ContactPageProps) {
   const [narrative, setNarrative] = useState("");
   const [declared, setDeclared] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const confirmationRef = useRef<HTMLDivElement>(null);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!fullName.trim() || !email.trim() || !roadLocation.trim() || !narrative.trim()) {
+      setFormError("Please fill in all required fields (Name, Email, Road Location, and Details) before submitting.");
+      setSubmitted(false);
+      return;
+    }
+    setFormError(null);
     setSubmitted(true);
+    window.setTimeout(() => {
+      confirmationRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      confirmationRef.current?.focus();
+    }, 0);
   };
 
   return (
@@ -210,6 +222,8 @@ export function ContactPage({ locale }: ContactPageProps) {
 
               {submitted && (
                 <div
+                  ref={confirmationRef}
+                  tabIndex={-1}
                   role="status"
                   aria-live="polite"
                   style={{
@@ -218,6 +232,7 @@ export function ContactPage({ locale }: ContactPageProps) {
                     background: "var(--lp-green-bg)",
                     border: "1px solid rgba(39,149,65,0.35)",
                     marginBottom: "1.5rem",
+                    outline: "none",
                   }}
                 >
                   <div
@@ -244,7 +259,7 @@ export function ContactPage({ locale }: ContactPageProps) {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
                 <div className="lp-grid2">
                   <div className="lp-field">
                     <label htmlFor="contact-full-name" className="lp-label">
@@ -418,13 +433,25 @@ export function ContactPage({ locale }: ContactPageProps) {
                   </span>
                 </label>
 
+                {formError ? (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-900"
+                  >
+                    {formError}
+                  </div>
+                ) : null}
+
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-                  <button type="submit" className="lp-btn lp-btn-primary lp-focus">
+                  <button
+                    type="submit"
+                    className="lp-btn lp-btn-primary lp-focus cursor-pointer"
+                  >
                     <span>Submit Official Enquiry</span>
                     <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <span className="lp-mono" style={{ fontSize: "0.75rem", color: "var(--lp-text-muted)" }}>
-                    conceptual-intake-preview · zero external transmission
+                    {submitted ? "Submitted — see confirmation above" : "conceptual-intake-preview · zero external transmission"}
                   </span>
                 </div>
               </form>

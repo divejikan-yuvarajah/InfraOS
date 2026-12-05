@@ -52,8 +52,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-family-sans);
+  --font-display: var(--font-family-display);
   --font-mono: var(--font-family-mono);
-  --font-heading: var(--font-family-sans);
+  --font-heading: var(--font-family-display);
   --shadow-none: var(--elevation-none);
   --shadow-sm: var(--elevation-overlay);
   --shadow-md: var(--shadow-md);
@@ -106,12 +107,19 @@
 
   html {
     @apply font-sans;
+    font-size: calc(16px * var(--text-scale, 1));
   }
 
   body {
     @apply bg-background text-foreground;
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   ::selection {
@@ -133,6 +141,7 @@
 
 @layer utilities {
   .type-display {
+    font-family: var(--font-display);
     font-size: var(--font-size-display);
     line-height: var(--line-height-heading);
     font-weight: var(--font-weight-bold);
@@ -140,6 +149,7 @@
   }
 
   .type-page-title {
+    font-family: var(--font-display);
     font-size: var(--font-size-page-title);
     line-height: var(--line-height-heading);
     font-weight: var(--font-weight-semibold);
@@ -147,6 +157,7 @@
   }
 
   .type-section-title {
+    font-family: var(--font-display);
     font-size: var(--font-size-section-title);
     line-height: var(--line-height-heading);
     font-weight: var(--font-weight-semibold);
@@ -185,6 +196,8 @@
   }
 
   .type-eyebrow {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--font-size-eyebrow);
     line-height: var(--line-height-compact);
     font-weight: var(--font-weight-semibold);
@@ -194,6 +207,7 @@
   }
 
   .type-metric {
+    font-family: var(--font-mono);
     font-size: var(--font-size-metric);
     line-height: var(--line-height-metric);
     font-weight: var(--font-weight-bold);
@@ -201,6 +215,11 @@
   }
 
   .type-tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-text {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 

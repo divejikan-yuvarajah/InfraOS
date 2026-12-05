@@ -1,8 +1,10 @@
 "use client";
 
-import { MenuIcon, SearchIcon } from "lucide-react";
+import Link from "next/link";
+import { HelpCircleIcon, MenuIcon, SearchIcon } from "lucide-react";
 
 import { AiStatusChip } from "@/components/ai-admin/ai-status-chip";
+import { TextSizeControl } from "@/components/common/text-size-control";
 import type { AuthLocale } from "@/lib/auth/types";
 import { AccountMenu } from "./account-menu";
 import { ConnectionStatus } from "./connection-status";
@@ -13,6 +15,7 @@ import {
   type NotificationPreviewItem,
 } from "./notifications-bell";
 import type { ShellCopy } from "./shell-copy";
+import { ViewModeToggle } from "./view-mode-toggle";
 
 export function Topbar({
   locale,
@@ -106,6 +109,19 @@ export function Topbar({
           onChange={onLocaleChange}
           ariaLabel={copy.languageLabel}
         />
+
+        <TextSizeControl variant="app" />
+
+        <ViewModeToggle />
+
+        <Link
+          href="/glossary"
+          aria-label="Help and glossary"
+          title="Help & Glossary"
+          className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-background text-text-secondary hover:bg-surface-muted hover:text-text transition-colors"
+        >
+          <HelpCircleIcon aria-hidden="true" className="size-5" />
+        </Link>
 
         <NotificationsBell
           unreadCount={unreadCount}

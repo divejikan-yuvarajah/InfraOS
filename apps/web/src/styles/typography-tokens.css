@@ -1,32 +1,53 @@
 /**
- * Typography tokens (Step 18). Color tokens remain in tokens.css (Step 17).
+ * Typography tokens (Step 18 + Space Font System Overhaul).
+ * Color tokens remain in tokens.css (Step 17).
  */
+
+@theme inline {
+  --font-sans: var(--font-geist), var(--font-sinhala), var(--font-tamil),
+    ui-sans-serif, system-ui, "Segoe UI", roboto, "Noto Sans",
+    "Noto Sans Tamil", "Noto Sans Sinhala", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-sinhala),
+    var(--font-tamil), ui-sans-serif, system-ui, "Segoe UI", roboto,
+    "Noto Sans", "Noto Sans Tamil", "Noto Sans Sinhala", sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, "Cascadia Code",
+    "Segoe UI Mono", monospace;
+  --font-heading: var(--font-display);
+}
 
 :root {
   /* Stack: Geist (next/font) + OS/script fallbacks for mixed Latin / Tamil / Sinhala */
   --font-family-sans-fallback: ui-sans-serif, system-ui, "Segoe UI", roboto,
     "Noto Sans", "Noto Sans Tamil", "Noto Sans Sinhala", sans-serif;
-  --font-family-sans: var(--font-sans), var(--font-sinhala), var(--font-tamil),
+  --font-family-sans: var(--font-geist), var(--font-sinhala), var(--font-tamil),
     var(--font-family-sans-fallback);
-  --font-family-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code",
+  --font-family-display: var(--font-space-grotesk), var(--font-sinhala),
+    var(--font-tamil), var(--font-family-sans-fallback);
+  --font-family-mono: var(--font-space-mono), ui-monospace, "Cascadia Code",
     "Segoe UI Mono", monospace;
 
-  /* Public Sans and Newsreader (loaded via CDN to bypass Turbopack next/font/google bug) */
-  --font-public-sans: "Public Sans", var(--font-family-sans);
-  --font-newsreader: "Newsreader", Georgia, serif;
-  --lp-font-body: "Public Sans", var(--font-family-sans);
-  --lp-font-display: "Newsreader", Georgia, serif;
+  /* Landing fonts (Public Sans body + Space Grotesk display via next/font/google) */
+  --lp-font-body: var(--font-public-sans), var(--font-sinhala), var(--font-tamil),
+    var(--font-family-sans-fallback);
+  --lp-font-display: var(--font-family-display);
 
-  /* Type scale (responsive where noted) */
+  /* Root text scale controlled by A / A+ / A++ preference */
+  --text-scale: 1;
+
+  /* Type scale (clear 4-level hierarchy: title / section heading / body / caption) */
   --font-size-display: clamp(2rem, 1.75rem + 1vw, 2.75rem);
   --font-size-page-title: clamp(1.75rem, 1.65rem + 0.4vw, 2rem);
   --font-size-section-title: clamp(1.25rem, 1.2rem + 0.25vw, 1.5rem);
   --font-size-card-title: 1.125rem;
   --font-size-body: 1rem;
   --font-size-body-small: 0.875rem;
-  --font-size-label: 0.8125rem;
+  --font-size-table: 0.875rem;
+  --font-size-label: 0.875rem;
   --font-size-caption: 0.75rem;
+  --font-size-eyebrow: 0.75rem;
   --font-size-metric: clamp(1.5rem, 1.4rem + 0.35vw, 2rem);
+
+  --measure-prose: 65ch;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -43,6 +64,19 @@
 }
 
 .lp-font-vars {
-  --lp-font-body: "Public Sans", var(--font-family-sans);
-  --lp-font-display: "Newsreader", Georgia, serif;
+  --lp-font-body: var(--font-public-sans), var(--font-sinhala), var(--font-tamil),
+    var(--font-family-sans-fallback);
+  --lp-font-display: var(--font-family-display);
+}
+
+/* Generous vertical rhythm for Sinhala and Tamil scripts */
+:lang(si),
+:lang(ta) {
+  line-height: 1.8;
+}
+
+/* Reusable mono accent for permit IDs, chainage, dates/times, KPIs, and uppercase labels */
+.data-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }

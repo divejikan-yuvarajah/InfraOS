@@ -21,9 +21,9 @@ function loginPathWithNext(
 }
 
 const CLEARANCE_BADGE: Record<AuthLocale, string> = {
-  en: "STATUTORY CLEARANCE REQUIRED",
-  si: "ව්‍යවස්ථාපිත ප්‍රවේශ අවසරය අවශ්‍යයි",
-  ta: "சட்டபூர்வ அனுமதி தேவை",
+  en: "Staff & Partner Sign In",
+  si: "කාර්ය මණ්ඩල සහ හවුල්කාර පිවිසුම",
+  ta: "பணியாளர் & கூட்டாளர் உள்நுழைவு",
 };
 
 export function LoginPageShell({ locale, nextParam }: LoginPageShellProps) {
