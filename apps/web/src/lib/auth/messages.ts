@@ -145,12 +145,12 @@ const LOGIN_COPY: Record<AuthLocale, AuthLoginCopy> = {
     dataProtocolLabel: "Data Protocol",
     auditRegisterLabel: "Audit Register",
     helplineLabel: "Helpline: 1919",
-    corridorStatusPill: "Spatial Sync Live: E-01 Central Corridor Active",
+    corridorStatusPill: "Shared Road Coordination",
     corridorHeadlineLead: "One Nation.",
     corridorHeadlineAccent: "Connected",
     corridorHeadlineTail: "Infrastructure.",
     corridorDescription:
-      "Access a unified statutory workspace to plan, coordinate, and monitor national capital works across roads, utilities, and telecom assets with geospatial audit clarity.",
+      "Plan roadworks once and keep Sri Lanka's roads intact.",
     corridorBadgeLocation: "RDA Corridor #4 · Kadawatha–Mirigama Section",
     corridorBadgeStatus: "ZERO PAVEMENT CLASHES",
     corridorFlowSteps: ["Road Networks", "Public Utilities", "Coordinated Permits"],
@@ -168,7 +168,7 @@ const LOGIN_COPY: Record<AuthLocale, AuthLoginCopy> = {
         body: "Spatial conflict engine stops road damage before paving.",
       },
     ],
-    corridorFooter: "InfraOS · National Infrastructure Intelligence & Coordination Platform",
+    corridorFooter: "Shared map & schedule for road, water, power, and telecom teams",
     errors: {
       NOT_LIVE:
         "Sign-in cannot complete because no live identity service is configured.",

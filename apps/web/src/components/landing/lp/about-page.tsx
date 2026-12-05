@@ -66,7 +66,7 @@ export function AboutPage({ locale }: { locale: PublicLocale }) {
             </h1>
             <p className="lp-lede" style={{ fontSize: "20px", lineHeight: "30px", marginTop: "0.75rem" }}>
               {locale === "en"
-                ? "INFRAOS helps road, water, power, and telecom agencies share plans on one map so newly paved roads are not dug up again."
+                ? "INFRAOS was conceived to solve the chronic challenge of uncoordinated public infrastructure excavation across Sri Lanka through authoritative spatial intelligence and inter-agency workflows."
                 : page.intro}
             </p>
           </div>
@@ -306,21 +306,17 @@ export function AboutPage({ locale }: { locale: PublicLocale }) {
               </div>
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--lp-text)" }}>
-                  Unified National Map of Land &amp; Utilities
+                  Unified National Spatial Data Infrastructure (NSDI)
                 </h3>
                 <p style={{ fontSize: 13, color: "var(--lp-text-2)" }}>
-                  Synchronized with official Survey Department maps and Lanka Government Cloud.
+                  Synchronized with Survey Department datum, WGS84 / SLD99 coordinates, and Lanka Government Cloud.
                 </p>
               </div>
             </div>
-            <details style={{ fontSize: 13, color: "var(--lp-text-2)" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Technical details</summary>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.5rem" }}>
-                <span className="lp-pill lp-pill--outline">SLD99 / WGS84 Datum</span>
-                <span className="lp-pill lp-pill--outline">Real-time Webhook API</span>
-                <span className="lp-pill lp-pill--outline">ISO 19115 GIS Standard</span>
-              </div>
-            </details>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              <span className="lp-pill lp-pill--outline">Real-time Webhook API</span>
+              <span className="lp-pill lp-pill--outline">ISO 19115 GIS Standard</span>
+            </div>
           </div>
         </div>
       </section>
@@ -527,14 +523,8 @@ export function AboutPage({ locale }: { locale: PublicLocale }) {
                   Open Access Standards
                 </div>
                 <p style={{ fontSize: 13, color: "var(--lp-text-2)", marginTop: 4 }}>
-                  Open public contracting &amp; map sharing rules so agencies and citizens can inspect project data.
+                  Aligned with Open Contracting Data Standard (OCDS) &amp; OGC GIS API standards
                 </p>
-                <details style={{ fontSize: 12, color: "var(--lp-text-2)", marginTop: 6 }}>
-                  <summary style={{ cursor: "pointer", fontWeight: 600 }}>Technical details</summary>
-                  <p style={{ marginTop: 4 }}>
-                    Aligned with Open Contracting Data Standard (OCDS) &amp; OGC GIS API standards.
-                  </p>
-                </details>
               </div>
             </div>
           </div>

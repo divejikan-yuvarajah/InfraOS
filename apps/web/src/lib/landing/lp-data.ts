@@ -27,21 +27,21 @@ export const LP_DISPATCH_ROWS: readonly LpDispatchRow[] = [
     road: "A2 Galle Road (Kollupitiya)",
     lead: "RDA National",
     coApplicants: ["NWSDB", "SLT", "CEB"],
-    window: "Phase 1 · 6 weeks",
+    window: "01 Oct – 14 Nov 2025",
     status: "locked",
   },
   {
     road: "B425 Horton Place",
     lead: "Colombo Municipal Council",
     coApplicants: ["CEB Grid 4", "Dialog Axiata"],
-    window: "Phase 2 · 2 weeks",
+    window: "15 Nov – 28 Nov 2025",
     status: "pending",
   },
   {
     road: "AB10 Baseline Road (Orugodawatta)",
     lead: "RDA Western Region",
     coApplicants: ["Petroleum Pipeline Corp"],
-    window: "Phase 3 · 6 weeks",
+    window: "01 Dec – 15 Jan 2026",
     status: "blocked",
   },
 ];
@@ -80,7 +80,7 @@ export function getLpLinks(locale: PublicLocale): LpLinks {
     contact: publicInfoPath(locale, "contact"),
     accessibility: publicInfoPath(locale, "accessibility"),
     privacy: publicInfoPath(locale, "privacy"),
-    capabilities: ["/projects", "/roadsync", "/inframap", "/risk", "/documents"],
+    capabilities: ["/projects", "/roadsync/dashboard", howItWorks, "/roadsync/conflicts", howItWorks],
   };
 }
 

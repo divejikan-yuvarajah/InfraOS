@@ -47,10 +47,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Eliminates Duplicate Budget Allocations",
     title: "Forward Capital Works Registration",
     description:
-      "Agencies register planned road and utility projects 6 months ahead on one shared map.",
+      "Every participating agency (RDA, NWSDB, CEB, SLT, and Municipal Councils) submits its multi-year capital works program into the unified GIS corridor registry at least six months prior to tender issuance.",
     actions: [
-      "Mark the road stretch and planned dates.",
-      "Share utility depth and priority level.",
+      "Upload corridor center-line GeoJSON and trench envelope polygons.",
+      "Specify target depth profile, carriageway footprint, and fiscal quarter.",
+      "Declare statutory priority tier (National Highway, Arterial, Urban Collector).",
     ],
     outputs: [
       { code: "GIS-REG-01", label: "Corridor Footprint Geometry" },
@@ -68,10 +69,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Detects 100% of Spatial & Temporal Clashes",
     title: "Automated RoadSync Spatial Clash Detection",
     description:
-      "RoadSync checks for overlapping projects on the same road and alerts teams to work together.",
+      "The RoadSync engine cross-references all submitted excavation envelopes across space and time. When two or more utilities target the same road segment within a 5-year window, the system issues a mandatory Co-Deployment Directive.",
     actions: [
-      "Detect overlapping road, water, power, and telecom plans.",
-      "Schedule underground pipes before final road paving.",
+      "Run 3D subterranean buffer intersection checks across all utility layers.",
+      "Open a multi-agency Joint Trenching Docket and notify Chief Engineers.",
+      "Sequence underground wet utilities (water/sewer) ahead of dry utilities and final asphalt surfacing.",
     ],
     outputs: [
       { code: "CLASH-RPT-04", label: "Automated Conflict Matrix", highlight: true },
@@ -89,10 +91,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Cuts Permit Lead Time by 64%",
     title: "Multi-Agency Digital Wayleave & Statutory Clearance",
     description:
-      "Road, utility, and traffic teams review one shared plan and issue a single digital permit.",
+      "Replaces paper circulars with a single cryptographic sign-off chain. Road authority engineers, utility directors, and traffic police review the synchronized engineering drawing package and attach binding SLA conditions.",
     actions: [
-      "Review traffic diversions and safety rules.",
-      "Issue one shared work permit.",
+      "Verify compliance with SLS 1248 vertical and horizontal utility separation standards.",
+      "Approve traffic diversion plans and night-work noise mitigation schedules.",
+      "Issue unified Digital Excavation Permit with QR-verifiable site credentials.",
     ],
     outputs: [
       { code: "PRM-WAY-07", label: "Unified Digital Wayleave Permit", highlight: true },
@@ -110,10 +113,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Single Trench Opening Across All Agencies",
     title: "Synchronized Civil Execution & Trench Sharing",
     description:
-      "Water, power, and telecom crews lay their lines in one shared trench before final paving.",
+      "Field contractors mobilize under a unified site command. Sub-base excavation, pipe laying, HV cable ducting, and optical conduit installation occur inside a single coordinated road closure window before RDA lays the final binder and wearing courses.",
     actions: [
-      "Check in crews and verify site safety barriers.",
-      "Log daily progress in one shared timeline.",
+      "Check in field crews via GPS-tagged site telemetry and QR permit boards.",
+      "Enforce shoring, barricading, and pedestrian walk-way safety compliance.",
+      "Log daily trench chainage progress and material batch deliveries in real time.",
     ],
     outputs: [
       { code: "FLD-LOG-10", label: "Daily Chainage & Crew Telemetry" },
@@ -131,10 +135,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Prevents Sub-Standard Backfill & Subsidence",
     title: "Geodetic As-Built Survey & Compaction QA",
     description:
-      "Inspectors check road compaction and map exact pipe locations before closing the trench.",
+      "Before any trench is sealed or contractor payment milestone is released, independent QA engineers conduct total-station laser surveys and nuclear density compaction tests to certify that the reinstated road structure meets national highway specifications.",
     actions: [
-      "Record exact pipe and cable positions.",
-      "Verify road surface strength before final sign-off.",
+      "Capture millimeter-accurate XYZ coordinates of laid pipes, ducts, and joints.",
+      "Verify ≥ 98% Modified Proctor compaction density across ABC sub-base layers.",
+      "Test asphalt core thickness, bitumen binder content, and riding surface regularity.",
     ],
     outputs: [
       { code: "QA-COMP-13", label: "Compaction & Core Test Certificate", highlight: true },
@@ -159,10 +164,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Real-Time Citizen & Control Room Visibility",
     title: "Live Telemetry & Public Transparency Feed",
     description:
-      "Control rooms and the public portal show live schedules, reopening dates, and citizen reports.",
+      "Throughout construction and post-reinstatement curing, the central GIS control room tracks corridor KPIs while the public civic portal publishes sanitized project schedules, contractor identities, and road reopening countdowns.",
     actions: [
-      "Publish roadwork status and reopening dates.",
-      "Route citizen hazard reports to the responsible engineer.",
+      "Stream live corridor status updates to the National Dispatch Console.",
+      "Ingest citizen geo-tagged hazard reports and route them to the responsible engineer.",
+      "Track SLA adherence and trigger automated escalation notices on schedule drift.",
     ],
     outputs: [
       { code: "PUB-BRD-16", label: "Public Corridor Status Feed" },
@@ -180,10 +186,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Full Statutory Handover & Audit Trail",
     title: "Joint Commissioning & Digital Asset Handover",
     description:
-      "Agencies sign off together and save the updated underground map for future teams.",
+      "Upon passing all structural and geometric QA gates, the corridor is formally commissioned. The permanent subterranean digital twin is updated, and final financial reconciliation is closed across participating utility budgets.",
     actions: [
-      "Complete joint agency handover.",
-      "Save final underground asset map.",
+      "Execute multi-agency joint sign-off certificate (RDA, Utility, Local Authority).",
+      "Commit immutable as-built subterranean asset layers to the National GIS Registry.",
+      "Release initial contractor retention tranche and initiate Defects Liability Period.",
     ],
     outputs: [
       { code: "COM-CRT-19", label: "Joint Corridor Commissioning Deed", highlight: true },
@@ -201,10 +208,11 @@ const STAGES: StageSpec[] = [
     impactBadge: "Impact: Statutory 5-Year Moratorium Protection",
     title: "Statutory 5-Year Excavation Moratorium Lock",
     description:
-      "Newly paved roads are locked against non-emergency digging for 5 years.",
+      "Once freshly surfaced, the road segment enters an automated 60-month statutory moratorium in INFRAOS. Any new routine excavation permit request within the locked polygon is automatically rejected by the system unless declared a life-safety emergency by a Ministry Secretary.",
     actions: [
-      "Block routine dig requests on newly paved roads.",
-      "Allow emergency-only overrides with full road repair.",
+      "Activate cryptographic GIS polygon lock preventing routine utility cut permits.",
+      "Schedule automated annual pavement condition index (PCI) and settlement audits.",
+      "Enforce strict emergency-only override logging with mandatory full-width resurfacing bonds.",
     ],
     outputs: [
       { code: "MOR-LCK-22", label: "60-Month Statutory Corridor Lock", highlight: true },

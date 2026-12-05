@@ -43,6 +43,11 @@
   .auth-login-root {
     min-height: 100dvh;
   }
+  .auth-login-root:not(:has(.auth-login-panel--full)) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
 }
 
 .auth-stitch-serif {
@@ -142,7 +147,11 @@
   .auth-login-panel {
     width: 54%;
     overflow-y: auto;
-    padding: clamp(1.25rem, 2.4vh, 2.25rem) clamp(1.75rem, 3vw, 3.25rem);
+    padding: clamp(0.85rem, 1.6vh, 1.5rem) clamp(1.5rem, 2.5vw, 2.75rem);
+  }
+  .auth-login-panel--full {
+    width: 100%;
+    background: transparent;
   }
 }
 
@@ -181,7 +190,7 @@
   min-width: 0;
   max-width: 34rem;
   margin-inline: auto;
-  padding-block: 0.75rem;
+  padding-block: 0.25rem;
 }
 
 @media (min-width: 1440px) {
@@ -225,7 +234,7 @@
 
 @media (min-width: 1024px) {
   .auth-liquid-card {
-    padding: clamp(1.75rem, 2.5vh, 2.6rem) clamp(2rem, 2.5vw, 2.85rem);
+    padding: clamp(1.1rem, 1.8vh, 1.65rem) clamp(1.5rem, 2.2vw, 2.25rem);
   }
 }
 
@@ -251,7 +260,7 @@
 
 .auth-login-title {
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3vh + 0.5rem, 2.7rem);
+  font-size: clamp(1.35rem, 2.2vh + 0.4rem, 1.95rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.14;

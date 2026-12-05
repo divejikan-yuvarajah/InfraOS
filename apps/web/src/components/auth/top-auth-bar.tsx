@@ -1,4 +1,3 @@
-import { BrandMark } from "@/components/common/brand-mark";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
@@ -87,11 +86,8 @@ export function TopAuthBar({
           href={publicHomePath(locale)}
           className="flex min-w-0 items-center gap-3 text-slate-900"
         >
-          <span className="flex items-center gap-1.5">
-            <BrandMark size={30} />
-            <span className="auth-stitch-serif text-xl font-semibold tracking-tight uppercase">
-              InfraOS
-            </span>
+          <span className="auth-stitch-serif text-xl font-semibold tracking-tight uppercase">
+            InfraOS
           </span>
           <span className="hidden h-5 w-px bg-slate-300 md:inline-block" aria-hidden="true" />
           <span className="hidden truncate text-[11px] font-semibold tracking-wider text-slate-600 uppercase md:inline">
@@ -102,7 +98,7 @@ export function TopAuthBar({
         <div className="flex shrink-0 items-center gap-4 text-[11px] text-slate-600 sm:gap-6">
           <span className="hidden items-center gap-1.5 font-medium text-slate-700 lg:inline-flex">
             <ShieldCheck className="h-4 w-4 text-[#A83900]" aria-hidden="true" />
-            Official Portal · GOSL Auth v4.2
+            Protected Sign-Up
           </span>
           <nav aria-label="Header language selector" className="flex items-center gap-2">
             {PUBLIC_LOCALE_NAV_ORDER.map((item, index) => {
@@ -120,8 +116,8 @@ export function TopAuthBar({
                     aria-current={active ? "page" : undefined}
                     className={
                       active
-                        ? "border-b-2 border-[#FF5B00] pb-0.5 font-semibold text-slate-900"
-                        : "pb-0.5 transition-colors hover:text-slate-900"
+                        ? "inline-flex min-h-11 items-center border-b-2 border-[#FF5B00] px-1 font-semibold text-slate-900"
+                        : "inline-flex min-h-11 items-center px-1 transition-colors hover:text-slate-900"
                     }
                   >
                     {PUBLIC_LOCALE_LABELS[item]}

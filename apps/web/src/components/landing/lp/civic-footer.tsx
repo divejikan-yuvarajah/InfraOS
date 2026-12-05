@@ -10,7 +10,7 @@ import { LpLanguageNav } from "./lp-language-nav";
 export function CivicFooter({
   copy,
   nav,
-  stages: _stages,
+  stages,
   links,
   locale,
   infoSlug,
@@ -24,30 +24,46 @@ export function CivicFooter({
 }) {
   const homeAnchor = (id: string) => (infoSlug ? `${links.home === "/" ? "" : links.home}#${id}` : `#${id}`);
   const platformHrefs = [
-    "/projects",
-    "/roadsync",
-    "/inframap",
-    "/risk",
-    "/documents",
+    homeAnchor(LP_ANCHORS.capabilities),
+    homeAnchor(LP_ANCHORS.capabilities),
+    homeAnchor(LP_ANCHORS.capabilities),
+    homeAnchor(LP_ANCHORS.incident),
+    homeAnchor(LP_ANCHORS.capabilities),
   ];
   const serviceHrefs = [
-    "/portal",
-    "/portal/map",
-    "/portal/track",
-    "/portal/report",
-    "/contact",
+    homeAnchor(LP_ANCHORS.dispatch),
+    homeAnchor(LP_ANCHORS.problem),
+    links.contact,
+    links.contact,
+    homeAnchor(LP_ANCHORS.incident),
   ];
   const governanceHrefs = [
     links.about,
     links.howItWorks,
-    "/glossary",
-    links.faq,
+    homeAnchor(LP_ANCHORS.lifecycle),
+    links.howItWorks,
     homeAnchor(LP_ANCHORS.transparency),
   ];
 
   return (
     <footer className="lp-footer">
       <div className="lp-container">
+        <div className="lp-footer__strip">
+          <div className="lp-footer__striphead">
+            <span className="lp-footer__stripk">{copy.lifecycleTitle}</span>
+            <span className="lp-footer__stripn">{copy.lifecycleNote}</span>
+          </div>
+          <ol className="lp-footer__stages">
+            {stages.map((stage, index) => (
+              <li key={stage.name} className="lp-footer__stage">
+                <b>
+                  {String(index + 1).padStart(2, "0")}. {stage.name}
+                </b>
+                <span>{stage.tag}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         <div className="lp-footer__brand-block">
           <div className="lp-footer__brand-left">
             <Link href={links.home} className="lp-footer__brand-head" aria-label="INFRAOS Home">
@@ -76,24 +92,16 @@ export function CivicFooter({
           <div className="lp-footer__brand-badges">
             <div className="lp-footer__badge-item">
               <span className="lp-footer__badge-dot is-green" />
-              <span>Official Survey Map Calibrated</span>
+              <span>Survey Cadastre Calibrated (SL99)</span>
             </div>
             <div className="lp-footer__badge-item">
               <span className="lp-footer__badge-dot is-orange" />
-              <span>5-Year Dig-Free Road Protection</span>
+              <span>5-Year Moratorium Protection</span>
             </div>
             <div className="lp-footer__badge-item">
               <span className="lp-footer__badge-dot is-blue" />
-              <span>Open Public Mapping &amp; Contracting</span>
+              <span>ISO 19115 GIS &amp; OCDS Compliant</span>
             </div>
-            <details className="text-xs text-text-muted mt-1">
-              <summary className="cursor-pointer font-medium hover:underline">
-                Technical details
-              </summary>
-              <p className="mt-1">
-                Standards: SLD99 (EPSG:5234) survey datum · ISO 19115 GIS metadata · Open Contracting Data Standard (OCDS).
-              </p>
-            </details>
           </div>
         </div>
         <div className="lp-footer__cols">

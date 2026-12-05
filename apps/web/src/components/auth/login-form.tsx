@@ -89,7 +89,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
       method="post"
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-3"
+      className="space-y-2.5"
       aria-describedby={availability !== "live" ? statusId : undefined}
     >
       {availability !== "live" ? (
@@ -254,25 +254,20 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
         </PillButton>
       </div>
 
-      {/* Demo Quick Fill & Security Note */}
-      <div className="rounded-xl border border-slate-200/90 bg-[#F8FAFC] p-3.5 text-left">
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-            <ShieldCheck className="h-4 w-4 text-[#279541]" aria-hidden="true" />
-            Protected Sign-In
+      {/* Demo Quick Fill */}
+      <div className="rounded-xl border border-slate-200/90 bg-[#F8FAFC] px-3 py-2 text-left">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 mr-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#279541]" aria-hidden="true" />
+            Demo:
           </span>
-          <span className="auth-stitch-mono rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 border border-slate-200 shadow-2xs">
-            Demo Accounts
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => {
               setEmail("superadmin@infraos.test");
               setPassword("Admin@12345678");
             }}
-            className="min-h-9 rounded-full border border-orange-200 bg-orange-50/70 px-3 py-1 text-xs font-semibold text-[#A83900] shadow-2xs transition-colors hover:border-[#FF5B00] hover:bg-orange-100/60 hover:text-[#FF5B00] cursor-pointer"
+            className="rounded-full border border-orange-200 bg-orange-50/70 px-2.5 py-1 text-xs font-semibold text-[#A83900] transition-colors hover:border-[#FF5B00] hover:bg-orange-100/60 hover:text-[#FF5B00] cursor-pointer"
           >
             Super Admin
           </button>
@@ -282,7 +277,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("officer@transport.gov.lk");
               setPassword("GovPass#2025");
             }}
-            className="min-h-9 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
+            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
           >
             RDA Officer
           </button>
@@ -292,7 +287,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("director@rda.gov.lk");
               setPassword("GovPass#2025");
             }}
-            className="min-h-9 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
+            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
           >
             Agency Director
           </button>
@@ -302,7 +297,7 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
               setEmail("engineer@ceb.lk");
               setPassword("GovPass#2025");
             }}
-            className="min-h-9 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
+            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-[#FF5B00] hover:text-[#FF5B00] cursor-pointer"
           >
             CEB Engineer
           </button>
@@ -310,21 +305,18 @@ export function LoginForm({ locale, nextParam }: LoginFormProps) {
       </div>
 
       {/* Account Creation Footer */}
-      <div className="mt-3 border-t border-slate-200/80 pt-3 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
+      <div className="mt-2 border-t border-slate-200/80 pt-2 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs">
           <span className="font-medium text-slate-600">
             {copy.newOfficerPrompt}
           </span>
           <Link
             href={registerPathForLocale(locale)}
-            className="inline-flex min-h-9 items-center font-bold text-[#A83900] transition-colors hover:text-[#FF5B00] hover:underline"
+            className="inline-flex min-h-8 items-center font-bold text-[#A83900] transition-colors hover:text-[#FF5B00] hover:underline"
           >
             {copy.createAccountLink}
           </Link>
         </div>
-        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">
-          {copy.onboardingNotice}
-        </p>
       </div>
     </form>
   );
