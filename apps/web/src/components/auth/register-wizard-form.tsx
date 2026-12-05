@@ -398,22 +398,23 @@ export function RegisterWizardForm({
         <h1 className="auth-login-title">{activeTitle}</h1>
         <p className="auth-login-subtitle">{activeSubtitle}</p>
 
-        {/* THE SURVEY LINE STEPPER: STA 0+000 -> STA 0+500 -> STA 1+000 */}
+        {/* 3-Step Registration Stepper */}
         <nav
-          aria-label="Account registration survey stations"
-          className="mt-2 rounded-xl border border-slate-200/90 bg-[#F8FAFC] px-3 py-2 shadow-2xs"
+          aria-label="Account registration steps"
+          className="relative mt-2.5 rounded-xl border border-slate-200/90 bg-[#F8FAFC] px-3 py-2.5 shadow-2xs"
         >
-          <ol className="relative flex items-center justify-between">
-            {/* Continuous Survey Track */}
+          <div className="relative">
+            {/* Continuous Track */}
             <div
-              className="pointer-events-none absolute top-1/2 right-8 left-8 h-[2px] -translate-y-1/2 bg-slate-200"
+              className="pointer-events-none absolute top-1/2 right-8 left-8 hidden h-[2px] -translate-y-1/2 bg-slate-200 sm:block"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute top-1/2 left-8 h-[2px] -translate-y-1/2 bg-[#FF5B00] transition-all duration-300"
+              className="pointer-events-none absolute top-1/2 left-8 hidden h-[2px] -translate-y-1/2 bg-[#FF5B00] transition-all duration-300 sm:block"
               style={{ width: `calc((100% - 4rem) * ${step === 1 ? 0 : step === 2 ? 0.5 : 1})` }}
               aria-hidden="true"
             />
+            <ol className="relative flex flex-wrap items-center justify-between gap-2">
 
             {SURVEY_STATIONS.map(({ step: stepNumber, station }) => {
               const isCurrent = step === stepNumber;
@@ -468,6 +469,7 @@ export function RegisterWizardForm({
               );
             })}
           </ol>
+          </div>
           <span className="sr-only">Progress {progressWidth}</span>
         </nav>
       </div>

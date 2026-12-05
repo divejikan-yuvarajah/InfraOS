@@ -36,8 +36,8 @@ export function AuthLocalePill({
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "relative rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-slate-900 shadow-2xs"
-                : "rounded-full px-3 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:text-slate-900"
+                ? "relative inline-flex min-h-9 items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs"
+                : "inline-flex min-h-9 items-center rounded-full px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:text-slate-900"
             }
           >
             <span>{PUBLIC_LOCALE_LABELS[item]}</span>
@@ -64,7 +64,7 @@ export function AuthPanelNav({
     <div className="flex shrink-0 items-center justify-between gap-3">
       <Link
         href={publicHomePath(locale)}
-        className="inline-flex min-w-0 items-center gap-2 rounded-full px-2 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#F2F4F6] hover:text-slate-900"
+        className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-[#F2F4F6] hover:text-slate-900"
       >
         <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="truncate">{backLabel}</span>

@@ -675,34 +675,34 @@ export function AuthStitchFrame({
             <div className="auth-liquid-card">{children}</div>
           </div>
 
-          {/* Statutory Gazette & Computer Crimes Act Legal Footnote */}
-          <footer className="mt-2 border-t border-slate-200/80 pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500 lg:flex-nowrap">
-              <div className="flex min-w-0 items-center gap-1.5">
+          {/* Clean Auth Footer */}
+          <footer className="mt-4 border-t border-slate-200/80 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex items-center gap-1.5">
                 <Scale
                   className="h-3.5 w-3.5 shrink-0 text-slate-500"
                   aria-hidden="true"
                 />
-                <span className="truncate font-medium text-slate-600">
-                  Access restricted under Extraordinary Gazette No. 2341/14 &amp; Computer Crimes Act No. 24 of 2007.
+                <span className="font-medium text-slate-600">
+                  InfraOS · Protected Sign-In
                 </span>
               </div>
-              <div className="flex shrink-0 items-center gap-2 text-[10.5px] font-semibold text-slate-500">
+              <div className="flex shrink-0 items-center gap-2.5 text-xs font-semibold text-slate-500">
                 <Link
                   href={privacyHref}
                   className="transition-colors hover:text-slate-900 hover:underline"
                 >
-                  {copy.dataProtocolLabel}
+                  Privacy
                 </Link>
                 <span aria-hidden="true">•</span>
                 <Link
                   href={accessibilityHref}
                   className="transition-colors hover:text-slate-900 hover:underline"
                 >
-                  {copy.auditRegisterLabel}
+                  Accessibility
                 </Link>
                 <span aria-hidden="true">•</span>
-                <span className="auth-stitch-mono text-[10px] text-slate-600">
+                <span className="auth-stitch-mono text-xs text-slate-600">
                   {copy.helplineLabel}
                 </span>
               </div>
