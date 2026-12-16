@@ -1,0 +1,25 @@
+{
+  "output": {
+    "subQuestions": [
+      {
+        "id": "sq1",
+        "text": "What utility relocation clauses apply to INF-ROAD-001?",
+        "keywords": ["utility", "relocation", "INF-ROAD-001", "water", "duct"],
+        "categoryHint": "CONTRACT"
+      },
+      {
+        "id": "sq2",
+        "text": "What traffic management obligations are specified for INF-ROAD-001?",
+        "keywords": ["traffic", "management", "lane", "closure"],
+        "categoryHint": "PROJECT_PLAN"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 110,
+    "outputTokens": 65
+  },
+  "model": "test/chat",
+  "promptVersion": "rag-decompose.v1",
+  "structuredMode": "json_schema"
+}

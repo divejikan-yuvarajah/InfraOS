@@ -4,7 +4,7 @@ import { runAgentLoop, type AgentSpec } from "../nexus/runtime/agent-loop.js";
 
 const COPILOT_SPEC: AgentSpec = {
   key: "copilot",
-  promptVersion: "copilot-v1",
+  promptVersion: "copilot.v1",
   budgets: {
     maxRounds: 4,
     maxToolCalls: 8,

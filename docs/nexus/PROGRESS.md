@@ -9,8 +9,8 @@
 | 0 | Agent setup, ADR, contracts | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 1 | Agent runtime extraction (`runAgentLoop`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 2 | NEXUS read-only tools (6 authorized tools) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
-| 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | TODO | — | — | — |
-| 4 | Agentic RAG (`agentic-rag.ts`) | TODO | — | — | — |
+| 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
+| 4 | Agentic RAG (`agentic-rag.ts`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | TODO | — | — | — |
 | 6 | Persistence, permissions, routes, `ai-gate` | TODO | — | — | — |
 | 7 | Scenarios & human decision (A/B/C, decision endpoint) | TODO | — | — | — |
@@ -120,3 +120,61 @@
 - **Approvals needed:** None for Phase 2 (Phase 6/10/12 proposals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
 - **Git:** No branch create/switch, stage, commit, push, or merge executed.
 - **Next:** Phase 3 — AI-service endpoints (4 new FastAPI LLM routes + TS client contracts). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 3 — Stateless FastAPI NEXUS LLM Endpoints & Express Client Contracts (2026-12-16)
+
+- **Task:** NEXUS Phase 3 — Add 4 stateless HMAC-signed FastAPI LLM endpoints (`rag-decompose`, `rag-grade`, `nexus-plan`, `nexus-synthesize`), extend `copilot-step` with optional `agentInstructions`/`promptVersion`, add matching Express Zod contracts + signed client methods, wire `runAgentLoop`, and add fixtures + pytest/Vitest contract tests.
+- **Status:** `PASS`
+- **Implemented:**
+  - `apps/ai-service/app/llm/schemas.py`: Extended `CopilotStepRequest` with optional `agentInstructions` (≤1500) and `promptVersion` (≤40); added Strict request / Lenient output / `LlmMeta` response models for `RagDecompose*`, `RagGrade*`, `NexusPlan*`, `NexusSynthesize*`.
+  - `apps/ai-service/app/llm/prompts.py`: Added versioned prompt keys (`ragDecompose: rag-decompose.v1`, `ragGrade: rag-grade.v1`, `nexusPlan: nexus-plan.v1`, `nexusSynthesize: nexus-synthesize.v1`); updated `build_copilot_step` to append delimited role instructions AFTER safety rules (byte-identical when absent); added strict JSON schemas and prompt builders wrapping document chunks/facts as untrusted data (`new_token` + `neutralise`).
+  - `apps/ai-service/app/routers/llm.py`: Added `POST /v1/llm/rag-decompose`, `/v1/llm/rag-grade` (drops unknown `supportingChunkIds`), `/v1/llm/nexus-plan` (drops agents not in `availableAgents`), `/v1/llm/nexus-synthesize` (drops unknown `sourceRefs`, supports `strong` tier), plus `log_event` with counts and tokens only.
+  - `apps/ai-service/tests/fixtures/`: Added 8 JSON request/response fixtures (`llm-rag-decompose`, `llm-rag-grade`, `llm-nexus-plan`, `llm-nexus-synthesize`) and `apps/ai-service/tests/test_nexus_llm.py` (9 pytest cases covering HMAC `401`, validation `422`, subset validators, strong tier, and byte-identical Copilot prompt).
+  - `apps/api/src/modules/ai/`: Extended `ai.config.ts` with 4 optional timeout overrides (documented in `docs/setup/environment.md`), added Zod mirrors in `ai.contracts.ts`, added signed `ragDecompose`/`ragGrade`/`nexusPlan`/`nexusSynthesize` methods in `ai-client.ts`, wired `spec.instructions` + `spec.promptVersion` in `nexus/runtime/agent-loop.ts` (removed Phase 1 `TODO`, aligned `COPILOT_SPEC.promptVersion` to `"copilot.v1"`), and extended `apps/api/tests/ai-llm-contracts.test.ts` with all 8 new JSON fixtures.
+- **Files changed:**
+  - Added: `apps/ai-service/tests/test_nexus_llm.py`, `apps/ai-service/tests/fixtures/llm-rag-decompose.{request,response}.json`, `apps/ai-service/tests/fixtures/llm-rag-grade.{request,response}.json`, `apps/ai-service/tests/fixtures/llm-nexus-plan.{request,response}.json`, `apps/ai-service/tests/fixtures/llm-nexus-synthesize.{request,response}.json`
+  - Modified: `apps/ai-service/app/llm/schemas.py`, `apps/ai-service/app/llm/prompts.py`, `apps/ai-service/app/routers/llm.py`, `apps/api/src/modules/ai/ai.config.ts`, `apps/api/src/modules/ai/ai.contracts.ts`, `apps/api/src/modules/ai/ai-client.ts`, `apps/api/src/modules/ai/nexus/runtime/agent-loop.ts`, `apps/api/src/modules/ai/copilot/copilot-planner.ts`, `apps/api/tests/ai-llm-contracts.test.ts`, `docs/setup/environment.md`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `cd apps/ai-service; .venv\Scripts\python -m pytest -q` — exit `0` (`106` passed, `3` pre-existing warnings, `0` real LLM calls).
+  - `npm run test -w @infraos/api -- tests/ai-llm-contracts.test.ts tests/nexus-agent-loop.test.ts` — exit `0` (`2` files, `24/24` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `git diff --check -- apps/ai-service/app/ apps/ai-service/tests/ apps/api/src/modules/ai/ apps/api/tests/ai-llm-contracts.test.ts docs/setup/environment.md` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 3 (Phase 6/10/12 proposals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 4 — Agentic RAG (`agentic-rag.ts`). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 4 — Evidence Agent Agentic RAG (`agentic-rag.ts`) (2026-12-16)
+
+- **Task:** NEXUS Phase 4 — Build the Evidence agent's iterative, self-grading Agentic RAG loop over authorized documents only (`resolveScope` + `allowedDocumentIds` + chunk re-authorization + injection screening + redaction + grounding + real count-only activity events).
+- **Status:** `PASS`
+- **Implemented:**
+  - Created `apps/api/src/modules/ai/nexus/rag/agentic-rag.ts` exporting `runAgenticRag(input)`:
+    - Enforces `docContext` + `needPerm(d.ctx, "document.ask")` + `resolveScope` narrowed by optional `subjectScope` (`projectIds`, `agencyId`); empty scope returns `INSUFFICIENT_EVIDENCE` with 0 LLM/search calls.
+    - Decomposes via `aiClient().ragDecompose` (max 4); falls back to `[original question]` and emits `ERROR`→`SKIPPED` on failure.
+    - Iteratively retrieves per sub-question via `aiClient().search` with `allowedDocumentIds`, hydrates and re-authorizes `ACTIVE` `DocumentChunk` rows, reranks with `perDocCap`, drops `looksLikeInjection` chunks (counting `injectionDropped`), redacts PII (`redactText`), dedupes by `chunkId`, caps at `maxChunksTotal` (`24`), and grades via `aiClient().ragGrade` (≤2 extra rounds, early stop when covered or no new chunks).
+    - Generates grounded answer via `aiClient().answer` + `verifyAnswer`, mapping citations to offset `ExecutedFactRef` entries (`type: "document_chunk"`, `documentId`, `chunkId`, `label`, `link: "/documents/:id"`).
+    - Emits count-only `RETRIEVAL` and `GRADE` events (never logs/emits chunk text).
+  - Created `apps/api/tests/nexus-agentic-rag.test.ts` (5 integration/unit tests on isolated `MongoMemoryReplSet` with fake `aiClient`).
+  - Added 5 Agentic RAG synthetic eval cases (`NEXUS-EVAL-013`–`017`) to `apps/api/tests/fixtures/nexus/eval-cases.json` (total 17 cases).
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/rag/agentic-rag.ts`, `apps/api/tests/nexus-agentic-rag.test.ts`
+  - Modified: `apps/api/tests/fixtures/nexus/eval-cases.json`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-agentic-rag.test.ts` — exit `0` (`1` file, `5/5` passed).
+  - `npm run test -w @infraos/api -- tests/ai-qa.test.ts` — exit `0` (`1` file, `24/24` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `eval-cases.json` validation — exit `0` (`17` cases).
+  - `git diff --check -- apps/api/src/modules/ai/nexus/rag/agentic-rag.ts apps/api/tests/nexus-agentic-rag.test.ts apps/api/tests/fixtures/nexus/eval-cases.json` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 4 (Phase 6/10/12 proposals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
+- **Git:** Owner authorized committing and pushing to `development` and `main`.
+- **Next:** Phase 5 — Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer). Do not start until owner reviews and instructs.

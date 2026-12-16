@@ -1,0 +1,7 @@
+{
+  "language": "en",
+  "question": "What utility relocation clauses and traffic management obligations apply to INF-ROAD-001?",
+  "contextHints": ["INF-ROAD-001", "RoadSync conflict"],
+  "maxSubQuestions": 3,
+  "maxOutputTokens": 800
+}

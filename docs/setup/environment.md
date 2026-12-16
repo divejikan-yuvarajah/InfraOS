@@ -170,3 +170,16 @@ Vercel: public `NEXT_PUBLIC_*` only.
 Render (API): private secrets as service env vars.  
 Render (AI): `AI_INTERNAL_SECRET` and provider keys.  
 Atlas / R2 / Qdrant / OpenRouter: dashboard secrets, never Git.
+
+---
+
+## 12. Optional NEXUS AI-client timeout overrides (`apps/api`)
+
+All four variables are optional; sensible defaults are built into `apps/api/src/modules/ai/ai.config.ts`:
+
+| Variable | Default (ms) | Range (ms) | Purpose |
+|----------|--------------|------------|---------|
+| `AI_NEXUS_DECOMPOSE_TIMEOUT_MS` | `25000` | `5000–120000` | Timeout for `POST /v1/llm/rag-decompose` |
+| `AI_NEXUS_GRADE_TIMEOUT_MS` | `25000` | `5000–120000` | Timeout for `POST /v1/llm/rag-grade` |
+| `AI_NEXUS_PLAN_TIMEOUT_MS` | `25000` | `5000–120000` | Timeout for `POST /v1/llm/nexus-plan` |
+| `AI_NEXUS_SYNTHESIZE_TIMEOUT_MS` | `60000` | `5000–180000` | Timeout for `POST /v1/llm/nexus-synthesize` |

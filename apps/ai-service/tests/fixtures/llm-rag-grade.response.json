@@ -1,0 +1,20 @@
+{
+  "output": {
+    "grades": [
+      {
+        "subQuestionId": "sq1",
+        "covered": true,
+        "supportingChunkIds": ["chk-1"],
+        "missing": "",
+        "reformulation": null
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 140,
+    "outputTokens": 45
+  },
+  "model": "test/chat",
+  "promptVersion": "rag-grade.v1",
+  "structuredMode": "json_schema"
+}

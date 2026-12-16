@@ -87,9 +87,6 @@ export type AgentLoopResult = {
 };
 
 export async function runAgentLoop(spec: AgentSpec, input: AgentLoopInput): Promise<AgentLoopResult> {
-  // TODO(NEXUS Phase 3): forward spec.instructions as agentInstructions to aiClient().copilotStep.
-  void spec.instructions;
-
   const { maxRounds, maxToolCalls, wallClockMs, toolTimeoutMs, maxFactsPerTool } = spec.budgets;
   let startTime = Date.now();
   const steps: CopilotStepDto[] = [];
@@ -213,6 +210,8 @@ export async function runAgentLoop(spec: AgentSpec, input: AgentLoopInput): Prom
         round,
         maxOutputTokens: 2000,
         ...(input.model ? { model: input.model } : {}),
+        ...(spec.instructions ? { agentInstructions: spec.instructions } : {}),
+        ...(spec.promptVersion ? { promptVersion: spec.promptVersion } : {}),
       });
 
       totalInputTokens += stepResponse.usage.inputTokens;
@@ -513,6 +512,8 @@ export async function runAgentLoop(spec: AgentSpec, input: AgentLoopInput): Prom
         round: maxRounds,
         maxOutputTokens: 2000,
         ...(input.model ? { model: input.model } : {}),
+        ...(spec.instructions ? { agentInstructions: spec.instructions } : {}),
+        ...(spec.promptVersion ? { promptVersion: spec.promptVersion } : {}),
       });
       totalInputTokens += synthResp.usage.inputTokens;
       totalOutputTokens += synthResp.usage.outputTokens;

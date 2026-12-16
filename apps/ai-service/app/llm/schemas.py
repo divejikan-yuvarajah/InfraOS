@@ -331,7 +331,147 @@ class CopilotStepRequest(Strict):
     round: int = Field(ge=1, le=5)
     maxOutputTokens: int = Field(default=2500, ge=100, le=4000)
     model: str | None = Field(default=None, max_length=120)
+    agentInstructions: str | None = Field(default=None, max_length=1500)
+    promptVersion: str | None = Field(default=None, max_length=40)
 
 
 class CopilotStepResponse(LlmMeta):
     output: CopilotStepOutput
+
+
+# ---- NEXUS: rag-decompose
+class RagDecomposeRequest(Strict):
+    language: Language
+    question: str = Field(min_length=1, max_length=2000)
+    contextHints: list[str] = Field(default_factory=list, max_length=5)
+    maxSubQuestions: int = Field(default=3, ge=1, le=4)
+    maxOutputTokens: int = Field(default=1000, ge=100, le=4000)
+
+
+class RagSubQuestion(Lenient):
+    id: str = Field(min_length=1, max_length=40)
+    text: str = Field(min_length=1, max_length=300)
+    keywords: list[str] = Field(default_factory=list, max_length=8)
+    categoryHint: str | None = Field(default=None, max_length=60)
+
+
+class RagDecomposeOutput(Lenient):
+    subQuestions: list[RagSubQuestion] = Field(default_factory=list, max_length=4)
+
+
+class RagDecomposeResponse(LlmMeta):
+    output: RagDecomposeOutput
+
+
+# ---- NEXUS: rag-grade
+class RagGradeSubQuestion(Strict):
+    id: str = Field(min_length=1, max_length=40)
+    text: str = Field(min_length=1, max_length=300)
+
+
+class RagGradeChunk(Strict):
+    chunkId: str = Field(min_length=1, max_length=80)
+    documentId: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=1200)
+
+
+class RagGradeRequest(Strict):
+    language: Language
+    subQuestions: list[RagGradeSubQuestion] = Field(min_length=1, max_length=8)
+    chunks: list[RagGradeChunk] = Field(default_factory=list, max_length=24)
+    maxOutputTokens: int = Field(default=1500, ge=100, le=4000)
+
+
+class RagGradeItem(Lenient):
+    subQuestionId: str = Field(min_length=1, max_length=40)
+    covered: bool
+    supportingChunkIds: list[str] = Field(default_factory=list, max_length=24)
+    missing: str = Field(default="", max_length=300)
+    reformulation: str | None = Field(default=None, max_length=300)
+
+
+class RagGradeOutput(Lenient):
+    grades: list[RagGradeItem] = Field(default_factory=list, max_length=8)
+
+
+class RagGradeResponse(LlmMeta):
+    output: RagGradeOutput
+
+
+# ---- NEXUS: nexus-plan
+class NexusPlanRequest(Strict):
+    language: Language
+    question: str = Field(min_length=1, max_length=2000)
+    pageContext: dict[str, Any] | None = None
+    availableAgents: list[str] = Field(min_length=1, max_length=12)
+    maxOutputTokens: int = Field(default=1000, ge=100, le=4000)
+
+
+class NexusPlannedAgent(Lenient):
+    key: str = Field(min_length=1, max_length=40)
+    subTask: str = Field(min_length=1, max_length=300)
+
+
+class NexusPlanOutput(Lenient):
+    agents: list[NexusPlannedAgent] = Field(default_factory=list, max_length=12)
+    rationale: str = Field(default="", max_length=300)
+
+
+class NexusPlanResponse(LlmMeta):
+    output: NexusPlanOutput
+
+
+# ---- NEXUS: nexus-synthesize
+class NexusFactInput(Strict):
+    n: int = Field(ge=1, le=5000)
+    agent: str = Field(min_length=1, max_length=40)
+    tool: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=400)
+
+
+class NexusSynthesizeRequest(Strict):
+    language: Language
+    mode: Literal["decision", "executive"]
+    subjectSummary: str = Field(min_length=1, max_length=1000)
+    facts: list[NexusFactInput] = Field(default_factory=list, max_length=120)
+    findingsDraft: list[dict[str, Any]] | None = Field(default=None, max_length=40)
+    alternatives: list[dict[str, Any]] | None = Field(default=None, max_length=6)
+    sectionKeys: list[str] | None = Field(default=None, max_length=12)
+    strong: bool = True
+    maxOutputTokens: int = Field(default=2500, ge=100, le=4000)
+
+
+class NexusSynthFinding(Lenient):
+    agent: str = Field(min_length=1, max_length=40)
+    text: str = Field(min_length=1, max_length=1500)
+    sourceRefs: list[int] = Field(default_factory=list, max_length=20)
+    severity: Literal["info", "low", "medium", "high", "critical"] | None = None
+
+
+class NexusSynthRecommendation(Lenient):
+    alternativeKey: Literal["A", "B", "C"] | None = None
+    rationale: str = Field(default="", max_length=1500)
+    sourceRefs: list[int] = Field(default_factory=list, max_length=20)
+    openConstraints: list[str] = Field(default_factory=list, max_length=12)
+
+
+class NexusSynthClaim(Lenient):
+    text: str = Field(min_length=1, max_length=1500)
+    sourceRefs: list[int] = Field(default_factory=list, max_length=20)
+
+
+class NexusSynthSection(Lenient):
+    key: str = Field(min_length=1, max_length=60)
+    claims: list[NexusSynthClaim] = Field(default_factory=list, max_length=20)
+
+
+class NexusSynthesizeOutput(Lenient):
+    summary: str = Field(default="", max_length=3000)
+    findings: list[NexusSynthFinding] = Field(default_factory=list, max_length=40)
+    recommendation: NexusSynthRecommendation | None = None
+    sections: list[NexusSynthSection] | None = Field(default=None, max_length=12)
+    missingInfo: list[str] = Field(default_factory=list, max_length=15)
+
+
+class NexusSynthesizeResponse(LlmMeta):
+    output: NexusSynthesizeOutput

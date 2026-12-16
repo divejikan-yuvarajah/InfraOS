@@ -1,0 +1,9 @@
+{
+  "language": "en",
+  "question": "Which scheduled water main works overlap with A1 resurfacing near Kadawatha?",
+  "pageContext": {
+    "type": "inframap"
+  },
+  "availableAgents": ["spatial", "schedule", "finance", "risk", "evidence"],
+  "maxOutputTokens": 800
+}
