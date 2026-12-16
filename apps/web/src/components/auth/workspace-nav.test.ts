@@ -34,6 +34,7 @@ const LEGACY_REACHABLE_HREFS_BY_ROLE: Record<string, readonly string[]> = {
     "/assets",
     "/maintenance",
     "/documents",
+    "/nexus",
     "/documents/ai",
     "/documents/processing",
     "/issues",
@@ -72,6 +73,7 @@ const LEGACY_REACHABLE_HREFS_BY_ROLE: Record<string, readonly string[]> = {
     "/assets",
     "/maintenance",
     "/documents",
+    "/nexus",
     "/documents/ai",
     "/documents/processing",
     "/issues",
@@ -110,6 +112,7 @@ const LEGACY_REACHABLE_HREFS_BY_ROLE: Record<string, readonly string[]> = {
     "/assets",
     "/maintenance",
     "/documents",
+    "/nexus",
     "/documents/ai",
     "/documents/processing",
     "/issues",
@@ -140,6 +143,7 @@ const LEGACY_REACHABLE_HREFS_BY_ROLE: Record<string, readonly string[]> = {
     "/assets",
     "/maintenance",
     "/documents",
+    "/nexus",
     "/documents/ai",
     "/documents/processing",
     "/issues",
@@ -272,6 +276,15 @@ describe("workspace nav", () => {
     for (const acc of ACCOUNT_NAV_ITEMS) {
       expect(navLabel(acc, "si").trim().length).toBeGreaterThan(0);
       expect(navLabel(acc, "ta").trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("exposes /nexus only to OFFICE_ROLES and never to INSPECTOR, CONTRACTOR, or CITIZEN", () => {
+    for (const allowed of ["SUPER_ADMIN", "GOV_ADMIN", "AGENCY_OFFICER", "PROJECT_MANAGER"]) {
+      expect(getReachableHrefsForRole(allowed)).toContain("/nexus");
+    }
+    for (const denied of ["INSPECTOR", "CONTRACTOR", "CITIZEN"]) {
+      expect(getReachableHrefsForRole(denied)).not.toContain("/nexus");
     }
   });
 });

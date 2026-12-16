@@ -14,7 +14,7 @@
 | 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 6 | Persistence, permissions, routes, `ai-gate` | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 7 | Scenarios & human decision (A/B/C, decision endpoint) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
-| 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | TODO | — | — | — |
+| 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 9 | Comparison, decision panel, entry points | TODO | — | — | — |
 | 10 | Executive Intelligence Brief (API + UI) | TODO | — | — | — |
 | 11 | Hardening, red-team, evaluation (`ai:nexus-eval`) | TODO | — | — | — |
@@ -283,3 +283,46 @@
 - **Approvals needed:** None for Phase 7 or Phase 8 (Item 4 demo seed extension remains pending for Phase 12).
 - **Git:** No branch create/switch, stage, commit, push, or merge executed.
 - **Next:** Phase 8 — NEXUS workspace UI (`/nexus`, activity timeline, Decision Brief, evidence inspector). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 8 — `/nexus` Workspace UI, Activity Timeline, Decision Brief & Evidence Inspector (2026-12-17)
+
+- **Task:** NEXUS Phase 8 — Build the `/nexus` workspace UI with typed API client, backoff polling, real persisted agent activity timeline, Decision Brief with citations & unverified-figure notice, Evidence Inspector drawer with `fetchChunkContext`, EN/SI/TA i18n, and `OFFICE_ROLES` navigation.
+- **Status:** `PASS`
+- **Owner plan adjustments applied:**
+  1. Confirmed `nexus.investigate` is NOT seeded for `INSPECTOR` and restricted `/nexus` nav to `OFFICE_ROLES` (`SUPER_ADMIN`, `GOV_ADMIN`, `AGENCY_OFFICER`, `PROJECT_MANAGER`).
+  2. Followed Copilot's exact i18n file pattern (`messages-en.ts`, `messages-si.ts`, `messages-ta.ts`, `messages.ts` exporting `getNexusCopy`).
+  3. Used existing Civic Atlas design tokens (`var(--status-*)`, `bg-surface`, `bg-surface-muted`, `border-border`, `text-text`, `bg-primary`) with zero literal hex values.
+  4. Rendered the warming-up state as a distinct service status banner (`"Waiting for the AI service"`) — never as a fake agent step.
+  5. Exported `NEXUS_QUESTION_MAX_LENGTH = 800` in `@infraos/shared-types` and reused it in both `apps/api/src/modules/ai/nexus/nexus.schema.ts` and `NexusComposer`.
+  6. Checked ports `3000`/`4000` (`Get-NetTCPConnection`); neither port was listening, so the live browser check was skipped as instructed.
+- **Implemented:**
+  - **Shared constant:** Exported `NEXUS_QUESTION_MAX_LENGTH = 800` in `packages/shared-types/src/api/nexus.ts` and `packages/shared-types/src/index.ts`; wired into `apps/api/src/modules/ai/nexus/nexus.schema.ts`.
+  - **Client, polling & i18n (`apps/web/src/lib/nexus/`):**
+    - `api.ts` (`startInvestigation`, `getInvestigation`, `cancelInvestigation`, `listInvestigations` with session epoch/token guards).
+    - `use-poll-investigation.ts` (`1s → 2s → 4s → 5s` backoff, stops on terminal status and unmount, pauses when `document.visibilityState === "hidden"`).
+    - `messages-en.ts`, `messages-si.ts`, `messages-ta.ts`, `messages.ts` (full key parity across EN/SI/TA; SI/TA domain terms marked for human review).
+  - **Workspace & components (`apps/web/src/app/nexus/page.tsx` + `apps/web/src/components/nexus/`):**
+    - `nexus-composer.tsx`: question textarea with shared `NEXUS_QUESTION_MAX_LENGTH` counter, locked subject chip for `?conflictId=` / `?projectId=`, start/cancel buttons, and recent investigations list.
+    - `agent-activity-timeline.tsx`: per-agent lanes built strictly from `investigation.events` with `aria-live="polite"`, icon + text status labels (`DENIED`, `ERROR`, `OK`, `SKIPPED`, `NOT_FOUND`, `UNAVAILABLE`), i18n tool labels, durations, fact counts, and `RETRIEVAL`/`GRADE`/`VALIDATION` templates.
+    - `decision-brief.tsx`: persistent `"AI recommendation — the final decision rests with the authorized official."` banner, summary, evidence level badge, `"Removed unverified figures"` notice + `droppedClaims`, findings grouped by agent with severity badges and keyboard-accessible `[n]` citation chips, and `openConstraints`.
+    - `evidence-inspector.tsx`: side drawer with safe internal record links (`isSafeInternalLink`) and `document_chunk` passage loading via existing `fetchChunkContext` (respecting `403`/`404`/error states).
+    - `nexus-workspace-client.tsx`: responsive 3-column desktop (`xl:grid-cols-12`) / 2-column tablet / stacked mobile layout handling `QUEUED`, `RUNNING`, distinct AI warming-up notice, `PARTIAL` (naming incomplete/denied agents), `INSUFFICIENT_EVIDENCE`, `FAILED`, `CANCELLED`, `LimitBanner` gate denials, and `403` permission denied.
+  - **Navigation:** Added `NEXUS` (`/nexus`) under `Documents & AI` for `OFFICE_ROLES` only in `workspace-nav.ts`, updated `workspace-nav.test.ts` with explicit assertion that `INSPECTOR`/`CONTRACTOR`/`CITIZEN` cannot reach `/nexus`.
+  - **Tests:** Added `apps/web/src/components/nexus/nexus-workspace.test.ts` (7 tests covering timeline + `DENIED` + `RETRIEVAL`/`GRADE`, `DecisionBrief` + `unverifiedFigures` + banner, `EvidenceInspector`, `NexusComposer`, polling terminal statuses & backoff schedule, `incompleteAgentsFromEvents`, and EN/SI/TA key parity).
+- **Files changed:**
+  - Added (12): `apps/web/src/lib/nexus/{api,use-poll-investigation,messages,messages-en,messages-si,messages-ta}.ts`, `apps/web/src/app/nexus/page.tsx`, `apps/web/src/components/nexus/{nexus-composer,agent-activity-timeline,decision-brief,evidence-inspector,nexus-workspace-client}.tsx`, `apps/web/src/components/nexus/nexus-workspace.test.ts`
+  - Modified (6): `packages/shared-types/src/api/nexus.ts`, `packages/shared-types/src/index.ts`, `apps/api/src/modules/ai/nexus/nexus.schema.ts`, `apps/web/src/components/auth/workspace-nav.ts`, `apps/web/src/components/auth/workspace-nav.test.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/web -- src/components/nexus/nexus-workspace.test.ts src/components/auth/workspace-nav.test.ts` — exit `0` (`2` files, `19/19` passed).
+  - `npm run type-check:web` — exit `0` (`0` errors).
+  - `npm run lint:web` — exit `0` (`0` errors; 6 pre-existing unrelated warnings, 0 in NEXUS files).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `git diff --check -- packages/ apps/ docs/nexus/` — exit `0`.
+- **Deferred checks:** Live browser check skipped because ports `3000` and `4000` were not running (`Get-NetTCPConnection -LocalPort 3000,4000 -State Listen` returned empty). Full `test:api`, `test:web`, and production builds deferred to Phase 12.
+- **Preview:** None (ports 3000/4000 not running).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 9 (Item 4 demo seed extension remains pending until Phase 12).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 9 — Comparison (A/B/C cards), Decision Panel, and RoadSync/Project entry points. Do not start until owner reviews and instructs.
