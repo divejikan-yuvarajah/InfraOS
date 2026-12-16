@@ -1,0 +1,60 @@
+# INFRAOS NEXUS — Phase Handoff & Progress Log
+
+> Every agent reads `CLAUDE.md`, `AGENTS.md`, `docs/nexus/NEXUS_CONTEXT.md`, and this file before starting any NEXUS phase, and appends the standard phase summary here upon completion.
+
+## Phase Status Table
+
+| # | Phase | Status | Tool | Branch | Date |
+|---|---|---|---|---|---|
+| 0 | Agent setup, ADR, contracts | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
+| 1 | Agent runtime extraction (`runAgentLoop`) | TODO | — | — | — |
+| 2 | NEXUS read-only tools (6 authorized tools) | TODO | — | — | — |
+| 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | TODO | — | — | — |
+| 4 | Agentic RAG (`agentic-rag.ts`) | TODO | — | — | — |
+| 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | TODO | — | — | — |
+| 6 | Persistence, permissions, routes, `ai-gate` | TODO | — | — | — |
+| 7 | Scenarios & human decision (A/B/C, decision endpoint) | TODO | — | — | — |
+| 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | TODO | — | — | — |
+| 9 | Comparison, decision panel, entry points | TODO | — | — | — |
+| 10 | Executive Intelligence Brief (API + UI) | TODO | — | — | — |
+| 11 | Hardening, red-team, evaluation (`ai:nexus-eval`) | TODO | — | — | — |
+| 12 | Demo, docs, phase closure & full regression | TODO | — | — | — |
+
+## Approvals Granted
+
+*(None yet — see `docs/nexus/APPROVALS_REQUEST.md` for pending owner decisions required before Phases 6, 10, and 12.)*
+
+## Open Issues
+
+- None in Phase 0. Pre-existing unrelated working-tree modifications (`apps/web/package.json`, `package-lock.json`, `docs/Template and doc/`, `Prompts/`) were left untouched.
+- Owner approval is required on the 4 proposals in `docs/nexus/APPROVALS_REQUEST.md` before Phase 6 (collection, index, permissions, `ai-gate` defaults), Phase 10 (`nexus.brief.executive`), and Phase 12 (demo seed extension).
+
+---
+
+## Phase 0 — Agent Setup, ADR, Contracts & Eval Fixtures (2026-12-16)
+
+- **Task:** NEXUS Phase 0 — Prepare shared agent rules, architecture docs, ADR-013, shared TypeScript API contracts, synthetic eval fixtures, and approvals proposal (docs & shared types only; zero runtime code).
+- **Status:** `PASS`
+- **Implemented:**
+  - `docs/nexus/NEXUS_CONTEXT.md` (Part B shared mission, 14 rules, architecture, agent table, contracts, commands, standard report format).
+  - `docs/nexus/PROGRESS.md` (Phases 0–12 table, empty Approvals Granted section, Open Issues, Phase 0 handoff entry).
+  - `AGENTS.md` (root agent instructions for Codex & Antigravity pointing to `CLAUDE.md`, `docs/nexus/NEXUS_CONTEXT.md`, and `docs/nexus/PROGRESS.md`, Windows/PowerShell note, hard rules, report format).
+  - `.agents/rules/infraos-nexus.md` (Antigravity `trigger: always_on` workspace rule with pointers and 14 one-line NEXUS rules).
+  - `docs/adr/ADR-013-nexus-multi-agent-orchestration.md` + index entry in `docs/adr/README.md`.
+  - `docs/architecture/nexus-architecture.md` (Mermaid system diagram, agent table, data flows for `conflict`/`project`/`question`, trust boundaries, failure modes table).
+  - `packages/shared-types/src/api/nexus.ts` + type re-exports in `packages/shared-types/src/index.ts`.
+  - `apps/api/tests/fixtures/nexus/eval-cases.json` (12 synthetic eval cases including 3 denial/cross-agency cases and 2 prompt-injection-document cases).
+  - `docs/nexus/APPROVALS_REQUEST.md` (proposals with reason & risk for `nexus_investigations` collection + index + retention, `nexus.investigate` & `nexus.brief.executive` permissions, `ai-gate` `nexus` defaults, and Phase 12 demo seed extension).
+- **Files changed:**
+  - Added: `AGENTS.md`, `.agents/rules/infraos-nexus.md`, `docs/nexus/NEXUS_CONTEXT.md`, `docs/nexus/PROGRESS.md`, `docs/nexus/APPROVALS_REQUEST.md`, `docs/adr/ADR-013-nexus-multi-agent-orchestration.md`, `docs/architecture/nexus-architecture.md`, `packages/shared-types/src/api/nexus.ts`, `apps/api/tests/fixtures/nexus/eval-cases.json`
+  - Modified: `docs/adr/README.md`, `packages/shared-types/src/index.ts`
+- **Checks:**
+  - `npm run type-check:api` (`@infraos/shared-types` has no `type-check` script) — exit `0` (`0` errors).
+  - JSON validation of `apps/api/tests/fixtures/nexus/eval-cases.json` — exit `0` (`eval-cases count: 12`).
+  - `git diff --check -- AGENTS.md .agents/rules/infraos-nexus.md docs/adr/README.md docs/adr/ADR-013-nexus-multi-agent-orchestration.md docs/architecture/nexus-architecture.md docs/nexus/ packages/shared-types/src/ apps/api/tests/fixtures/nexus/eval-cases.json` — exit `0` (clean after normalizing LF on `packages/shared-types/src/index.ts`).
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (not required for Phase 0 docs/types-only change per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** Owner decision on all 4 proposals in `docs/nexus/APPROVALS_REQUEST.md` (collection/index/retention, permissions, `ai-gate` `nexus` defaults, demo seed extension).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed (current branch: `feature/infraos-v2-phase07-release-readiness` @ `8e9dc54`).
+- **Next:** Phase 1 — Agent runtime extraction (`runAgentLoop` shared by Copilot). Do not start until owner reviews and instructs.
