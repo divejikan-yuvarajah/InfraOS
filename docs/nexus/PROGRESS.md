@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | 0 | Agent setup, ADR, contracts | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 1 | Agent runtime extraction (`runAgentLoop`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
-| 2 | NEXUS read-only tools (6 authorized tools) | TODO | — | — | — |
+| 2 | NEXUS read-only tools (6 authorized tools) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | TODO | — | — | — |
 | 4 | Agentic RAG (`agentic-rag.ts`) | TODO | — | — | — |
 | 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | TODO | — | — | — |
@@ -89,3 +89,34 @@
 - **Approvals needed:** None for Phase 1 (Phase 6/10/12 approvals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
 - **Git:** No branch create/switch, stage, commit, push, or merge executed.
 - **Next:** Phase 2 — NEXUS read-only tools (6 new authorized tools). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 2 — NEXUS Read-Only Authorized Tools (2026-12-16)
+
+- **Task:** NEXUS Phase 2 — Add 6 read-only, permission- and scope-checked tools for NEXUS specialists reusing existing RoadSync, InfraMap, and Project services (`getAgentTool` wired into `runAgentLoop` without changing `COPILOT_TOOLS`).
+- **Status:** `PASS`
+- **Implemented:**
+  - Created `apps/api/src/modules/ai/nexus/tools/nexus-tools.ts` exporting `NEXUS_TOOLS` (all `readOnly: true`, strict Zod args, matching REST route permissions, `link()`, ≤15 concise facts) and `getAgentTool(name)`:
+    1. `get_conflict_record({ conflictId })` (`roadsync.conflict.read`) via `whoIs` + `getDossier`.
+    2. `get_conflict_schedule_analysis({ conflictId })` (`roadsync.conflict.read`) via `whoIs` + `loadWorld` + `schedule.analysis`.
+    3. `get_nearby_works({ conflictId?, projectId?, radiusM <= 2000 })` (`map.view.internal`) via `inframap.context.service#nearby` (+ `getMap` for conflicts when actor has `roadsync.conflict.read`).
+    4. `get_project_dependencies({ projectId })` (`project.read`, `project.timeline.read`) via `dependency.service#listProjectDependencies`.
+    5. `get_advisor_plans({ conflictId })` (`roadsync.conflict.read`) via `adviceFor(who, id, { refresh: false, canWrite: false })`.
+    6. `simulate_conflict_scenario({ conflictId, levers })` (`roadsync.conflict.read`) via non-persisting `simulator.ts#simulate` (max `SIM.MAX_LEVERS = 8`).
+  - Updated `apps/api/src/modules/ai/nexus/runtime/agent-loop.ts` to resolve allowlisted specialist tools through `getAgentTool(name)` while keeping Copilot (`toolAllowlist === undefined`) restricted strictly to `COPILOT_TOOLS`.
+  - Created `apps/api/tests/nexus-tools.test.ts` on isolated `MongoMemoryReplSet` verifying happy path, cross-agency `NOT_FOUND`, unauthenticated `DENIED`, invalid Zod args rejection, ≤15 facts cap, non-persisting `Scenario` count unchanged, foreign-agency lever `assumption=true` + `actionable=false`, and unchanged `COPILOT_TOOLS` snapshot.
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/tools/nexus-tools.ts`, `apps/api/tests/nexus-tools.test.ts`
+  - Modified: `apps/api/src/modules/ai/nexus/runtime/agent-loop.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-tools.test.ts` — exit `0` (`1` file, `7/7` passed).
+  - `npm run test -w @infraos/api -- tests/nexus-agent-loop.test.ts` — exit `0` (`1` file, `7/7` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `git diff --check -- apps/api/src/modules/ai/nexus/tools/nexus-tools.ts apps/api/src/modules/ai/nexus/runtime/agent-loop.ts apps/api/tests/nexus-tools.test.ts` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 2 (Phase 6/10/12 proposals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 3 — AI-service endpoints (4 new FastAPI LLM routes + TS client contracts). Do not start until owner reviews and instructs.

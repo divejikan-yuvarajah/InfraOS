@@ -9,6 +9,7 @@ import type {
 } from "@infraos/shared-types";
 import type { AuthenticatedActor } from "../../copilot/copilot.types.js";
 import { COPILOT_TOOLS } from "../../copilot/tool-registry.js";
+import { getAgentTool } from "../tools/nexus-tools.js";
 import { addToProvenancePool, validateArgsProvenance } from "../../copilot/id-provenance.js";
 import {
   verifyCopilotAnswer,
@@ -108,16 +109,20 @@ export async function runAgentLoop(spec: AgentSpec, input: AgentLoopInput): Prom
     pageContextRecordId: input.pageContext?.recordId,
   });
 
-  // Build tool catalog specs for FastAPI: permitted tools ∩ spec.toolAllowlist (when provided)
+  // Build tool catalog specs for FastAPI:
+  // - When spec.toolAllowlist is omitted (Copilot), enumerate COPILOT_TOOLS only.
+  // - When spec.toolAllowlist is provided (NEXUS specialists), resolve via getAgentTool (COPILOT_TOOLS ∪ NEXUS_TOOLS).
   const allowlistSet = spec.toolAllowlist ? new Set(spec.toolAllowlist) : null;
-  const allowedTools = Object.values(COPILOT_TOOLS).filter((tool) => {
-    const permitted = tool.requires.every(
+  const candidateTools = allowlistSet
+    ? Array.from(allowlistSet)
+        .map((name) => getAgentTool(name))
+        .filter((t): t is NonNullable<typeof t> => Boolean(t))
+    : Object.values(COPILOT_TOOLS);
+  const allowedTools = candidateTools.filter((tool) =>
+    tool.requires.every(
       (perm) => input.actor.permissions?.includes(perm) || input.actor.roleKey === "SUPER_ADMIN",
-    );
-    if (!permitted) return false;
-    if (allowlistSet && !allowlistSet.has(tool.name)) return false;
-    return true;
-  });
+    ),
+  );
 
   const toolCatalog = allowedTools.map((t) => {
     let argsSchema: Record<string, unknown> = {};
@@ -324,7 +329,7 @@ export async function runAgentLoop(spec: AgentSpec, input: AgentLoopInput): Prom
       totalToolCalls++;
 
       const toolStart = Date.now();
-      const toolDef = COPILOT_TOOLS[call.tool];
+      const toolDef = allowlistSet ? getAgentTool(call.tool) : COPILOT_TOOLS[call.tool];
 
       // Check tool existence
       if (!toolDef) {
