@@ -236,6 +236,8 @@ export const copilotStepRequest = z.object({
   round: z.number().int().min(1).max(5),
   maxOutputTokens: z.number().int().min(100).max(4000).default(2500),
   model: z.string().min(1).max(120).optional(),
+  agentInstructions: z.string().max(1500).nullable().optional(),
+  promptVersion: z.string().max(40).nullable().optional(),
 });
 export type CopilotStepRequest = z.infer<typeof copilotStepRequest>;
 
@@ -257,3 +259,125 @@ export const copilotStepResponse = z.object({
   ...llmMeta,
 });
 export type CopilotStepResponse = z.infer<typeof copilotStepResponse>;
+
+// ---- NEXUS: rag-decompose
+export const ragDecomposeRequest = z.object({
+  language,
+  question: z.string().min(1).max(2000),
+  contextHints: z.array(z.string().max(300)).max(5).default([]),
+  maxSubQuestions: z.number().int().min(1).max(4).default(3),
+  maxOutputTokens: z.number().int().min(100).max(4000).default(1000),
+}).strict();
+export type RagDecomposeRequest = z.infer<typeof ragDecomposeRequest>;
+
+export const ragDecomposeResponse = z.object({
+  output: z.object({
+    subQuestions: z.array(z.object({
+      id: z.string().min(1).max(40),
+      text: z.string().min(1).max(300),
+      keywords: z.array(z.string()).max(8).default([]),
+      categoryHint: z.string().max(60).nullable().optional(),
+    })).max(4).default([]),
+  }),
+  ...llmMeta,
+});
+export type RagDecomposeResponse = z.infer<typeof ragDecomposeResponse>;
+
+// ---- NEXUS: rag-grade
+export const ragGradeRequest = z.object({
+  language,
+  subQuestions: z.array(z.object({
+    id: z.string().min(1).max(40),
+    text: z.string().min(1).max(300),
+  }).strict()).min(1).max(8),
+  chunks: z.array(z.object({
+    chunkId: z.string().min(1).max(80),
+    documentId: z.string().min(1).max(80),
+    text: z.string().min(1).max(1200),
+  }).strict()).max(24).default([]),
+  maxOutputTokens: z.number().int().min(100).max(4000).default(1500),
+}).strict();
+export type RagGradeRequest = z.infer<typeof ragGradeRequest>;
+
+export const ragGradeResponse = z.object({
+  output: z.object({
+    grades: z.array(z.object({
+      subQuestionId: z.string().min(1).max(40),
+      covered: z.boolean(),
+      supportingChunkIds: z.array(z.string()).max(24).default([]),
+      missing: z.string().max(300).default(""),
+      reformulation: z.string().max(300).nullable().optional(),
+    })).max(8).default([]),
+  }),
+  ...llmMeta,
+});
+export type RagGradeResponse = z.infer<typeof ragGradeResponse>;
+
+// ---- NEXUS: nexus-plan
+export const nexusPlanRequest = z.object({
+  language,
+  question: z.string().min(1).max(2000),
+  pageContext: z.record(z.string(), z.unknown()).nullable().optional(),
+  availableAgents: z.array(z.string().min(1).max(40)).min(1).max(12),
+  maxOutputTokens: z.number().int().min(100).max(4000).default(1000),
+}).strict();
+export type NexusPlanRequest = z.infer<typeof nexusPlanRequest>;
+
+export const nexusPlanResponse = z.object({
+  output: z.object({
+    agents: z.array(z.object({
+      key: z.string().min(1).max(40),
+      subTask: z.string().min(1).max(300),
+    })).max(12).default([]),
+    rationale: z.string().max(300).default(""),
+  }),
+  ...llmMeta,
+});
+export type NexusPlanResponse = z.infer<typeof nexusPlanResponse>;
+
+// ---- NEXUS: nexus-synthesize
+export const nexusSynthesizeRequest = z.object({
+  language,
+  mode: z.enum(["decision", "executive"]),
+  subjectSummary: z.string().min(1).max(1000),
+  facts: z.array(z.object({
+    n: z.number().int().min(1).max(5000),
+    agent: z.string().min(1).max(40),
+    tool: z.string().min(1).max(80),
+    text: z.string().min(1).max(400),
+  }).strict()).max(120).default([]),
+  findingsDraft: z.array(z.record(z.string(), z.unknown())).max(40).nullable().optional(),
+  alternatives: z.array(z.record(z.string(), z.unknown())).max(6).nullable().optional(),
+  sectionKeys: z.array(z.string().min(1).max(60)).max(12).nullable().optional(),
+  strong: z.boolean().default(true),
+  maxOutputTokens: z.number().int().min(100).max(4000).default(2500),
+}).strict();
+export type NexusSynthesizeRequest = z.infer<typeof nexusSynthesizeRequest>;
+
+export const nexusSynthesizeResponse = z.object({
+  output: z.object({
+    summary: z.string().max(3000).default(""),
+    findings: z.array(z.object({
+      agent: z.string().min(1).max(40),
+      text: z.string().min(1).max(1500),
+      sourceRefs: z.array(z.number().int()).max(20).default([]),
+      severity: z.enum(["info", "low", "medium", "high", "critical"]).nullable().optional(),
+    })).max(40).default([]),
+    recommendation: z.object({
+      alternativeKey: z.enum(["A", "B", "C"]).nullable().optional(),
+      rationale: z.string().max(1500).default(""),
+      sourceRefs: z.array(z.number().int()).max(20).default([]),
+      openConstraints: z.array(z.string()).max(12).default([]),
+    }).nullable().optional(),
+    sections: z.array(z.object({
+      key: z.string().min(1).max(60),
+      claims: z.array(z.object({
+        text: z.string().min(1).max(1500),
+        sourceRefs: z.array(z.number().int()).max(20).default([]),
+      })).max(20).default([]),
+    })).max(12).nullable().optional(),
+    missingInfo: z.array(z.string()).max(15).default([]),
+  }),
+  ...llmMeta,
+});
+export type NexusSynthesizeResponse = z.infer<typeof nexusSynthesizeResponse>;
