@@ -16,5 +16,6 @@ ADRs record **why** a technology was chosen. The stack summary lives in [../arch
 | [ADR-010](./ADR-010-file-storage-provider.md) | S3-compatible storage (Cloudflare R2) | Accepted |
 | [ADR-011](./ADR-011-rag-vector-store.md) | Qdrant for DocTrace vectors | Accepted |
 | [ADR-012](./ADR-012-deployment-strategy.md) | Vercel + Render + Atlas + R2 | Accepted |
+| [ADR-013](./ADR-013-nexus-multi-agent-orchestration.md) | NEXUS multi-agent orchestration inside Express + stateless FastAPI | Proposed |
 
 To change a locked decision, supersede the ADR. Do not silently edit history.

@@ -56,6 +56,23 @@ export {
   type WireTimestamps,
 } from "./api/contracts.js";
 
+export type {
+  NexusAgentKey,
+  NexusAlternative,
+  NexusDecision,
+  NexusDecisionBrief,
+  NexusEvent,
+  NexusEventKind,
+  NexusEventStatus,
+  NexusEvidence,
+  NexusFinding,
+  NexusInvestigationDto,
+  NexusRecommendation,
+  NexusSource,
+  NexusStatus,
+  NexusSubject,
+} from "./api/nexus.js";
+
 export {
   ASSET_CONDITIONS,
   ASSET_TYPES,
