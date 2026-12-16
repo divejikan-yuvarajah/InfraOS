@@ -53,6 +53,8 @@ const BLOCKED: Record<SystemRoleKey, readonly Permission[]> = {
     "inspection.verify",
     "risk.resolve",
     "copilot.use",
+    "nexus.investigate",
+    "nexus.brief.executive",
   ],
   INSPECTOR: [
     "role.manage",
@@ -76,6 +78,8 @@ const BLOCKED: Record<SystemRoleKey, readonly Permission[]> = {
     "inspection.verify",
     "risk.resolve",
     "copilot.use",
+    "nexus.investigate",
+    "nexus.brief.executive",
   ],
 };
 

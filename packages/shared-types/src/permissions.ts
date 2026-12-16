@@ -64,6 +64,8 @@ export const PERMISSION_CATALOG = [
   "document.restrict",
   "ai.manage",
   "copilot.use",
+  "nexus.investigate",
+  "nexus.brief.executive",
   "contractor.read",
   "contractor.manage",
   "contractor.performance.read",

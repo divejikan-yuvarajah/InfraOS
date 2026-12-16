@@ -67,7 +67,7 @@ export type GateRecordParams = {
     latencyMs?: number;
     providerPolicy?: string;
     isFallback?: boolean;
-    purpose?: "QA" | "SUMMARY_MAP" | "SUMMARY_REDUCE" | "EXTRACTION" | "COPILOT" | "VISION" | "RISK_NARRATIVE" | "EMBEDDING";
+    purpose?: "QA" | "SUMMARY_MAP" | "SUMMARY_REDUCE" | "EXTRACTION" | "COPILOT" | "NEXUS" | "VISION" | "RISK_NARRATIVE" | "EMBEDDING";
     documentId?: string;
     jobId?: string;
   };
@@ -77,7 +77,7 @@ export type GateRecordParams = {
 const activeUserOps = new Map<string, number>();
 
 export function acquireUserConcurrency(userId: string, feature: AiFeatureKey): boolean {
-  if (feature !== "copilot" && feature !== "vision") {
+  if (feature !== "copilot" && feature !== "vision" && feature !== "nexus") {
     return true; // only strict for long-running interactive features
   }
   const key = `${userId}:${feature}`;
@@ -337,6 +337,7 @@ export async function recordGate(params: GateRecordParams): Promise<void> {
     riskNarrative: "RISK_NARRATIVE",
     vision: "VISION",
     copilot: "COPILOT",
+    nexus: "NEXUS",
     embedding: "EMBEDDING",
   };
   const purpose = params.actual.purpose ?? purposeMap[params.feature] ?? "QA";

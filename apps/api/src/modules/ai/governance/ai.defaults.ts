@@ -32,6 +32,7 @@ export const DEFAULT_FEATURE_TOGGLES: Record<AiFeatureKey, boolean> = {
   riskNarrative: true,
   vision: false, // OFF by default
   copilot: true,
+  nexus: true,
   embedding: true,
 };
 
@@ -42,6 +43,7 @@ export const DEFAULT_USER_REQUESTS_PER_10MIN: Record<AiFeatureKey, number> = {
   riskNarrative: 6,
   vision: 4,
   copilot: 15,
+  nexus: 6,
   embedding: 30,
 };
 
@@ -52,6 +54,7 @@ export const DEFAULT_AGENCY_REQUESTS_PER_DAY: Record<AiFeatureKey, number> = {
   riskNarrative: 500,
   vision: 200,
   copilot: 1500,
+  nexus: 300,
   embedding: 3000,
 };
 
@@ -72,6 +75,7 @@ export const DEFAULT_MONTHLY_TOKEN_BUDGET: Record<AiModelTier, number> = {
 export const DEFAULT_COST_UNITS: Record<AiFeatureKey, number> = {
   qa: 1,
   copilot: 3,
+  nexus: 10,
   summary: 5,
   extraction: 5,
   vision: 10,
@@ -152,6 +156,7 @@ export type AiSettingsOverridesInput = {
     riskNarrativeEnabled?: boolean | null;
     visionEnabled?: boolean | null;
     copilotEnabled?: boolean | null;
+    nexusEnabled?: boolean | null;
     embeddingEnabled?: boolean | null;
   } | null;
   limits?: {

@@ -260,6 +260,7 @@ export const AI_FEATURE_KEYS = [
   "riskNarrative",
   "vision",
   "copilot",
+  "nexus",
   "embedding",
 ] as const;
 export type AiFeatureKey = (typeof AI_FEATURE_KEYS)[number];
@@ -283,6 +284,9 @@ export const AI_GOVERNANCE_AUDIT_ACTIONS = [
   "ai.copilot_turn_started",
   "ai.copilot_turn_completed",
   "ai.copilot_turn_cancelled",
+  "nexus.investigation_started",
+  "nexus.investigation_completed",
+  "nexus.investigation_cancelled",
   "ai.models_checked",
   "ai.usage_exported",
 ] as const;

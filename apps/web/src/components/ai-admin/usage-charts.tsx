@@ -26,6 +26,7 @@ const FEATURE_COLORS: Record<AiFeatureKey, string> = {
   riskNarrative: "var(--chart-4)",
   vision: "var(--chart-5)",
   copilot: "var(--chart-6)",
+  nexus: "var(--brand-primary, #FF5B00)",
   embedding: "var(--text-muted)",
 };
 

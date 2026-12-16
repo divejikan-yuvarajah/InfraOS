@@ -21,7 +21,7 @@ export function resolveTierForFeature(
     return "STRONG";
   }
 
-  if (feature === "copilot" && options?.preferStrong) {
+  if ((feature === "copilot" || feature === "nexus") && options?.preferStrong) {
     return "STRONG";
   }
 

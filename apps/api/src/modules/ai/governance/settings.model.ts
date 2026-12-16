@@ -8,6 +8,7 @@ const featureTogglesSchema = new Schema({
   riskNarrativeEnabled: { type: Boolean, default: true },
   visionEnabled: { type: Boolean, default: false }, // OFF by default
   copilotEnabled: { type: Boolean, default: true },
+  nexusEnabled: { type: Boolean, default: true },
   embeddingEnabled: { type: Boolean, default: true },
 }, { _id: false });
 
@@ -19,6 +20,7 @@ const limitsSchema = new Schema({
     riskNarrative: { ...nonNegativeInteger(), default: 6 },
     vision: { ...nonNegativeInteger(), default: 4 },
     copilot: { ...nonNegativeInteger(), default: 15 },
+    nexus: { ...nonNegativeInteger(), default: 6 },
     embedding: { ...nonNegativeInteger(), default: 30 },
   },
   agencyRequestsPerDay: {
@@ -28,6 +30,7 @@ const limitsSchema = new Schema({
     riskNarrative: { ...nonNegativeInteger(), default: 500 },
     vision: { ...nonNegativeInteger(), default: 200 },
     copilot: { ...nonNegativeInteger(), default: 1500 },
+    nexus: { ...nonNegativeInteger(), default: 300 },
     embedding: { ...nonNegativeInteger(), default: 3000 },
   },
   concurrencyPerUser: { ...nonNegativeInteger(), default: 1 },
