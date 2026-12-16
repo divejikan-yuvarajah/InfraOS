@@ -7,7 +7,7 @@
 | # | Phase | Status | Tool | Branch | Date |
 |---|---|---|---|---|---|
 | 0 | Agent setup, ADR, contracts | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
-| 1 | Agent runtime extraction (`runAgentLoop`) | TODO | — | — | — |
+| 1 | Agent runtime extraction (`runAgentLoop`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 2 | NEXUS read-only tools (6 authorized tools) | TODO | — | — | — |
 | 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | TODO | — | — | — |
 | 4 | Agentic RAG (`agentic-rag.ts`) | TODO | — | — | — |
@@ -58,3 +58,34 @@
 - **Approvals needed:** Owner decision on all 4 proposals in `docs/nexus/APPROVALS_REQUEST.md` (collection/index/retention, permissions, `ai-gate` `nexus` defaults, demo seed extension).
 - **Git:** No branch create/switch, stage, commit, push, or merge executed (current branch: `feature/infraos-v2-phase07-release-readiness` @ `8e9dc54`).
 - **Next:** Phase 1 — Agent runtime extraction (`runAgentLoop` shared by Copilot). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 1 — Agent Runtime Extraction (`runAgentLoop`) (2026-12-16)
+
+- **Task:** NEXUS Phase 1 — Extract the generic bounded tool loop from `copilot-planner.ts` into reusable `runAgentLoop` for both Copilot and NEXUS agents with zero change to Copilot behaviour.
+- **Status:** `PASS`
+- **Implemented:**
+  - Created `apps/api/src/modules/ai/nexus/runtime/agent-loop.ts` exporting `AgentSpec`, `AgentLoopInput`, `AgentExecutedFact`, `AgentLoopResult`, and `runAgentLoop(spec, input)`.
+  - Preserved all Copilot planner logic unchanged: cold-start warm-up, bounded round loop, wall-clock guard (returns `PARTIAL` when exhausted), cancellation (`CANCELLED`), permission + `spec.toolAllowlist` intersection filtering, Zod→JSON schema catalog, ID provenance validation (supports shared `provenancePool`), per-tool timeout, `factOffset` fact numbering, usage accounting, single transport retry, `onStep` emission, final synthesis round, and `verifyCopilotAnswer` grounding.
+  - Plumbed `spec.instructions` unused with a Phase 3 `TODO` (not sent to FastAPI yet).
+  - Rewrote `apps/api/src/modules/ai/copilot/copilot-planner.ts` as a thin wrapper calling `runAgentLoop(COPILOT_SPEC, params)` with identical constants (`4` rounds, `8` calls, `45_000` ms wall clock, `8_000` ms tool timeout, `15` facts/tool), no allowlist, and unchanged exported `RunPlannerParams`, `PlannerResult`, and `runCopilotPlanner`.
+  - Created `apps/api/tests/nexus-agent-loop.test.ts` (7 unit tests with fake `aiClient`).
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/runtime/agent-loop.ts`, `apps/api/tests/nexus-agent-loop.test.ts`
+  - Modified: `apps/api/src/modules/ai/copilot/copilot-planner.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - BEFORE baseline:
+    - `npm run test -w @infraos/api -- tests/copilot-planner-coldstart.test.ts tests/copilot.test.ts tests/ai-grounding.test.ts` — exit `0` (`3` files, `39` tests passed).
+    - `npm run test -w @infraos/api -- tests/ai-redteam/copilot-redteam.test.ts` — exit `0` (`1` file, `7` tests passed).
+  - AFTER verification:
+    - `tests/copilot-planner-coldstart.test.ts` (`4/4`), `tests/copilot.test.ts` (`12/12`), `tests/ai-grounding.test.ts` (`23/23`), `tests/ai-redteam/copilot-redteam.test.ts` (`7/7`) — identical (`4` files, `46/46` passed).
+    - `npm run test -w @infraos/api -- tests/nexus-agent-loop.test.ts` — exit `0` (`1` file, `7/7` passed).
+    - `npm run type-check:api` — exit `0` (`0` errors).
+    - `git diff --check -- apps/api/src/modules/ai/nexus/runtime/agent-loop.ts apps/api/src/modules/ai/copilot/copilot-planner.ts apps/api/tests/nexus-agent-loop.test.ts` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 1 (Phase 6/10/12 approvals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 2 — NEXUS read-only tools (6 new authorized tools). Do not start until owner reviews and instructs.
