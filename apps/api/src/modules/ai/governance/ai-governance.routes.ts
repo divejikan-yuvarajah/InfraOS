@@ -67,6 +67,7 @@ const featureTogglesSchema = z.object({
   riskNarrative: z.boolean().optional(),
   vision: z.boolean().optional(),
   copilot: z.boolean().optional(),
+  nexus: z.boolean().optional(),
   embedding: z.boolean().optional(),
 }).strict();
 
@@ -77,6 +78,7 @@ const perFeatureLimitMap = (max: number) => z.object({
   riskNarrative: z.number().int().min(1).max(max).optional(),
   vision: z.number().int().min(1).max(max).optional(),
   copilot: z.number().int().min(1).max(max).optional(),
+  nexus: z.number().int().min(1).max(max).optional(),
   embedding: z.number().int().min(1).max(max).optional(),
 }).strict();
 

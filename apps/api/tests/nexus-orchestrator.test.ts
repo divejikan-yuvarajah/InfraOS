@@ -26,6 +26,16 @@ vi.mock("../src/modules/ai/nexus/agents/evidence.agent.js", async () => {
   };
 });
 
+vi.mock("../src/modules/ai/nexus/scenarios.js", () => ({
+  buildAlternatives: vi.fn(async () => ({
+    alternatives: [],
+    engineFacts: [],
+    engineSources: [],
+    validPlanKeys: new Set<string>(),
+    advisorRecNo: null,
+  })),
+}));
+
 const { COPILOT_TOOLS } = await import("../src/modules/ai/copilot/tool-registry.js");
 const { NEXUS_TOOLS } = await import("../src/modules/ai/nexus/tools/nexus-tools.js");
 const { runInvestigation } = await import("../src/modules/ai/nexus/orchestrator.js");

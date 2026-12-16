@@ -22,6 +22,7 @@ export const AI_ADMIN_EN = {
     riskNarrative: "Risk explanation",
     vision: "Inspection photo check",
     copilot: "Infrastructure Copilot",
+    nexus: "NEXUS Decision Intelligence",
     embedding: "Semantic indexing",
   },
   tiers: {

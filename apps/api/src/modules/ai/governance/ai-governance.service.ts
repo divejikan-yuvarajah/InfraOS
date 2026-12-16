@@ -441,6 +441,7 @@ function mapDocToDto(
       riskNarrative: doc?.featureToggles?.riskNarrativeEnabled ?? defaults.featureToggles.riskNarrative,
       vision: doc?.featureToggles?.visionEnabled ?? defaults.featureToggles.vision,
       copilot: doc?.featureToggles?.copilotEnabled ?? defaults.featureToggles.copilot,
+      nexus: doc?.featureToggles?.nexusEnabled ?? defaults.featureToggles.nexus,
       embedding: doc?.featureToggles?.embeddingEnabled ?? defaults.featureToggles.embedding,
     },
     limits: {
@@ -451,6 +452,7 @@ function mapDocToDto(
         riskNarrative: doc?.limits?.userRequestsPer10Min?.riskNarrative ?? defaults.userRequestsPer10Min.riskNarrative,
         vision: doc?.limits?.userRequestsPer10Min?.vision ?? defaults.userRequestsPer10Min.vision,
         copilot: doc?.limits?.userRequestsPer10Min?.copilot ?? defaults.userRequestsPer10Min.copilot,
+        nexus: doc?.limits?.userRequestsPer10Min?.nexus ?? defaults.userRequestsPer10Min.nexus,
         embedding: doc?.limits?.userRequestsPer10Min?.embedding ?? defaults.userRequestsPer10Min.embedding,
       },
       agencyRequestsPerDay: {
@@ -460,6 +462,7 @@ function mapDocToDto(
         riskNarrative: doc?.limits?.agencyRequestsPerDay?.riskNarrative ?? defaults.agencyRequestsPerDay.riskNarrative,
         vision: doc?.limits?.agencyRequestsPerDay?.vision ?? defaults.agencyRequestsPerDay.vision,
         copilot: doc?.limits?.agencyRequestsPerDay?.copilot ?? defaults.agencyRequestsPerDay.copilot,
+        nexus: doc?.limits?.agencyRequestsPerDay?.nexus ?? defaults.agencyRequestsPerDay.nexus,
         embedding: doc?.limits?.agencyRequestsPerDay?.embedding ?? defaults.agencyRequestsPerDay.embedding,
       },
       concurrencyPerUser: doc?.limits?.concurrencyPerUser ?? defaults.concurrencyPerUser,
@@ -834,6 +837,12 @@ export async function getAboutAi(agencyId?: string) {
         model: settings.modelCatalog.LOW.modelId || "Not Configured",
         sends: ["Sanitized user question", "Validated read-only tool facts from authorized scope"],
         humanReviewRule: "Strictly read-only tools. Every numerical/factual claim is verified server-side against source records",
+      },
+      nexus: {
+        enabled: settings.featureToggles.nexus,
+        model: settings.modelCatalog.STRONG.modelId || settings.modelCatalog.LOW.modelId || "Not Configured",
+        sends: ["Sanitized investigation subject", "Authorized read-only tool facts and redacted document excerpts"],
+        humanReviewRule: "Multi-agent read-only investigation. Deterministic engines own all numbers; explicit human decision required",
       },
     },
     neverSent: [

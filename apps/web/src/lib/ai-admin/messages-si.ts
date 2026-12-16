@@ -24,6 +24,7 @@ export const AI_ADMIN_SI = {
     riskNarrative: "අවදානම් පැහැදිලි කිරීම",
     vision: "පරීක්ෂණ ඡායාරූප පරීක්ෂාව",
     copilot: "යටිතල පහසුකම් Copilot",
+    nexus: "NEXUS තීරණ බුද්ධිය",
     embedding: "අර්ථකථන සුචිගත කිරීම",
   },
   tiers: {

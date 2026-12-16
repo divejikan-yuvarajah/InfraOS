@@ -29,6 +29,7 @@ export type ValidatorInput = {
   findings: CandidateFinding[];
   recommendation: NexusRecommendation | null;
   alternatives: NexusAlternative[];
+  validPlanKeys?: ReadonlySet<string>;
   facts: Map<number, ValidatableFact>;
   provenancePool: Set<string>;
 };
@@ -129,9 +130,27 @@ export function validateBriefOutput(input: ValidatorInput): ValidatorResult {
     } else {
       const openConstraints = input.recommendation.openConstraints.map(sanitizeText).filter(Boolean);
       let altKey = input.recommendation.alternativeKey;
-      if (altKey !== null && !input.alternatives.some((a) => a.key === altKey)) {
+      const matched = altKey !== null ? input.alternatives.find((a) => a.key === altKey) : undefined;
+      if (altKey !== null && !matched) {
         altKey = null;
         openConstraints.push("Recommended alternative is not present in verified scenarios.");
+      } else if (
+        matched?.planKey &&
+        input.validPlanKeys &&
+        !input.validPlanKeys.has(matched.planKey)
+      ) {
+        altKey = null;
+        openConstraints.push("Recommended alternative planKey is not present in verified advisor output.");
+      } else if (
+        altKey !== null &&
+        input.alternatives.length > 0 &&
+        input.alternatives.every((a) => !a.actionable)
+      ) {
+        altKey = null;
+        openConstraints.push("All evaluated alternatives require counterpart agency actions and are not directly actionable.");
+      } else if (matched && !matched.actionable) {
+        altKey = null;
+        openConstraints.push("Selected alternative requires counterpart agency action and is not directly actionable.");
       }
       validatedRec = {
         alternativeKey: altKey,

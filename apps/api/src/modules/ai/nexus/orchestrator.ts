@@ -21,6 +21,7 @@ import { RISK_AGENT_SPEC } from "./agents/risk.agent.js";
 import { SCHEDULE_AGENT_SPEC } from "./agents/schedule.agent.js";
 import { SPATIAL_AGENT_SPEC } from "./agents/spatial.agent.js";
 import { runAgentLoop, type AgentExecutedFact, type AgentSpec } from "./runtime/agent-loop.js";
+import { buildAlternatives as buildScenarioAlternatives, type ScenarioFactEntry } from "./scenarios.js";
 import { getAgentTool } from "./tools/nexus-tools.js";
 import { validateBriefOutput, type CandidateFinding, type ValidatableFact } from "./validator.js";
 
@@ -58,10 +59,7 @@ export type RunInvestigationResult = {
   errorCode?: string;
 };
 
-/** Phase 7 placeholder — deterministic Scenario alternatives A/B/C are wired in Phase 7. */
-export function buildAlternatives(): NexusAlternative[] {
-  return [];
-}
+export { buildAlternatives } from "./scenarios.js";
 
 function actorCanRunSpecialist(actor: AuthenticatedActor, key: SpecialistKey): boolean {
   if (actor.roleKey === "SUPER_ADMIN") return true;
@@ -426,6 +424,7 @@ export async function runInvestigation(input: RunInvestigationInput): Promise<Ru
   const sources: NexusSource[] = [];
   const factMap = new Map<number, ValidatableFact>();
   const synthFacts: Array<{ n: number; agent: string; tool: string; text: string }> = [];
+  const scenarioFactPool: ScenarioFactEntry[] = [];
   const specialistDraftFindings: CandidateFinding[] = [];
 
   for (let i = 0; i < settled.length; i++) {
@@ -470,6 +469,15 @@ export async function runInvestigation(input: RunInvestigationInput): Promise<Ru
         out.deniedOrErrorTools.has(ef.tool);
 
       factMap.set(ef.n, { n: ef.n, text: factText, deniedOrError: isDeniedOrError });
+      scenarioFactPool.push({
+        n: ef.n,
+        tool: ef.tool,
+        text: factText,
+        deniedOrError: isDeniedOrError,
+        value: ef.fact.value,
+        unit: ef.fact.unit,
+        recordId: ef.recordId,
+      });
 
       if (!isDeniedOrError) {
         sources.push({
@@ -498,8 +506,49 @@ export async function runInvestigation(input: RunInvestigationInput): Promise<Ru
     specialistDraftFindings.push(...out.claims);
   }
 
-  // 4. Scenario step (Phase 7 stub)
-  const alternatives = buildAlternatives();
+  // 4. Scenario step (deterministic RoadSync advisor + non-persisting simulator)
+  const scenarioStart = Date.now();
+  await emitEvent("scenario", "AGENT_START", "OK", "nexus.scenario.start", 0);
+
+  const maxFactN = factMap.size > 0 ? Math.max(...factMap.keys()) : 0;
+  let alternatives: NexusAlternative[] = [];
+  let validPlanKeys = new Set<string>();
+
+  if (input.subject.kind === "conflict") {
+    try {
+      const scenarioRes = await buildScenarioAlternatives({
+        actor: input.actor,
+        subject: input.subject,
+        factPool: scenarioFactPool,
+        nextFactNumber: maxFactN + 1,
+      });
+      alternatives = scenarioRes.alternatives;
+      validPlanKeys = scenarioRes.validPlanKeys;
+
+      for (const ef of scenarioRes.engineFacts) {
+        factMap.set(ef.n, ef.fact);
+        if (synthFacts.length < 120) {
+          synthFacts.push({
+            n: ef.n,
+            agent: "scenario",
+            tool: ef.tool,
+            text: ef.fact.text.slice(0, 400),
+          });
+        }
+      }
+      sources.push(...scenarioRes.engineSources);
+
+      await emitEvent("scenario", "AGENT_END", "OK", "nexus.scenario.end", Date.now() - scenarioStart, {
+        factCount: scenarioRes.engineFacts.length,
+        params: { alternatives: alternatives.length },
+      });
+    } catch {
+      anyAgentFailedOrDegraded = true;
+      await emitEvent("scenario", "ERROR", "ERROR", "nexus.scenario.error", Date.now() - scenarioStart);
+    }
+  } else {
+    await emitEvent("scenario", "AGENT_END", "SKIPPED", "nexus.scenario.skipped", Date.now() - scenarioStart);
+  }
 
   // 5. Pre-validate specialist draft findings
   const preValStart = Date.now();
@@ -507,6 +556,7 @@ export async function runInvestigation(input: RunInvestigationInput): Promise<Ru
     findings: specialistDraftFindings,
     recommendation: null,
     alternatives,
+    validPlanKeys,
     facts: factMap,
     provenancePool,
   });
@@ -616,6 +666,7 @@ export async function runInvestigation(input: RunInvestigationInput): Promise<Ru
     findings: candidateFindings,
     recommendation: candidateRec,
     alternatives,
+    validPlanKeys,
     facts: factMap,
     provenancePool,
   });
@@ -629,6 +680,7 @@ export async function runInvestigation(input: RunInvestigationInput): Promise<Ru
 
   const usedRefs = new Set<number>();
   for (const f of validated.findings) for (const n of f.sourceRefs) usedRefs.add(n);
+  for (const a of alternatives) for (const n of a.sourceRefs) usedRefs.add(n);
   if (validated.recommendation) for (const n of validated.recommendation.sourceRefs) usedRefs.add(n);
 
   const brief: NexusDecisionBrief = {
