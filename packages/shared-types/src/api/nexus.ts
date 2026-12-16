@@ -5,6 +5,8 @@
  * recorded cost fact exists; otherwise null plus an explicit assumption line.
  */
 
+export const NEXUS_QUESTION_MAX_LENGTH = 800;
+
 export type NexusSubject =
   | { kind: "conflict"; conflictId: string }
   | { kind: "project"; projectId: string }

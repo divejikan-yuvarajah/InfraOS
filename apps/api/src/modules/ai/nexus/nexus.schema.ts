@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_LANGUAGES } from "@infraos/shared-types";
+import { AI_LANGUAGES, NEXUS_QUESTION_MAX_LENGTH } from "@infraos/shared-types";
 
 const objectIdString = z.string().regex(/^[a-f0-9]{24}$/i, "Must be a 24-hex ObjectId");
 
@@ -28,7 +28,7 @@ export const startInvestigationBodySchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("question"),
-      text: z.string().trim().min(1).max(800),
+      text: z.string().trim().min(1).max(NEXUS_QUESTION_MAX_LENGTH),
       pageContext: pageContextSchema.optional(),
       language: z.enum(AI_LANGUAGES).optional(),
     })

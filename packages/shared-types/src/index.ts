@@ -56,6 +56,7 @@ export {
   type WireTimestamps,
 } from "./api/contracts.js";
 
+export { NEXUS_QUESTION_MAX_LENGTH } from "./api/nexus.js";
 export type {
   NexusAgentKey,
   NexusAlternative,
