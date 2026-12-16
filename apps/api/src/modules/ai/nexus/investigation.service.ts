@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import type {
   AiLanguage,
+  NexusDecision,
   NexusDecisionBrief,
   NexusEvent,
   NexusInvestigationDto,
@@ -11,8 +12,10 @@ import type {
 import type { AuthenticatedActor as IdentityActor } from "../../identity/auth/require-authenticated.js";
 import { projectReadFilter, resolveResourceScope } from "../../identity/authorization/resource-scope.js";
 import { Project } from "../../projects/models/project.model.js";
+import { addFeedback, adviceFor, handoff, type Handoff } from "../../roadsync/advisor.service.js";
 import { getDossier } from "../../roadsync/conflict-record.read.js";
 import { whoIs } from "../../roadsync/conflict-record.service.js";
+import { assertLive } from "../../roadsync/work-requests.service.js";
 import { writeAiAudit } from "../ai.audit.js";
 import type { AuthenticatedActor } from "../copilot/copilot.types.js";
 import {
@@ -565,4 +568,181 @@ export async function cancelInvestigation(
   }).catch(() => undefined);
 
   return { id, status: "CANCELLED", cancelled: true };
+}
+
+export type RecordDecisionInput = {
+  action: "accept" | "reject" | "defer";
+  alternativeKey?: "A" | "B" | "C";
+  reasonCode?: string;
+  target?: "coordination" | "resolution" | "simulator";
+};
+
+export type RecordDecisionResult = {
+  decision: NexusDecision;
+  handoff?: Handoff;
+};
+
+const DECISION_ELIGIBLE_STATUSES = new Set<NexusStatus>(["COMPLETED", "PARTIAL"]);
+
+/**
+ * Records an explicit human decision (accept / reject / defer) on a completed/partial
+ * NEXUS investigation. Enforces creator-only ownership, single-decision immutability (409),
+ * and RoadSync advisor handoff permissions (403) before persisting anything.
+ * Returns RoadSync handoff drafts only — never creates or sends any RoadSync records.
+ */
+export async function recordDecision(
+  actor: AuthenticatedActor,
+  id: string,
+  input: RecordDecisionInput,
+  requestId: string,
+): Promise<RecordDecisionResult> {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new NexusError(404, "NOT_FOUND");
+  }
+
+  const filter = {
+    _id: new mongoose.Types.ObjectId(id),
+    actorId: new mongoose.Types.ObjectId(actor.userId),
+  };
+
+  const doc = await NexusInvestigation.findOne(filter).lean();
+  if (!doc) {
+    throw new NexusError(404, "NOT_FOUND");
+  }
+
+  if (doc.decision) {
+    throw new NexusError(409, "CONFLICT", {
+      message: "A decision has already been recorded for this investigation.",
+    });
+  }
+
+  const currentStatus = doc.status as NexusStatus;
+  if (!DECISION_ELIGIBLE_STATUSES.has(currentStatus) || !doc.brief) {
+    throw new NexusError(409, "CONFLICT", {
+      message: "Investigation must be completed or partial with a brief before recording a decision.",
+    });
+  }
+
+  const selectedAlt = input.alternativeKey
+    ? (doc.brief.alternatives ?? []).find((a) => a.key === input.alternativeKey)
+    : undefined;
+
+  if (input.alternativeKey && !selectedAlt) {
+    throw new NexusError(400, "VALIDATION_ERROR", {
+      message: `Alternative ${input.alternativeKey} is not present in this investigation brief.`,
+    });
+  }
+
+  // Check advisor handoff permission BEFORE storing anything when accepting an advisor-backed alternative
+  let handoffOut: Handoff | undefined;
+  const needsAdvisorHandoff =
+    input.action === "accept" &&
+    Boolean(selectedAlt?.planKey) &&
+    doc.subject.kind === "conflict" &&
+    Boolean(doc.subject.conflictId);
+
+  if (needsAdvisorHandoff) {
+    const identityActor = toIdentityActor(actor);
+    if (!identityActor) {
+      throw new NexusError(403, "FORBIDDEN", { message: "Handoff permission required." });
+    }
+
+    // Mirror advisor.routes.ts: require roadsync.conflict.read + (national OR roadsync.coordination.respond)
+    try {
+      await assertLive(identityActor, ["roadsync.conflict.read"]);
+    } catch {
+      throw new NexusError(403, "FORBIDDEN", { message: "RoadSync conflict read permission is required." });
+    }
+
+    const who = await whoIs(identityActor);
+    if (!who) {
+      throw new NexusError(403, "FORBIDDEN", { message: "RoadSync agency context is required." });
+    }
+
+    let canWrite = who.national;
+    if (!canWrite) {
+      try {
+        await assertLive(identityActor, ["roadsync.coordination.respond"]);
+        canWrite = true;
+      } catch {
+        canWrite = false;
+      }
+    }
+
+    if (!canWrite) {
+      throw new NexusError(403, "FORBIDDEN", {
+        message: "Permission roadsync.coordination.respond is required to accept and hand off an advisor plan.",
+      });
+    }
+
+    const conflictId = doc.subject.conflictId!;
+    const planKey = selectedAlt!.planKey!;
+    const advice = await adviceFor(who, conflictId, { refresh: false, canWrite: true });
+    if ("ok" in advice || !advice.recNo) {
+      throw new NexusError(409, "CONFLICT", {
+        message: "RoadSync advisor recommendation is no longer available for handoff.",
+      });
+    }
+
+    const fb = await addFeedback(who, advice.recNo, { planKey, action: "helpful" });
+    if (fb !== "ok") {
+      throw new NexusError(409, "CONFLICT", {
+        message: "Advisor plan could not be matched for feedback.",
+      });
+    }
+
+    const target = input.target ?? "coordination";
+    const h = await handoff(who, advice.recNo, planKey, target);
+    if (!h) {
+      throw new NexusError(409, "CONFLICT", {
+        message: "Failed to generate RoadSync handoff drafts for the selected plan.",
+      });
+    }
+    handoffOut = h;
+  }
+
+  const decidedAt = new Date();
+  const decisionRecord = {
+    action: input.action,
+    ...(input.alternativeKey ? { alternativeKey: input.alternativeKey } : {}),
+    ...(input.reasonCode ? { reasonCode: input.reasonCode } : {}),
+    at: decidedAt,
+    byUserId: actor.userId,
+  };
+
+  // Atomic single-write guard: second concurrent decision returns 409
+  const updated = await NexusInvestigation.updateOne(
+    { ...filter, decision: { $exists: false } },
+    { $set: { decision: decisionRecord } },
+  );
+
+  if (updated.modifiedCount !== 1) {
+    throw new NexusError(409, "CONFLICT", {
+      message: "A decision has already been recorded for this investigation.",
+    });
+  }
+
+  await writeAiAudit(undefined, {
+    action: "nexus.decision_recorded",
+    actorUserId: actor.userId,
+    resourceType: "SYSTEM",
+    resourceId: id,
+    agencyId: actor.agencyId,
+    status: input.action.toUpperCase(),
+    reason: input.alternativeKey ? `${input.action}_${input.alternativeKey}` : input.action,
+    requestId,
+  }).catch(() => undefined);
+
+  const decisionDto: NexusDecision = {
+    action: input.action,
+    ...(input.alternativeKey ? { alternativeKey: input.alternativeKey } : {}),
+    ...(input.reasonCode ? { reasonCode: input.reasonCode } : {}),
+    at: decidedAt.toISOString(),
+    byUserId: actor.userId,
+  };
+
+  return {
+    decision: decisionDto,
+    ...(handoffOut ? { handoff: handoffOut } : {}),
+  };
 }

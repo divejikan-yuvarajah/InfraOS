@@ -14,11 +14,14 @@ import {
   getInvestigation,
   listInvestigations,
   NexusError,
+  recordDecision,
 } from "./investigation.service.js";
 import {
   cancelInvestigationBodySchema,
   investigationIdParamSchema,
   listInvestigationsQuerySchema,
+  recordDecisionBodySchema,
+  recordDecisionQuerySchema,
   startInvestigationBodySchema,
 } from "./nexus.schema.js";
 
@@ -179,5 +182,49 @@ nexusRouter.post("/investigations/:id/cancel", ...auth, writeLimiter, async (req
       return;
     }
     res.status(500).json(failure("INTERNAL_ERROR", "Failed to cancel NEXUS investigation", req.requestId));
+  }
+});
+
+// POST /api/v1/nexus/investigations/:id/decision
+nexusRouter.post("/investigations/:id/decision", ...auth, writeLimiter, async (req, res) => {
+  noStore(res);
+  const idParsed = investigationIdParamSchema.safeParse(String(req.params.id ?? ""));
+  if (!idParsed.success) {
+    res.status(404).json(failure("NOT_FOUND", "Investigation not found", req.requestId));
+    return;
+  }
+
+  const queryParsed = recordDecisionQuerySchema.safeParse(req.query);
+  if (!queryParsed.success) {
+    res
+      .status(400)
+      .json(failure("VALIDATION_ERROR", queryParsed.error.issues[0]?.message || "Invalid query parameters", req.requestId));
+    return;
+  }
+
+  const bodyParsed = recordDecisionBodySchema.safeParse(req.body);
+  if (!bodyParsed.success) {
+    res
+      .status(400)
+      .json(failure("VALIDATION_ERROR", bodyParsed.error.issues[0]?.message || "Invalid decision payload", req.requestId));
+    return;
+  }
+
+  try {
+    const actor = await resolveActor(req);
+    const result = await recordDecision(
+      actor,
+      idParsed.data,
+      { ...bodyParsed.data, target: queryParsed.data.target },
+      req.requestId,
+    );
+    res.status(200).json(success(result, req.requestId));
+  } catch (err: unknown) {
+    if (err instanceof NexusError) {
+      const msg = err.details?.message ? String(err.details.message) : err.code;
+      res.status(err.statusCode).json(failure(err.code, msg, req.requestId, err.details));
+      return;
+    }
+    res.status(500).json(failure("INTERNAL_ERROR", "Failed to record NEXUS decision", req.requestId));
   }
 });

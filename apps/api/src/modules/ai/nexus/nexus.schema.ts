@@ -59,3 +59,21 @@ export type ListInvestigationsQuery = z.infer<typeof listInvestigationsQuerySche
 export const investigationIdParamSchema = objectIdString;
 
 export const cancelInvestigationBodySchema = z.object({}).strict().optional();
+
+export const recordDecisionBodySchema = z
+  .object({
+    action: z.enum(["accept", "reject", "defer"]),
+    alternativeKey: z.enum(["A", "B", "C"]).optional(),
+    reasonCode: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict();
+
+export type RecordDecisionBody = z.infer<typeof recordDecisionBodySchema>;
+
+export const recordDecisionQuerySchema = z
+  .object({
+    target: z.enum(["coordination", "resolution", "simulator"]).optional(),
+  })
+  .strict();
+
+export type RecordDecisionQuery = z.infer<typeof recordDecisionQuerySchema>;

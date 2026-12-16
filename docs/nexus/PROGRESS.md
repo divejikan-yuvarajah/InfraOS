@@ -13,7 +13,7 @@
 | 4 | Agentic RAG (`agentic-rag.ts`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 6 | Persistence, permissions, routes, `ai-gate` | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
-| 7 | Scenarios & human decision (A/B/C, decision endpoint) | TODO | — | — | — |
+| 7 | Scenarios & human decision (A/B/C, decision endpoint) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | TODO | — | — | — |
 | 9 | Comparison, decision panel, entry points | TODO | — | — | — |
 | 10 | Executive Intelligence Brief (API + UI) | TODO | — | — | — |
@@ -248,3 +248,38 @@
 - **Approvals needed:** Item 4 (demo seed extension) remains pending for Phase 12. No new approvals needed for Phase 7.
 - **Git:** No branch create/switch, stage, commit, push, or merge executed.
 - **Next:** Phase 7 — Scenarios & human decision (deterministic A/B/C alternatives + decision endpoint). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 7 — Deterministic Scenarios (A/B/C) & Human Decision Handoff (2026-12-17)
+
+- **Task:** NEXUS Phase 7 — Fill the Scenario step with deterministic A/B/C alternatives from the existing RoadSync advisor + non-persisting simulator, constrain recommendations in Validator, and add the human decision endpoint (`POST /api/v1/nexus/investigations/:id/decision`) returning RoadSync handoff drafts only.
+- **Status:** `PASS`
+- **Implemented:**
+  - Created `apps/api/src/modules/ai/nexus/scenarios.ts` (`buildAlternatives`):
+    - Returns `[]` for `project` and `question` subjects (zero fabricated alternatives).
+    - For `conflict` subjects, builds Alternative `A` (baseline metrics from executed facts / loaded conflict world) and Alternatives `B`/`C` (top two `adviceFor` plans evaluated through non-persisting `simulate(who, conflictId, plan.levers)`).
+    - Enforces `actionable: false` + explicit counterpart agency assumptions whenever any lever touches another agency; sets `costLkr` only from an authorized `get_project_finance_summary` fact (otherwise `null` + `"No recorded cost basis"`); emits deterministic `engine` facts/sources into the investigation fact pool.
+  - Updated `apps/api/src/modules/ai/nexus/orchestrator.ts` to execute `buildAlternatives`, emit `scenario` `AGENT_START`/`AGENT_END` events, merge engine facts/sources into `factMap`, `synthFacts`, and `sources`, pass `alternatives` (metrics + `actionable`) to `nexusSynthesize`, and pass `validPlanKeys` into Validator.
+  - Updated `apps/api/src/modules/ai/nexus/validator.ts` to reject/null out `recommendation.alternativeKey` when not in `alternatives`, when `planKey` is not in `validPlanKeys`, or when the selected / all alternatives are non-actionable, appending clear `openConstraints`.
+  - Added `POST /api/v1/nexus/investigations/:id/decision` (`recordDecision` in `investigation.service.ts`, Zod schemas in `nexus.schema.ts`, route in `nexus.routes.ts`, and `"nexus.decision_recorded"` in `packages/shared-types/src/ai-copilot.ts`):
+    - Creator-only ownership (`404`), terminal `COMPLETED`/`PARTIAL` with brief required (`409`), atomic single-decision guard (`409` on second decision).
+    - For `accept` on an advisor-backed alternative: enforces `roadsync.conflict.read` + (`national` or `roadsync.coordination.respond`) **before storing anything** (`403`), calls `addFeedback(..., { action: "helpful" })` and `handoff(..., target)` (`"coordination"` default, or `"resolution"` / `"simulator"` via query), returning drafts only with zero `CoordinationRequest` / `Scenario` creation.
+    - Writes privacy-safe `nexus.decision_recorded` audit row.
+  - Added `apps/api/tests/nexus-scenarios.test.ts` (4 tests) and `apps/api/tests/nexus-decision.test.ts` (4 tests) on isolated `MongoMemoryReplSet`, and updated `apps/api/tests/nexus-orchestrator.test.ts` to mock `scenarios.js` for no-DB unit testing.
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/scenarios.ts`, `apps/api/tests/nexus-scenarios.test.ts`, `apps/api/tests/nexus-decision.test.ts`
+  - Modified: `apps/api/src/modules/ai/nexus/orchestrator.ts`, `apps/api/src/modules/ai/nexus/validator.ts`, `apps/api/src/modules/ai/nexus/nexus.schema.ts`, `apps/api/src/modules/ai/nexus/investigation.service.ts`, `apps/api/src/modules/ai/nexus/nexus.routes.ts`, `packages/shared-types/src/ai-copilot.ts`, `apps/api/tests/nexus-orchestrator.test.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-scenarios.test.ts` — exit `0` (`1` file, `4/4` passed).
+  - `npm run test -w @infraos/api -- tests/nexus-decision.test.ts` — exit `0` (`1` file, `4/4` passed).
+  - `npm run test -w @infraos/api -- tests/nexus-orchestrator.test.ts` — exit `0` (`1` file, `5/5` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `npm run lint:api` — exit `0` (`0` errors, `0` warnings).
+  - `git diff --check -- packages/ apps/ docs/nexus/` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, and production builds (deferred to Phase 12).
+- **Preview:** None (no server started).
+- **Issues:** None. Note: `AuditLog` requires `domain.snake_case` actions, so the decision audit action is `nexus.decision_recorded` (consistent with `nexus.investigation_*`).
+- **Approvals needed:** None for Phase 7 or Phase 8 (Item 4 demo seed extension remains pending for Phase 12).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 8 — NEXUS workspace UI (`/nexus`, activity timeline, Decision Brief, evidence inspector). Do not start until owner reviews and instructs.
