@@ -35,7 +35,7 @@ export type AiConfig = Readonly<{
   maxTokensPerDoc: number;
   embedModel: string | undefined;
   pricePerMTokensMinor: number | undefined;
-  timeoutsMs: Readonly<{ health: number; extract: number; index: number; search: number; delete: number; answer: number; map: number; reduce: number; extractLlm: number; vision: number; copilotStep: number }>;
+  timeoutsMs: Readonly<{ health: number; extract: number; index: number; search: number; delete: number; answer: number; map: number; reduce: number; extractLlm: number; vision: number; copilotStep: number; ragDecompose: number; ragGrade: number; nexusPlan: number; nexusSynthesize: number }>;
   chat: Readonly<{
     model: string | undefined; strongModel: string | undefined; dailyTokenBudget: number; qaMaxOutputTokens: number; summaryMaxInputTokens: number; redactContext: boolean; interactionTtlDays: number;
     /** US cents per million tokens, set only when verified against the provider catalog. */
@@ -73,7 +73,23 @@ export function loadAiConfig(): AiConfig {
     maxTokensPerDoc: int("AI_EMBED_MAX_TOKENS_PER_DOC", 600_000, 1, 10_000_000),
     embedModel: process.env.AI_EMBED_MODEL?.trim() || undefined,
     pricePerMTokensMinor: price && Number.isFinite(Number(price)) ? Number(price) : undefined,
-    timeoutsMs: { health: 10_000, extract: 120_000, index: 120_000, search: 20_000, delete: 30_000, answer: 60_000, map: 45_000, reduce: 60_000, extractLlm: 60_000, vision: 60_000, copilotStep: 45_000 },
+    timeoutsMs: {
+      health: 10_000,
+      extract: 120_000,
+      index: 120_000,
+      search: 20_000,
+      delete: 30_000,
+      answer: 60_000,
+      map: 45_000,
+      reduce: 60_000,
+      extractLlm: 60_000,
+      vision: 60_000,
+      copilotStep: 45_000,
+      ragDecompose: int("AI_NEXUS_DECOMPOSE_TIMEOUT_MS", 25_000, 5_000, 120_000),
+      ragGrade: int("AI_NEXUS_GRADE_TIMEOUT_MS", 25_000, 5_000, 120_000),
+      nexusPlan: int("AI_NEXUS_PLAN_TIMEOUT_MS", 25_000, 5_000, 120_000),
+      nexusSynthesize: int("AI_NEXUS_SYNTHESIZE_TIMEOUT_MS", 60_000, 5_000, 180_000),
+    },
     chat: {
       model: process.env.AI_CHAT_MODEL?.trim() || undefined, strongModel: process.env.AI_CHAT_MODEL_STRONG?.trim() || undefined,
       dailyTokenBudget: int("AI_CHAT_DAILY_TOKEN_BUDGET", 1_000_000, 1, 1_000_000_000), qaMaxOutputTokens: int("AI_QA_MAX_OUTPUT_TOKENS", 900, 100, 4000),

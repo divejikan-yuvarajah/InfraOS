@@ -1,0 +1,22 @@
+{
+  "output": {
+    "agents": [
+      {
+        "key": "spatial",
+        "subTask": "Identify active RoadSync conflicts and nearby works along the A1 Kadawatha corridor."
+      },
+      {
+        "key": "schedule",
+        "subTask": "Inspect overlap dates and shift clearance options for affected work requests."
+      }
+    ],
+    "rationale": "Corridor overlap question requires spatial conflict records and schedule overlap analysis."
+  },
+  "usage": {
+    "inputTokens": 130,
+    "outputTokens": 55
+  },
+  "model": "test/chat",
+  "promptVersion": "nexus-plan.v1",
+  "structuredMode": "json_schema"
+}

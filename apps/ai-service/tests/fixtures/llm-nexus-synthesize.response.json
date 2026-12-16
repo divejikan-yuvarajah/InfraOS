@@ -1,0 +1,34 @@
+{
+  "output": {
+    "summary": "Conflict RSC-2026-900001 has a 7-day partial overlap (score 75, high band). Shifting RDA resurfacing eliminates overlap.",
+    "findings": [
+      {
+        "agent": "spatial",
+        "text": "Conflict RSC-2026-900001 is open with high severity (score 75).",
+        "sourceRefs": [1],
+        "severity": "high"
+      },
+      {
+        "agent": "schedule",
+        "text": "Works partially overlap for 7 days from 2026-06-12 to 2026-06-18.",
+        "sourceRefs": [2],
+        "severity": "medium"
+      }
+    ],
+    "recommendation": {
+      "alternativeKey": "B",
+      "rationale": "Alternative B removes the 7-day overlap and lowers conflict score from 75 to 0.",
+      "sourceRefs": [1, 2],
+      "openConstraints": ["Cost impact not recorded; costLkr remains null."]
+    },
+    "sections": null,
+    "missingInfo": ["Authorized cost impact estimate is unavailable."]
+  },
+  "usage": {
+    "inputTokens": 240,
+    "outputTokens": 130
+  },
+  "model": "test/strong",
+  "promptVersion": "nexus-synthesize.v1",
+  "structuredMode": "json_schema"
+}

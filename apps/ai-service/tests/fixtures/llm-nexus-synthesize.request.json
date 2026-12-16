@@ -1,0 +1,39 @@
+{
+  "language": "en",
+  "mode": "decision",
+  "subjectSummary": "RoadSync conflict RSC-2026-900001 between RDA resurfacing and NWSDB pipeline installation.",
+  "facts": [
+    {
+      "n": 1,
+      "agent": "spatial",
+      "tool": "get_conflict_record",
+      "text": "RSC-2026-900001 | status=open | band=high | score=75"
+    },
+    {
+      "n": 2,
+      "agent": "schedule",
+      "tool": "get_conflict_schedule_analysis",
+      "text": "relation=partial_overlap | overlapDays=7 | overlapStart=2026-06-12 | overlapEnd=2026-06-18"
+    }
+  ],
+  "alternatives": [
+    {
+      "key": "A",
+      "label": "Current baseline",
+      "overlapDays": 7,
+      "score": 75,
+      "riskBand": "high",
+      "actionable": true
+    },
+    {
+      "key": "B",
+      "label": "Shift RDA resurfacing +10 days",
+      "overlapDays": 0,
+      "score": 0,
+      "riskBand": "info",
+      "actionable": true
+    }
+  ],
+  "strong": true,
+  "maxOutputTokens": 1500
+}

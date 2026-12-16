@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "subQuestions": [
+    {
+      "id": "sq1",
+      "text": "What utility relocation clauses apply to INF-ROAD-001?"
+    }
+  ],
+  "chunks": [
+    {
+      "chunkId": "chk-1",
+      "documentId": "doc-1",
+      "text": "Clause 14.2: Water mains must be relocated 14 days prior to asphalt resurfacing."
+    }
+  ],
+  "maxOutputTokens": 1000
+}
