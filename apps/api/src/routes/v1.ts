@@ -23,6 +23,7 @@ import { documentRouter, projectDocumentsRouter } from "../modules/documents/doc
 import { assetMaintenanceRouter, maintenanceRouter } from "../modules/assets/maintenance.routes.js";
 import { adminAuditLogRouter } from "../modules/audit/audit-log.routes.js";
 import { aiDocumentRouter, aiRouter } from "../modules/ai/ai.routes.js";
+import { nexusRouter } from "../modules/ai/nexus/nexus.routes.js";
 import { inframapRouter } from "../modules/inframap/inframap.routes.js";
 import { issueRouter } from "../modules/issues/issue.routes.js";
 import { publicRouter } from "../modules/public/public.routes.js";
@@ -66,6 +67,7 @@ export function createV1Router(): Router {
   router.use("/documents", aiDocumentRouter);
   router.use("/documents", documentRouter);
   router.use("/ai", aiRouter);
+  router.use("/nexus", nexusRouter);
   router.use("/maintenance", maintenanceRouter);
   router.use("/insights/coordination", coordinationInsightsRouter);
   return router;

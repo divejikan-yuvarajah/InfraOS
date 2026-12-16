@@ -11,9 +11,9 @@
 | 2 | NEXUS read-only tools (6 authorized tools) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 4 | Agentic RAG (`agentic-rag.ts`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
-| 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | TODO | — | — | — |
-| 6 | Persistence, permissions, routes, `ai-gate` | TODO | — | — | — |
-| 7 | Scenarios & human decision (A/B/C, decision endpoint) | TODO | — | — | — |
+| 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
+| 6 | Persistence, permissions, routes, `ai-gate` | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
+| 7 | Scenarios & human decision (A/B/C, decision endpoint) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | TODO | — | — | — |
 | 9 | Comparison, decision panel, entry points | TODO | — | — | — |
 | 10 | Executive Intelligence Brief (API + UI) | TODO | — | — | — |
@@ -22,7 +22,10 @@
 
 ## Approvals Granted
 
-*(None yet — see `docs/nexus/APPROVALS_REQUEST.md` for pending owner decisions required before Phases 6, 10, and 12.)*
+- **2026-12-17 — Approval 1 (`nexus_investigations` collection + index + retention):** Approved collection `nexus_investigations`, single compound index `{ actorId: 1, createdAt: -1 }`, and 30-day TTL retention (`expiresAt`, matching Copilot turns).
+- **2026-12-17 — Approval 2 (RBAC permissions):** Approved `nexus.investigate` (`SUPER_ADMIN`, `GOV_ADMIN`, `AGENCY_OFFICER`, `PROJECT_MANAGER`; never `CONTRACTOR`/`CITIZEN`) and `nexus.brief.executive` (`SUPER_ADMIN`, `GOV_ADMIN`).
+- **2026-12-17 — Approval 3 (`ai-gate` feature key `nexus`):** Approved `"nexus"` in `AiFeatureKey` and `governance/ai.defaults.ts` (`toggle: true`, `6 / 10min` per user, `300 / day` per agency, `10` cost units, concurrency `1`).
+- *(Pending — Item 4 Demo Seed Extension is NOT approved yet; ask again in Phase 12.)*
 
 ## Open Issues
 
@@ -178,3 +181,105 @@
 - **Approvals needed:** None for Phase 4 (Phase 6/10/12 proposals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
 - **Git:** Owner authorized committing and pushing to `development` and `main`.
 - **Next:** Phase 5 — Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 5 — Multi-Agent Orchestrator, Specialists & Deterministic Validator (2026-12-17)
+
+- **Task:** NEXUS Phase 5 — Implement the pure multi-agent orchestration service (Supervisor → parallel specialists → Scenario stub → deterministic Validator → Synthesizer → Validator → `NexusDecisionBrief`) with zero DB persistence or REST routes yet.
+- **Status:** `PASS`
+- **Implemented:**
+  - Created 5 specialist agent modules under `apps/api/src/modules/ai/nexus/agents/`:
+    - `spatial.agent.ts` (`nexus-spatial-v1`, 3/4/25s, `get_roadsync_conflicts`, `get_conflict_record`, `get_nearby_works`)
+    - `schedule.agent.ts` (`nexus-schedule-v1`, 3/4/25s, `get_project_milestones`, `get_project_dependencies`, `get_conflict_schedule_analysis`)
+    - `finance.agent.ts` (`nexus-finance-v1`, 2/3/20s, `get_project_finance_summary`)
+    - `risk.agent.ts` (`nexus-risk-v1`, 2/3/20s, `get_project_risk`, `get_inspection_summary`, `get_contractor_performance`)
+    - `evidence.agent.ts` (`nexus-evidence-v1`, 30s, adapts `runAgenticRag` to specialist result shape)
+  - Created `apps/api/src/modules/ai/nexus/validator.ts` (`validateBriefOutput`): enforces ≥1 valid non-DENIED/non-ERROR `sourceRef`, numeric/currency/date grounding via `extractFigures`/`figureAppearsIn` (dropping unbacked claims and recording `unverifiedFigures`), entity ID provenance via `extractIdsFromText`, and `recommendation.alternativeKey` presence in verified alternatives.
+  - Created `apps/api/src/modules/ai/nexus/orchestrator.ts` (`runInvestigation`, `buildAlternatives` stub): RBAC-clamped Supervisor routing (`conflict`, `project`, and `nexusPlan`-backed `question`), `Promise.allSettled` parallel specialist execution with disjoint `factOffset` blocks (`(idx+1)*100`), shared `provenancePool`, 90s global wall clock, monotonic `NexusEvent` sequencing (no free-text reasoning), deterministic `NexusSource[]` merging, strong-tier `nexusSynthesize(mode: "decision")`, pre- and post-validation, and honest status derivation (`COMPLETED`, `PARTIAL`, `INSUFFICIENT_EVIDENCE`, `FAILED`, `CANCELLED`).
+  - Created `apps/api/tests/nexus-orchestrator.test.ts` (5 unit tests with fake `aiClient` and stubbed tools).
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/agents/{spatial,schedule,finance,risk,evidence}.agent.ts`, `apps/api/src/modules/ai/nexus/validator.ts`, `apps/api/src/modules/ai/nexus/orchestrator.ts`, `apps/api/tests/nexus-orchestrator.test.ts`
+  - Modified: `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-orchestrator.test.ts` — exit `0` (`1` file, `5/5` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `git diff --check -- apps/api/src/modules/ai/nexus/agents/ apps/api/src/modules/ai/nexus/validator.ts apps/api/src/modules/ai/nexus/orchestrator.ts apps/api/tests/nexus-orchestrator.test.ts` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** Owner approval on `docs/nexus/APPROVALS_REQUEST.md` is now required **before starting Phase 6** (new collection `nexus_investigations`, index `{ actorId: 1, createdAt: -1 }`, permissions `nexus.investigate` & `nexus.brief.executive`, and `ai-gate` feature key `nexus`).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 6 — Persistence, permissions, routes, `ai-gate`, and seed (gated on owner approval of `docs/nexus/APPROVALS_REQUEST.md`). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 6 — Persistence, Permissions, Routes, `ai-gate` & Audit (2026-12-17)
+
+- **Task:** NEXUS Phase 6 — Expose the pure Phase 5 orchestrator through authorized, rate-limited, `ai-gate`-governed, audited async Express endpoints with persisted events, implementing only owner-approved items 1–3.
+- **Status:** `PASS`
+- **Approvals used:**
+  - Approval 1 (`2026-12-17`): `nexus_investigations` collection, single compound index `{ actorId: 1, createdAt: -1 }`, and 30-day TTL retention (`expiresAt`, matching Copilot turns).
+  - Approval 2 (`2026-12-17`): `nexus.investigate` (`SUPER_ADMIN`, `GOV_ADMIN`, `AGENCY_OFFICER`, `PROJECT_MANAGER`) and `nexus.brief.executive` (`SUPER_ADMIN`, `GOV_ADMIN`); explicitly blocked on `CONTRACTOR` and `CITIZEN`.
+  - Approval 3 (`2026-12-17`): `AiFeatureKey` `"nexus"` + `ai-gate` defaults (`toggle: true`, `6 / 10min` per user, `300 / day` per agency, `10` cost units, concurrency `1`).
+  - *(Item 4 Demo Seed Extension was NOT approved and NOT touched.)*
+- **Implemented:**
+  - **Shared contracts & permissions:** Added `nexus.investigate` and `nexus.brief.executive` to `packages/shared-types/src/permissions.ts`; added `"nexus"` to `AI_FEATURE_KEYS` and `"nexus.investigation_started"` / `"nexus.investigation_completed"` / `"nexus.investigation_cancelled"` (matching `AuditLog`'s `domain.snake_case` schema regex) to `packages/shared-types/src/ai-copilot.ts`; added `"NEXUS"` to `AI_USAGE_PURPOSES` in `packages/shared-types/src/ai-rag.ts`.
+  - **Governance & `ai-gate`:** Added `nexus` defaults (`6 / 10min`, `300 / day`, `10` cost units, `nexusEnabled: true`) across `ai.defaults.ts`, `settings.model.ts`, `ai-governance.routes.ts`, `ai-governance.service.ts`, and `model-router.ts`. Updated `ai-gate.ts` to enforce per-user concurrency `1` for `"nexus"` (`acquireUserConcurrency` / `releaseUserConcurrency`) and map `purpose: "NEXUS"`. Added `"nexus"` color/label entries (EN/SI/TA) in `apps/web/src/components/ai-admin/usage-charts.tsx` and `apps/web/src/lib/ai-admin/messages-{en,si,ta}.ts` so `type-check:web` stays green.
+  - **RBAC & permission sync:** Added `nexus.investigate` / `nexus.brief.executive` to `system-role-permissions.ts` and blocked both on `CONTRACTOR`/`CITIZEN` in `admin-role.policy.ts`. Created additive, dry-run-by-default `sync-nexus-permissions.ts` + CLI script `apps/api/src/scripts/sync-nexus-permissions.ts` + `"db:sync:nexus-permissions"` in `apps/api/package.json` (NOT run against any live database).
+  - **Persistence, service & routes:**
+    - `apps/api/src/modules/ai/nexus/investigation.model.ts` (`nexus_investigations`, `{ actorId: 1, createdAt: -1 }`, 30-day TTL `expiresAt`).
+    - `apps/api/src/modules/ai/nexus/nexus.schema.ts` (strict Zod schemas for `conflict`/`project`/`question` subjects, list query, id param, cancel).
+    - `apps/api/src/modules/ai/nexus/investigation.service.ts` (conflict/project readability pre-checks → `404`, `checkGate`/`recordGate`, `releaseUserConcurrency` in `finally`, batched event persistence capped at 200, creator-only ownership → `404`, cancellation, privacy-safe audit logs with zero question text).
+    - `apps/api/src/modules/ai/nexus/nexus.routes.ts` mounted at `/nexus` in `apps/api/src/routes/v1.ts`: `POST /nexus/investigations` (`202`), `GET /nexus/investigations` (paginated), `GET /nexus/investigations/:id`, `POST /nexus/investigations/:id/cancel`.
+  - **Tests:** `apps/api/tests/nexus-routes.test.ts` (10 integration tests on isolated `MongoMemoryReplSet`).
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/investigation.model.ts`, `apps/api/src/modules/ai/nexus/nexus.schema.ts`, `apps/api/src/modules/ai/nexus/investigation.service.ts`, `apps/api/src/modules/ai/nexus/nexus.routes.ts`, `apps/api/src/modules/identity/seed/sync-nexus-permissions.ts`, `apps/api/src/scripts/sync-nexus-permissions.ts`, `apps/api/tests/nexus-routes.test.ts`
+  - Modified: `packages/shared-types/src/permissions.ts`, `packages/shared-types/src/ai-copilot.ts`, `packages/shared-types/src/ai-rag.ts`, `apps/api/src/modules/ai/governance/ai.defaults.ts`, `apps/api/src/modules/ai/governance/settings.model.ts`, `apps/api/src/modules/ai/governance/ai-governance.routes.ts`, `apps/api/src/modules/ai/governance/ai-governance.service.ts`, `apps/api/src/modules/ai/governance/ai-gate.ts`, `apps/api/src/modules/ai/governance/model-router.ts`, `apps/api/src/modules/identity/seed/system-role-permissions.ts`, `apps/api/src/modules/identity/admin-roles/admin-role.policy.ts`, `apps/api/src/routes/v1.ts`, `apps/api/package.json`, `apps/web/src/components/ai-admin/usage-charts.tsx`, `apps/web/src/lib/ai-admin/messages-en.ts`, `apps/web/src/lib/ai-admin/messages-si.ts`, `apps/web/src/lib/ai-admin/messages-ta.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-routes.test.ts` — exit `0` (`1` file, `10/10` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `npm run lint:api` — exit `0` (`0` errors, `0` warnings).
+  - `npm run type-check:web` — exit `0` (`0` errors).
+  - `git diff --check -- packages/ apps/ docs/nexus/` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None. Note: `AuditLog` enforces `/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/` on `action`, so NEXUS audit actions use `nexus.investigation_started`, `nexus.investigation_completed`, and `nexus.investigation_cancelled` (consistent with `ai.copilot_turn_*`).
+- **Approvals needed:** Item 4 (demo seed extension) remains pending for Phase 12. No new approvals needed for Phase 7.
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 7 — Scenarios & human decision (deterministic A/B/C alternatives + decision endpoint). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 7 — Deterministic Scenarios (A/B/C) & Human Decision Handoff (2026-12-17)
+
+- **Task:** NEXUS Phase 7 — Fill the Scenario step with deterministic A/B/C alternatives from the existing RoadSync advisor + non-persisting simulator, constrain recommendations in Validator, and add the human decision endpoint (`POST /api/v1/nexus/investigations/:id/decision`) returning RoadSync handoff drafts only.
+- **Status:** `PASS`
+- **Implemented:**
+  - Created `apps/api/src/modules/ai/nexus/scenarios.ts` (`buildAlternatives`):
+    - Returns `[]` for `project` and `question` subjects (zero fabricated alternatives).
+    - For `conflict` subjects, builds Alternative `A` (baseline metrics from executed facts / loaded conflict world) and Alternatives `B`/`C` (top two `adviceFor` plans evaluated through non-persisting `simulate(who, conflictId, plan.levers)`).
+    - Enforces `actionable: false` + explicit counterpart agency assumptions whenever any lever touches another agency; sets `costLkr` only from an authorized `get_project_finance_summary` fact (otherwise `null` + `"No recorded cost basis"`); emits deterministic `engine` facts/sources into the investigation fact pool.
+  - Updated `apps/api/src/modules/ai/nexus/orchestrator.ts` to execute `buildAlternatives`, emit `scenario` `AGENT_START`/`AGENT_END` events, merge engine facts/sources into `factMap`, `synthFacts`, and `sources`, pass `alternatives` (metrics + `actionable`) to `nexusSynthesize`, and pass `validPlanKeys` into Validator.
+  - Updated `apps/api/src/modules/ai/nexus/validator.ts` to reject/null out `recommendation.alternativeKey` when not in `alternatives`, when `planKey` is not in `validPlanKeys`, or when the selected / all alternatives are non-actionable, appending clear `openConstraints`.
+  - Added `POST /api/v1/nexus/investigations/:id/decision` (`recordDecision` in `investigation.service.ts`, Zod schemas in `nexus.schema.ts`, route in `nexus.routes.ts`, and `"nexus.decision_recorded"` in `packages/shared-types/src/ai-copilot.ts`):
+    - Creator-only ownership (`404`), terminal `COMPLETED`/`PARTIAL` with brief required (`409`), atomic single-decision guard (`409` on second decision).
+    - For `accept` on an advisor-backed alternative: enforces `roadsync.conflict.read` + (`national` or `roadsync.coordination.respond`) **before storing anything** (`403`), calls `addFeedback(..., { action: "helpful" })` and `handoff(..., target)` (`"coordination"` default, or `"resolution"` / `"simulator"` via query), returning drafts only with zero `CoordinationRequest` / `Scenario` creation.
+    - Writes privacy-safe `nexus.decision_recorded` audit row.
+  - Added `apps/api/tests/nexus-scenarios.test.ts` (4 tests) and `apps/api/tests/nexus-decision.test.ts` (4 tests) on isolated `MongoMemoryReplSet`, and updated `apps/api/tests/nexus-orchestrator.test.ts` to mock `scenarios.js` for no-DB unit testing.
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/scenarios.ts`, `apps/api/tests/nexus-scenarios.test.ts`, `apps/api/tests/nexus-decision.test.ts`
+  - Modified: `apps/api/src/modules/ai/nexus/orchestrator.ts`, `apps/api/src/modules/ai/nexus/validator.ts`, `apps/api/src/modules/ai/nexus/nexus.schema.ts`, `apps/api/src/modules/ai/nexus/investigation.service.ts`, `apps/api/src/modules/ai/nexus/nexus.routes.ts`, `packages/shared-types/src/ai-copilot.ts`, `apps/api/tests/nexus-orchestrator.test.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-scenarios.test.ts` — exit `0` (`1` file, `4/4` passed).
+  - `npm run test -w @infraos/api -- tests/nexus-decision.test.ts` — exit `0` (`1` file, `4/4` passed).
+  - `npm run test -w @infraos/api -- tests/nexus-orchestrator.test.ts` — exit `0` (`1` file, `5/5` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `npm run lint:api` — exit `0` (`0` errors, `0` warnings).
+  - `git diff --check -- packages/ apps/ docs/nexus/` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, and production builds (deferred to Phase 12).
+- **Preview:** None (no server started).
+- **Issues:** None. Note: `AuditLog` requires `domain.snake_case` actions, so the decision audit action is `nexus.decision_recorded` (consistent with `nexus.investigation_*`).
+- **Approvals needed:** None for Phase 7 or Phase 8 (Item 4 demo seed extension remains pending for Phase 12).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 8 — NEXUS workspace UI (`/nexus`, activity timeline, Decision Brief, evidence inspector). Do not start until owner reviews and instructs.

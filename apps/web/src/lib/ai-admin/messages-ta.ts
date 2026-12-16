@@ -24,6 +24,7 @@ export const AI_ADMIN_TA = {
     riskNarrative: "இடர் விளக்கம்",
     vision: "ஆய்வுப் புகைப்படச் சரிபார்ப்பு",
     copilot: "உள்கட்டமைப்பு Copilot",
+    nexus: "NEXUS முடிவு நுண்ணறிவு",
     embedding: "பொருள் அட்டவணைப்படுத்தல்",
   },
   tiers: {
