@@ -11,7 +11,7 @@
 | 2 | NEXUS read-only tools (6 authorized tools) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 3 | AI-service endpoints (4 FastAPI routes + TS contracts) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
 | 4 | Agentic RAG (`agentic-rag.ts`) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-16 |
-| 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | TODO | — | — | — |
+| 5 | Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 6 | Persistence, permissions, routes, `ai-gate` | TODO | — | — | — |
 | 7 | Scenarios & human decision (A/B/C, decision endpoint) | TODO | — | — | — |
 | 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | TODO | — | — | — |
@@ -178,3 +178,33 @@
 - **Approvals needed:** None for Phase 4 (Phase 6/10/12 proposals remain pending in `docs/nexus/APPROVALS_REQUEST.md`).
 - **Git:** Owner authorized committing and pushing to `development` and `main`.
 - **Next:** Phase 5 — Multi-agent orchestrator (Supervisor, specialists, Validator, Synthesizer). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 5 — Multi-Agent Orchestrator, Specialists & Deterministic Validator (2026-12-17)
+
+- **Task:** NEXUS Phase 5 — Implement the pure multi-agent orchestration service (Supervisor → parallel specialists → Scenario stub → deterministic Validator → Synthesizer → Validator → `NexusDecisionBrief`) with zero DB persistence or REST routes yet.
+- **Status:** `PASS`
+- **Implemented:**
+  - Created 5 specialist agent modules under `apps/api/src/modules/ai/nexus/agents/`:
+    - `spatial.agent.ts` (`nexus-spatial-v1`, 3/4/25s, `get_roadsync_conflicts`, `get_conflict_record`, `get_nearby_works`)
+    - `schedule.agent.ts` (`nexus-schedule-v1`, 3/4/25s, `get_project_milestones`, `get_project_dependencies`, `get_conflict_schedule_analysis`)
+    - `finance.agent.ts` (`nexus-finance-v1`, 2/3/20s, `get_project_finance_summary`)
+    - `risk.agent.ts` (`nexus-risk-v1`, 2/3/20s, `get_project_risk`, `get_inspection_summary`, `get_contractor_performance`)
+    - `evidence.agent.ts` (`nexus-evidence-v1`, 30s, adapts `runAgenticRag` to specialist result shape)
+  - Created `apps/api/src/modules/ai/nexus/validator.ts` (`validateBriefOutput`): enforces ≥1 valid non-DENIED/non-ERROR `sourceRef`, numeric/currency/date grounding via `extractFigures`/`figureAppearsIn` (dropping unbacked claims and recording `unverifiedFigures`), entity ID provenance via `extractIdsFromText`, and `recommendation.alternativeKey` presence in verified alternatives.
+  - Created `apps/api/src/modules/ai/nexus/orchestrator.ts` (`runInvestigation`, `buildAlternatives` stub): RBAC-clamped Supervisor routing (`conflict`, `project`, and `nexusPlan`-backed `question`), `Promise.allSettled` parallel specialist execution with disjoint `factOffset` blocks (`(idx+1)*100`), shared `provenancePool`, 90s global wall clock, monotonic `NexusEvent` sequencing (no free-text reasoning), deterministic `NexusSource[]` merging, strong-tier `nexusSynthesize(mode: "decision")`, pre- and post-validation, and honest status derivation (`COMPLETED`, `PARTIAL`, `INSUFFICIENT_EVIDENCE`, `FAILED`, `CANCELLED`).
+  - Created `apps/api/tests/nexus-orchestrator.test.ts` (5 unit tests with fake `aiClient` and stubbed tools).
+- **Files changed:**
+  - Added: `apps/api/src/modules/ai/nexus/agents/{spatial,schedule,finance,risk,evidence}.agent.ts`, `apps/api/src/modules/ai/nexus/validator.ts`, `apps/api/src/modules/ai/nexus/orchestrator.ts`, `apps/api/tests/nexus-orchestrator.test.ts`
+  - Modified: `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-orchestrator.test.ts` — exit `0` (`1` file, `5/5` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `git diff --check -- apps/api/src/modules/ai/nexus/agents/ apps/api/src/modules/ai/nexus/validator.ts apps/api/src/modules/ai/nexus/orchestrator.ts apps/api/tests/nexus-orchestrator.test.ts` — exit `0`.
+- **Deferred checks:** Full `test:api`, `test:web`, `lint`, and `build` (deferred to Phase 12 per `CLAUDE.md` §3).
+- **Preview:** None (no server started).
+- **Issues:** None.
+- **Approvals needed:** Owner approval on `docs/nexus/APPROVALS_REQUEST.md` is now required **before starting Phase 6** (new collection `nexus_investigations`, index `{ actorId: 1, createdAt: -1 }`, permissions `nexus.investigate` & `nexus.brief.executive`, and `ai-gate` feature key `nexus`).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 6 — Persistence, permissions, routes, `ai-gate`, and seed (gated on owner approval of `docs/nexus/APPROVALS_REQUEST.md`). Do not start until owner reviews and instructs.
