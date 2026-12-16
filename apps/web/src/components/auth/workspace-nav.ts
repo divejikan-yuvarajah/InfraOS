@@ -245,6 +245,13 @@ export const PRIMARY_NAV_GROUPS: readonly WorkspaceNavGroup[] = [
         roles: STAFF_ROLES,
         children: [
           {
+            href: "/nexus",
+            label: "NEXUS",
+            icon: SparklesIcon,
+            i18n: { si: "NEXUS", ta: "NEXUS" },
+            roles: OFFICE_ROLES,
+          },
+          {
             href: "/documents/ai",
             label: "AI Documents",
             icon: SparklesIcon,
