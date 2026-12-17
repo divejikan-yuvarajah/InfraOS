@@ -77,3 +77,11 @@ export const recordDecisionQuerySchema = z
   .strict();
 
 export type RecordDecisionQuery = z.infer<typeof recordDecisionQuerySchema>;
+
+export const executiveBriefBodySchema = z
+  .object({
+    language: z.enum(AI_LANGUAGES).optional(),
+  })
+  .strict();
+
+export type ExecutiveBriefBody = z.infer<typeof executiveBriefBodySchema>;

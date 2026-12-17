@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/common/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
+import { ExecutiveBriefTrigger } from "@/components/nexus/executive-brief";
 import type { AuthLocale } from "@/lib/auth/types";
 import { getDashboardCopy } from "@/lib/projects/dashboard-messages";
 import { useGovDashboard } from "@/lib/projects/dashboard/use-gov-dashboard";
@@ -104,6 +105,9 @@ export function GovDashboard({ locale }: { locale: AuthLocale }) {
           </Link>
         </div>
       </section>
+
+      {/* NEXUS Executive Intelligence Brief (GOV_ADMIN) */}
+      <ExecutiveBriefTrigger locale={locale} />
 
       {/* Portfolio Signal Strip */}
       <section aria-label="Portfolio indicators" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { CheckIcon, CopyIcon, CrownIcon, DownloadIcon, EyeIcon, LockIcon, RefreshCwIcon, Trash2Icon, XIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, CrownIcon, DownloadIcon, EyeIcon, LockIcon, RefreshCwIcon, SparklesIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Dialog } from "radix-ui";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { canSeeNexusNav } from "@/components/auth/workspace-nav";
+import { getNexusCopy } from "@/lib/nexus/messages";
 import { StatusBadge } from "@/components/common/status-badge";
 import { ApiError } from "@/lib/api/client";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
@@ -137,6 +139,11 @@ export function ConflictDossier({ id }: { id: string }) {
             {d.canAct.acknowledge ? <button type="button" className="rs-btn is-primary" onClick={() => setDialog({ kind: "ack" })}>{copy.dossier.acknowledge}</button> : null}
             {d.canAct.dismiss ? <button type="button" className="rs-btn" onClick={() => setDialog({ kind: "dismiss" })}>{copy.dossier.dismiss}</button> : null}
             {d.canAct.reopen ? <button type="button" className="rs-btn" onClick={() => setDialog({ kind: "reopen" })}>{copy.dossier.reopen}</button> : null}
+            {canSeeNexusNav(roleKey) ? (
+              <Link className="rs-btn" href={`/nexus?conflictId=${encodeURIComponent(id)}`}>
+                <SparklesIcon aria-hidden="true" /> {getNexusCopy(locale).entryPoint.investigateWithNexus}
+              </Link>
+            ) : null}
             <button type="button" className="rs-btn" aria-pressed={d.watching} onClick={() => watch.mutate()}><EyeIcon aria-hidden="true" /> {d.watching ? copy.dossier.unwatch : copy.dossier.watch}</button>
             <button type="button" className="rs-btn" onClick={() => void downloadFile(evidencePath(id), `${d.conflictNo}.geojson`).catch(() => setToast(copy.states.failed))}><DownloadIcon aria-hidden="true" /> {copy.dossier.evidence}</button>
             <button type="button" className="rs-btn" onClick={permalink}>{copy.dossier.permalink}</button>
