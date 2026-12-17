@@ -21,6 +21,7 @@ import { StatusBadge } from "@/components/common/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { LoadingState } from "@/components/feedback/loading-state";
+import { ExecutiveBriefTrigger } from "@/components/nexus/executive-brief";
 import { fetchAdminGovernance } from "@/lib/admin-audit/api";
 import { fetchAgencies } from "@/lib/admin-agencies/api";
 import { fetchAdminRegistrations } from "@/lib/admin-registrations/api";
@@ -164,6 +165,9 @@ export function SuperDashboard({ locale }: { locale: AuthLocale }) {
           </Link>
         </div>
       </section>
+
+      {/* NEXUS Executive Intelligence Brief (SUPER_ADMIN) */}
+      <ExecutiveBriefTrigger locale={locale} />
 
       {/* 4-Metric Administrative Signal Strip (No Duplicate Health Card) */}
       <section aria-label="Platform key metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

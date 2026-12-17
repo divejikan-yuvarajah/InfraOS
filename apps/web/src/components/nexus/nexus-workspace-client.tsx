@@ -32,8 +32,10 @@ import {
 } from "@/lib/nexus/use-poll-investigation";
 import { AgentActivityTimeline } from "./agent-activity-timeline";
 import { DecisionBrief } from "./decision-brief";
+import { DecisionPanel } from "./decision-panel";
 import { EvidenceInspector } from "./evidence-inspector";
 import { NexusComposer } from "./nexus-composer";
+import { ScenarioComparison } from "./scenario-comparison";
 
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 
@@ -446,13 +448,36 @@ export function NexusWorkspaceClient({
                 />
               </div>
 
-              <div className={inspectorOpen ? "md:col-span-7 xl:col-span-5" : "md:col-span-7 xl:col-span-8"}>
+              <div className={inspectorOpen ? "md:col-span-7 xl:col-span-5 space-y-4" : "md:col-span-7 xl:col-span-8 space-y-4"}>
                 <DecisionBrief
                   brief={investigation?.brief}
                   selectedSourceN={selectedSourceN}
                   onSelectSource={handleSelectSource}
                   copy={copy}
                 />
+
+                {investigation?.brief && investigation.brief.alternatives.length > 0 ? (
+                  <ScenarioComparison
+                    alternatives={investigation.brief.alternatives}
+                    recommendation={investigation.brief.recommendation}
+                    selectedSourceN={selectedSourceN}
+                    onSelectSource={handleSelectSource}
+                    copy={copy}
+                  />
+                ) : null}
+
+                {investigation &&
+                (investigation.status === "COMPLETED" || investigation.status === "PARTIAL") &&
+                investigation.brief ? (
+                  <DecisionPanel
+                    investigation={investigation}
+                    onDecisionRecorded={() => {
+                      poll.refresh();
+                      reloadRecent();
+                    }}
+                    copy={copy}
+                  />
+                ) : null}
               </div>
 
               {inspectorOpen ? (

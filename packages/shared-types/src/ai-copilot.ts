@@ -288,6 +288,7 @@ export const AI_GOVERNANCE_AUDIT_ACTIONS = [
   "nexus.investigation_completed",
   "nexus.investigation_cancelled",
   "nexus.decision_recorded",
+  "nexus.executive_brief_generated",
   "ai.models_checked",
   "ai.usage_exported",
 ] as const;

@@ -74,6 +74,11 @@ const OFFICE_ROLES = [
   "PROJECT_MANAGER",
 ] as const;
 
+/** Cosmetic role check matching the /nexus navigation item. The API enforces nexus.investigate. */
+export function canSeeNexusNav(roleKey: string | null | undefined): boolean {
+  return Boolean(roleKey && (OFFICE_ROLES as readonly string[]).includes(roleKey));
+}
+
 const ADMIN_ROLES = ["SUPER_ADMIN", "GOV_ADMIN"] as const;
 
 const NON_FINANCE_ROLES = ["CONTRACTOR", "INSPECTOR", "CITIZEN"] as const;
