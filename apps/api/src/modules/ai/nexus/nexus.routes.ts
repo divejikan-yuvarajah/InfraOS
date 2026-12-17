@@ -8,6 +8,7 @@ import { requireAuthenticated } from "../../identity/auth/require-authenticated.
 import { requirePermission } from "../../identity/authorization/require-permission.js";
 import { Role } from "../../identity/models/role.model.js";
 import type { AuthenticatedActor } from "../copilot/copilot.types.js";
+import { generateExecutiveBrief } from "./executive-brief.js";
 import {
   cancelInvestigation,
   createInvestigation,
@@ -18,6 +19,7 @@ import {
 } from "./investigation.service.js";
 import {
   cancelInvestigationBodySchema,
+  executiveBriefBodySchema,
   investigationIdParamSchema,
   listInvestigationsQuerySchema,
   recordDecisionBodySchema,
@@ -228,3 +230,43 @@ nexusRouter.post("/investigations/:id/decision", ...auth, writeLimiter, async (r
     res.status(500).json(failure("INTERNAL_ERROR", "Failed to record NEXUS decision", req.requestId));
   }
 });
+
+// POST /api/v1/nexus/briefs/executive (SUPER_ADMIN / GOV_ADMIN only)
+nexusRouter.post(
+  "/briefs/executive",
+  requireAuthenticated,
+  requirePermission("nexus.brief.executive"),
+  startLimiter,
+  async (req, res) => {
+    noStore(res);
+    const bodyToValidate = req.body && Object.keys(req.body as object).length ? req.body : {};
+    const parsed = executiveBriefBodySchema.safeParse(bodyToValidate);
+    if (!parsed.success) {
+      res
+        .status(400)
+        .json(
+          failure(
+            "VALIDATION_ERROR",
+            parsed.error.issues[0]?.message || "Invalid executive brief request",
+            req.requestId,
+          ),
+        );
+      return;
+    }
+
+    try {
+      const actor = await resolveActor(req);
+      const brief = await generateExecutiveBrief(actor, parsed.data, req.requestId);
+      res.status(200).json(success(brief, req.requestId));
+    } catch (err: unknown) {
+      if (err instanceof NexusError) {
+        const msg = err.details?.message ? String(err.details.message) : err.code;
+        res.status(err.statusCode).json(failure(err.code, msg, req.requestId, err.details));
+        return;
+      }
+      res
+        .status(500)
+        .json(failure("INTERNAL_ERROR", "Failed to generate executive intelligence brief", req.requestId));
+    }
+  },
+);

@@ -78,6 +78,13 @@ export function stashHandoff(h: Handoff, conflictId: string) {
   try { window.sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ ...h, conflictId })); } catch { /* storage unavailable: the target form simply opens empty */ }
   listeners.forEach((l) => l());
 }
+export function handoffRouteFor(target: HandoffTarget, conflictId: string): string {
+  return target === "coordination"
+    ? `/roadsync/conflicts/${conflictId}/coordination/new`
+    : target === "resolution"
+      ? `/roadsync/conflicts/${conflictId}?tab=resolution`
+      : `/roadsync/conflicts/${conflictId}/lab`;
+}
 export function clearHandoff() { try { window.sessionStorage.removeItem(HANDOFF_KEY); } catch { /* ignore */ } listeners.forEach((l) => l()); }
 const readRaw = () => { try { return window.sessionStorage.getItem(HANDOFF_KEY); } catch { return null; } };
 /** The stashed prefill for one target and conflict, or null. Server snapshot is null so hydration never mismatches. */

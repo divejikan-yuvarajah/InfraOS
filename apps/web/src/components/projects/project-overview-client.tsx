@@ -10,6 +10,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { StaffWorkspaceShell } from "@/components/auth/staff-workspace-shell";
+import { canSeeNexusNav } from "@/components/auth/workspace-nav";
+import { getNexusCopy } from "@/lib/nexus/messages";
 import {
   AlertTriangleIcon,
   CalendarIcon,
@@ -24,6 +26,7 @@ import {
   MapPinIcon,
   MoreHorizontalIcon,
   PencilIcon,
+  SparklesIcon,
   WalletIcon,
 } from "lucide-react";
 
@@ -100,6 +103,7 @@ function OverviewBody({
   financial: { value: number | null; withheld: boolean };
   onTransition: (action: TransitionAction, reason?: string) => void;
 }) {
+  const [locale] = useWorkspaceLocale();
   const [reason, setReason] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -247,6 +251,16 @@ function OverviewBody({
               >
                 <PencilIcon className="size-4" aria-hidden="true" />
                 <span>{copy.editDraft}</span>
+              </Link>
+            ) : null}
+
+            {canSeeNexusNav(roleKey) ? (
+              <Link
+                className={secondaryBtn}
+                href={`/nexus?projectId=${encodeURIComponent(project.id)}`}
+              >
+                <SparklesIcon className="size-4" aria-hidden="true" />
+                <span>{getNexusCopy(locale).entryPoint.investigateWithNexus}</span>
               </Link>
             ) : null}
 

@@ -14,7 +14,7 @@ import type { AuthLocale } from "@/lib/auth/types";
 import { BAND_COLOR, fmt } from "@/lib/roadsync/assessment";
 import { getAssessmentCopy } from "@/lib/roadsync/assessment-copy";
 import { fetchDossier } from "@/lib/roadsync/conflict-records-api";
-import { COMPONENTS, DISMISS_REASONS, MIX_KEYS, MIX_PRESETS, WEIGHTS, mixedScore, paretoFrontier, rankByMix, stashHandoff, type Archetype, type DismissReason, type HandoffTarget, type Mix, type Move, type Plan } from "@/lib/roadsync/advisor";
+import { COMPONENTS, DISMISS_REASONS, MIX_KEYS, MIX_PRESETS, WEIGHTS, handoffRouteFor, mixedScore, paretoFrontier, rankByMix, stashHandoff, type Archetype, type DismissReason, type HandoffTarget, type Mix, type Move, type Plan } from "@/lib/roadsync/advisor";
 import { fetchAdvice, fetchAdvisorStats, fetchHandoff, sendFeedback } from "@/lib/roadsync/advisor-api";
 import { getAdvisorCopy, type AdvisorCopy } from "@/lib/roadsync/advisor-copy";
 import "@/styles/mission-control-roadsync-advisor.css";
@@ -89,7 +89,7 @@ export function AdvisorPanel({ conflictId, locale }: { conflictId: string; local
       const h = await fetchHandoff(adv!.recNo!, plan.planKey, target);
       if (target !== "simulator" && h.drafts.length === 0) return void setHandoffNote(h.notEligible.map((n) => fmt(copy.drawer.notEligible, { reason: copy.drawer.reasons[n.reason] ?? n.reason })).join(" · ") || copy.failed);
       stashHandoff(h, conflictId);
-      router.push(target === "coordination" ? `/roadsync/conflicts/${conflictId}/coordination/new` : target === "resolution" ? `/roadsync/conflicts/${conflictId}?tab=resolution` : `/roadsync/conflicts/${conflictId}/lab`);
+      router.push(handoffRouteFor(target, conflictId));
     } catch { setHandoffNote(copy.failed); }
   };
 

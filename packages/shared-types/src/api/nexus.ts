@@ -143,3 +143,44 @@ export type NexusInvestigationDto = {
   usage: { inputTokens: number; outputTokens: number };
   errorCode?: string;
 };
+
+export const NEXUS_EXECUTIVE_SECTION_KEYS = [
+  "status",
+  "critical_delays",
+  "unresolved_conflicts",
+  "financial_exceptions",
+  "upcoming_inspections",
+  "priority_decisions",
+  "recommended_actions",
+] as const;
+
+export type NexusExecutiveSectionKey = (typeof NEXUS_EXECUTIVE_SECTION_KEYS)[number];
+
+export type NexusExecutiveClaim = {
+  text: string;
+  sourceRefs: number[];
+  supported: boolean;
+};
+
+export type NexusExecutiveSection = {
+  key: NexusExecutiveSectionKey;
+  claims: NexusExecutiveClaim[];
+  empty: boolean;
+};
+
+export type NexusExecutiveBriefDto = {
+  asOf: string;
+  scope: "platform" | "agency";
+  status: "COMPLETED" | "PARTIAL" | "INSUFFICIENT_EVIDENCE";
+  summary: string;
+  sections: NexusExecutiveSection[];
+  evidence: NexusEvidence;
+  sources: NexusSource[];
+  usage: {
+    inputTokens: number;
+    outputTokens: number;
+  };
+  model: string;
+  provisionalFinanceNotice: true;
+  reportedProgressDisclaimer: true;
+};

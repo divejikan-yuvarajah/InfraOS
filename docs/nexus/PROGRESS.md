@@ -15,8 +15,8 @@
 | 6 | Persistence, permissions, routes, `ai-gate` | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 7 | Scenarios & human decision (A/B/C, decision endpoint) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 8 | NEXUS workspace UI (`/nexus`, timeline, brief, evidence inspector) | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
-| 9 | Comparison, decision panel, entry points | TODO | — | — | — |
-| 10 | Executive Intelligence Brief (API + UI) | TODO | — | — | — |
+| 9 | Comparison, decision panel, entry points | PASS | Antigravity | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
+| 10 | Executive Intelligence Brief (API + UI) | PASS | Antigravity (Part 1 + Part 2) | `feature/infraos-v2-phase07-release-readiness` | 2026-12-17 |
 | 11 | Hardening, red-team, evaluation (`ai:nexus-eval`) | TODO | — | — | — |
 | 12 | Demo, docs, phase closure & full regression | TODO | — | — | — |
 
@@ -326,3 +326,74 @@
 - **Approvals needed:** None for Phase 9 (Item 4 demo seed extension remains pending until Phase 12).
 - **Git:** No branch create/switch, stage, commit, push, or merge executed.
 - **Next:** Phase 9 — Comparison (A/B/C cards), Decision Panel, and RoadSync/Project entry points. Do not start until owner reviews and instructs.
+
+---
+
+## Phase 9 — Scenario Comparison (A/B/C), Human Decision Panel & Entry Points (2026-12-17)
+
+- **Task:** NEXUS Phase 9 — Add the A/B/C scenario comparison cards, the human decision panel with Radix focus-trapped confirmation dialog and RoadSync draft handoff, and `"Investigate with NEXUS"` entry points in Conflict Dossier and Project Overview.
+- **Status:** `PASS`
+- **Owner plan adjustments applied:**
+  1. Reason-code selector uses strictly `DISMISS_REASONS` from `@/lib/roadsync/advisor` (accepted by both RoadSync advisor feedback and Phase 7 decision schema; zero invented reason codes).
+  2. Accepting Option A displays the `"keep current schedule"` note with no handoff and no error; selecting a non-actionable option displays an explicit warning explaining it involves another agency's schedule and accepting only prepares a coordination proposal draft.
+  3. Extracted `handoffRouteFor(target, conflictId)` in `apps/web/src/lib/roadsync/advisor.ts` and shared it between `advisor-tab.tsx` and `decision-panel.tsx` right after `stashHandoff`.
+  4. Verified Phase 7 handoff requires `roadsync.conflict.read` + (`national` or `roadsync.coordination.respond`) and rendered `403` as a plain no-permission message.
+  5. Null `overlapDays` or `score` renders `"—"` and **no bar** (never a zero-width bar).
+  6. Exported `canSeeNexusNav(roleKey)` from `workspace-nav.ts` (`OFFICE_ROLES`) and reused it for both entry buttons; all decision buttons disable while a request is in flight and after a decision is recorded.
+  7. Checked ports `3000`/`4000` (`Get-NetTCPConnection`); neither port was listening, so the browser check was skipped as instructed.
+- **Implemented:**
+  - `apps/web/src/components/nexus/scenario-comparison.tsx`: up to 3 cards (`A`, `B`, `C`) with `overlapDays`, `riskBand`, `score`, `durationDays`, `costLkr` (or `"Not estimated — no recorded cost basis"`), proportional bars only for non-null metrics, assumptions list, `"Not actionable — involves another agency's schedule"` flag, citation chips, recommended highlight only when `brief.recommendation.alternativeKey` is set, and `openConstraints` notice when null.
+  - `apps/web/src/components/nexus/decision-panel.tsx`: Accept / Defer / Reject controls with `DISMISS_REASONS` selector, Radix `Dialog` confirmation stating nothing is applied automatically, in-flight & post-decision disablement, recorded decision summary, `403`/`409` handling, and RoadSync draft handoff buttons built strictly from API response (`buildHandoffActions` + `stashHandoff` + `handoffRouteFor`).
+  - Wired `ScenarioComparison` and `DecisionPanel` into `apps/web/src/components/nexus/nexus-workspace-client.tsx`.
+  - Added `recordDecision` in `apps/web/src/lib/nexus/api.ts`, `handoffRouteFor` in `apps/web/src/lib/roadsync/advisor.ts` (reused in `advisor-tab.tsx`), `canSeeNexusNav` in `apps/web/src/components/auth/workspace-nav.ts`, and `"Investigate with NEXUS"` entry links in `conflict-dossier.tsx` (`/nexus?conflictId=`) and `project-overview-client.tsx` (`/nexus?projectId=`).
+  - Added EN/SI/TA localization in `messages-{en,si,ta}.ts` with verified key parity.
+  - Extended `apps/web/src/components/nexus/nexus-workspace.test.ts` (10 tests total) covering null metrics without bars, non-actionable flag, no-winner `openConstraints`, disabled post-decision panel, `DISMISS_REASONS`, `buildHandoffActions`, and `canSeeNexusNav`.
+- **Files changed:**
+  - Added (2): `apps/web/src/components/nexus/scenario-comparison.tsx`, `apps/web/src/components/nexus/decision-panel.tsx`
+  - Modified (11): `apps/web/src/lib/nexus/api.ts`, `apps/web/src/lib/nexus/messages-{en,si,ta}.ts`, `apps/web/src/lib/roadsync/advisor.ts`, `apps/web/src/components/roadsync/advisor-tab.tsx`, `apps/web/src/components/roadsync/conflict-dossier.tsx`, `apps/web/src/components/projects/project-overview-client.tsx`, `apps/web/src/components/auth/workspace-nav.ts`, `apps/web/src/components/nexus/nexus-workspace-client.tsx`, `apps/web/src/components/nexus/nexus-workspace.test.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/web -- src/components/nexus/nexus-workspace.test.ts src/components/auth/workspace-nav.test.ts` — exit `0` (`2` files, `22/22` passed).
+  - `npm run type-check:web` — exit `0` (`0` errors).
+  - `npm run lint:web` — exit `0` (`0` errors; 6 pre-existing unrelated warnings, 0 in touched files).
+  - `git diff --check -- packages/ apps/ docs/nexus/` — exit `0`.
+- **Deferred checks:** Live browser check skipped because ports `3000` and `4000` were not listening (`Get-NetTCPConnection -LocalPort 3000,4000 -State Listen` returned empty). Full `test:api`, `test:web`, and builds deferred to Phase 12.
+- **Preview:** None (ports 3000/4000 not running).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 10 (`nexus.brief.executive` was already approved on `2026-12-17`). Item 4 (demo seed extension) remains pending for Phase 12.
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 10 — Executive Intelligence Brief (API + UI). Do not start until owner reviews and instructs.
+
+---
+
+## Phase 10 — Executive Intelligence Brief (API + UI) (2026-12-17)
+
+- **Task:** NEXUS Phase 10 (Part 1 API + Part 2 UI, executed with full owner approval) — Deterministic portfolio aggregates + grounded executive narrative (`POST /api/v1/nexus/briefs/executive`) for `SUPER_ADMIN` and `GOV_ADMIN`, with admin dashboard trigger, citations, copy/Markdown/Print-PDF export, and EN/SI/TA i18n.
+- **Status:** `PASS`
+- **Implemented:**
+  - **Shared contracts:** Added `NEXUS_EXECUTIVE_SECTION_KEYS`, `NexusExecutiveSectionKey`, `NexusExecutiveClaim`, `NexusExecutiveSection`, and `NexusExecutiveBriefDto` in `packages/shared-types/src/api/nexus.ts` & `index.ts`; added `"nexus.executive_brief_generated"` to `AI_GOVERNANCE_AUDIT_ACTIONS` in `packages/shared-types/src/ai-copilot.ts`.
+  - **Part 1 — API:**
+    - `apps/api/src/modules/ai/nexus/executive-brief.ts` (`generateExecutiveBrief`): synchronous bounded execution (4 parallel scope-aware MongoDB aggregates + 1 bounded strong-tier `nexusSynthesize(mode: "executive")` call; zero new collections/indexes). Aggregates project portfolio counts by status, `reportedAt100StillNotCompleted` disclaimer, delayed/on-hold projects, high/critical risk assessments, open RoadSync conflicts by severity band, provisional finance exceptions (`financeSummary`), and upcoming inspections (next 14 days). Applies Phase 5 deterministic `validateBriefOutput` to every claim in every section; empty sections return `{ key, claims: [], empty: true }`; zero LLM calls when scope is empty.
+    - `POST /api/v1/nexus/briefs/executive` in `nexus.routes.ts` (`requireAuthenticated`, `requirePermission("nexus.brief.executive")`, `startLimiter`, `ai-gate` `"nexus"`, `releaseUserConcurrency` in `finally`, `nexus.executive_brief_generated` audit).
+    - `apps/api/tests/nexus-executive-brief.test.ts` (4 integration tests: non-admin 403, empty scope with 0 LLM calls, agency-scoped `GOV_ADMIN` isolation, invented figure dropped into `unverifiedFigures` with `PARTIAL`).
+  - **Part 2 — UI:**
+    - `generateExecutiveBrief` in `apps/web/src/lib/nexus/api.ts`; EN/SI/TA localization in `messages-{en,si,ta}.ts`.
+    - `apps/web/src/components/nexus/executive-brief.tsx` (`ExecutiveBriefPanel`, `ExecutiveBriefTrigger`, `formatExecutiveBriefMarkdown`): 7 sections with `[n]` citation buttons, `asOf` timestamp, provisional finance & reported-100% notices, evidence badge, `"Removed unverified figures"` notice, `"No items"` for empty sections, copy-to-clipboard, Markdown download, and `Print / Save PDF` (`window.print()`, zero new PDF libraries), plus `generating`/`partial`/`failed`/`limit reached` (`LimitBanner`)/`403` states.
+    - Wired `<ExecutiveBriefTrigger locale={locale} />` into `SuperDashboard` (`super-dashboard.tsx`) and `GovDashboard` (`gov-dashboard.tsx`).
+    - Extended `apps/web/src/components/nexus/nexus-workspace.test.ts` (11 tests total).
+- **Files changed:**
+  - Added (3): `apps/api/src/modules/ai/nexus/executive-brief.ts`, `apps/api/tests/nexus-executive-brief.test.ts`, `apps/web/src/components/nexus/executive-brief.tsx`
+  - Modified (12): `packages/shared-types/src/api/nexus.ts`, `packages/shared-types/src/index.ts`, `packages/shared-types/src/ai-copilot.ts`, `apps/api/src/modules/ai/nexus/nexus.schema.ts`, `apps/api/src/modules/ai/nexus/nexus.routes.ts`, `apps/web/src/lib/nexus/api.ts`, `apps/web/src/lib/nexus/messages-{en,si,ta}.ts`, `apps/web/src/components/dashboard/super/super-dashboard.tsx`, `apps/web/src/components/dashboard/gov/gov-dashboard.tsx`, `apps/web/src/components/nexus/nexus-workspace.test.ts`, `docs/nexus/PROGRESS.md`
+- **Checks:**
+  - `npm run test -w @infraos/api -- tests/nexus-executive-brief.test.ts` — exit `0` (`1` file, `4/4` passed).
+  - `npm run type-check:api` — exit `0` (`0` errors).
+  - `npm run lint:api` — exit `0` (`0` errors, `0` warnings).
+  - `npm run test -w @infraos/web -- src/components/nexus/nexus-workspace.test.ts` — exit `0` (`1` file, `11/11` passed).
+  - `npm run type-check:web` — exit `0` (`0` errors).
+  - `npm run lint:web` — exit `0` (`0` errors; 6 pre-existing unrelated warnings, 0 in touched files).
+  - `git diff --check -- packages/ apps/ docs/nexus/` — exit `0`.
+- **Deferred checks:** Live browser check skipped because ports `3000` and `4000` were not listening. Full `test:api`, `test:web`, and production builds deferred to Phase 12.
+- **Preview:** None (ports 3000/4000 not running).
+- **Issues:** None.
+- **Approvals needed:** None for Phase 11 (Item 4 demo seed extension remains pending until Phase 12).
+- **Git:** No branch create/switch, stage, commit, push, or merge executed.
+- **Next:** Phase 11 — Hardening, red-team tests, evaluation (`ai:nexus-eval`), and failure drills. Do not start until owner reviews and instructs.

@@ -56,7 +56,7 @@ export {
   type WireTimestamps,
 } from "./api/contracts.js";
 
-export { NEXUS_QUESTION_MAX_LENGTH } from "./api/nexus.js";
+export { NEXUS_EXECUTIVE_SECTION_KEYS, NEXUS_QUESTION_MAX_LENGTH } from "./api/nexus.js";
 export type {
   NexusAgentKey,
   NexusAlternative,
@@ -66,6 +66,10 @@ export type {
   NexusEventKind,
   NexusEventStatus,
   NexusEvidence,
+  NexusExecutiveBriefDto,
+  NexusExecutiveClaim,
+  NexusExecutiveSection,
+  NexusExecutiveSectionKey,
   NexusFinding,
   NexusInvestigationDto,
   NexusRecommendation,

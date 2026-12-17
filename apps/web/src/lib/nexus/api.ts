@@ -1,5 +1,7 @@
 import type {
   AiLanguage,
+  NexusDecision,
+  NexusExecutiveBriefDto,
   NexusInvestigationDto,
   NexusStatus,
   NexusSubject,
@@ -7,6 +9,7 @@ import type {
 
 import { ApiError, apiClient } from "@/lib/api/client";
 import { getAuthEpoch, getMemoryAccessToken } from "@/lib/auth/state";
+import type { Handoff, HandoffTarget } from "@/lib/roadsync/advisor";
 
 export type StartInvestigationPayload = NexusSubject & { language?: AiLanguage };
 
@@ -74,3 +77,34 @@ export const listInvestigations = (params?: { page?: number; limit?: number }, s
   const q = sp.toString();
   return call<ListInvestigationsResponse>("GET", `/nexus/investigations${q ? `?${q}` : ""}`, undefined, signal);
 };
+
+export type RecordDecisionPayload = {
+  action: "accept" | "reject" | "defer";
+  alternativeKey?: "A" | "B" | "C";
+  reasonCode?: string;
+};
+
+export type RecordDecisionResponse = {
+  decision: NexusDecision;
+  handoff?: Handoff;
+};
+
+export const recordDecision = (
+  id: string,
+  payload: RecordDecisionPayload,
+  target?: HandoffTarget,
+) => {
+  const q = target ? `?target=${encodeURIComponent(target)}` : "";
+  return call<RecordDecisionResponse>(
+    "POST",
+    `/nexus/investigations/${encodeURIComponent(id)}/decision${q}`,
+    payload,
+  );
+};
+
+export const generateExecutiveBrief = (language?: AiLanguage) =>
+  call<NexusExecutiveBriefDto>(
+    "POST",
+    "/nexus/briefs/executive",
+    language ? { language } : {},
+  );
